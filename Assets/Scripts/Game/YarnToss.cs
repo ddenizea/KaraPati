@@ -140,7 +140,7 @@ namespace KaraPati
             lives = MiniGames.YarnLives;
             chestShown = false;
             // the Master in the colour the player picked, and an Apprentice
-            int ustaCol = GameManager.I.Cats != null && GameManager.I.Cats.HasAnyMaster ? GameManager.I.Cats.MasterColor : KittenColors.Gece;
+            int ustaCol = GameManager.I.Cats != null && GameManager.I.Cats.HasAnyMaster ? GameManager.I.Cats.MasterColor : KittenColors.Turuncu;
             Setup(cats[0], 3, ustaCol);
             Setup(cats[1], 2, ustaCol == KittenColors.Turuncu ? KittenColors.Gri : KittenColors.Turuncu);
             for (int i = 0; i < hearts.Length; i++) hearts[i].color = Color.white;

@@ -91,7 +91,7 @@ namespace KaraPati
             reservedGlow.rectTransform.sizeDelta = new Vector2(130f, 130f);
             reservedGlow.raycastTarget = false;
             reservedGlow.transform.SetSiblingIndex(0);
-            reservedHead = UIKit.Img("MiniHead", rt, ProcArt.SideCat(4, 4), Color.white);
+            reservedHead = UIKit.Img("MiniHead", rt, ProcArt.SideCat(4, 4, KittenColors.Turuncu), Color.white);
             reservedHead.rectTransform.At(new Vector2(-40f, 40f), new Vector2(62f, 62f));
             reservedHead.raycastTarget = false;
             reservedGlow.gameObject.SetActive(false);

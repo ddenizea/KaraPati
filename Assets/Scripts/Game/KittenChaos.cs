@@ -626,7 +626,7 @@ namespace KaraPati
             get
             {
                 var m = Master();
-                return m ? m.color : UstaAway ? TripColor : KittenColors.Gece;
+                return m ? m.color : UstaAway ? TripColor : KittenColors.Turuncu;
             }
         }
 

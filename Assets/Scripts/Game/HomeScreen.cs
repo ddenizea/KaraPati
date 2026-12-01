@@ -183,7 +183,7 @@ namespace KaraPati
             var cbt = UIKit.Txt("!", chaptersBadge.transform, "!", 30, Color.white, TextAnchor.MiddleCenter, false);
             UIKit.Stretch(cbt.rectTransform);
             // "Usta Kedim": name and colour of the Master Cat
-            var usta = RoundButton(sceneArea, "UstaKedim", ProcArt.SideCat(3, 4), new Vector2(0f, 1f), new Vector2(100f, -448f), () => GM.OpenUstaPanel());
+            var usta = RoundButton(sceneArea, "UstaKedim", ProcArt.SideCat(3, 4, KittenColors.Turuncu), new Vector2(0f, 1f), new Vector2(100f, -448f), () => GM.OpenUstaPanel());
             ustaIcon = usta.transform.Find("Icon").GetComponent<Image>();
             ustaIcon.rectTransform.sizeDelta = new Vector2(92f, 92f);
             ustaBadge = UIKit.Img("Badge", usta.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
@@ -612,7 +612,7 @@ namespace KaraPati
         {
             if (!ustaIcon || GM == null || GM.Cats == null) return;
             bool has = GM.Cats.HasAnyMaster;
-            ustaIcon.sprite = ProcArt.SideCat(3, 4, has ? GM.Cats.MasterColor : KittenColors.Gece);
+            ustaIcon.sprite = ProcArt.SideCat(3, 4, has ? GM.Cats.MasterColor : KittenColors.Turuncu);
             ustaIcon.color = has ? Color.white : new Color(1f, 1f, 1f, 0.35f);   // no Master yet: a faded hint
             ustaBadge.gameObject.SetActive(has && GM.UstaNew);
         }

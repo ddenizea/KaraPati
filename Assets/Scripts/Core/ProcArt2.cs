@@ -16,12 +16,13 @@ namespace KaraPati
             int hat = level <= 1 ? 0 : level == 2 ? 1 : level == 3 ? 2 : 3;   // 4 = Mini Apprentice: a little red cap
 
             // Cats have drawn pictures (Resources/Cats); the code drawing below is only the fallback.
-            // Kara Pati: karapati_<pose>. Other coats: cat<colour>_<pose>_<hat>. A night-black master is Kara Pati's twin.
+            // Kara Pati: karapati_<pose>, her drawings are hers alone. Every coat, black included (cat5), has its
+            // own set: cat<colour>_<pose>_<hat>. A black master is a black cat in a witch hat, not Kara Pati.
             if (cache.TryGetValue(key, out var have) && have) return have;
             string pose = CatPose(frame);
             Sprite art = null;
-            if (level <= 0 || (c == KittenColors.Gece && hat == 2)) art = LoadArt("Cats/karapati_" + pose, key);
-            else if (c != KittenColors.Gece) art = LoadArt("Cats/cat" + c + "_" + pose + "_" + hat, key);
+            if (level <= 0) art = LoadArt("Cats/karapati_" + pose, key);
+            else art = LoadArt("Cats/cat" + c + "_" + pose + "_" + hat, key);
             if (art) return art;
 
             return Make(key, Size, p => DrawSideCat(p, catFur[c], catEye[c], catPattern[c], hat, frame));
