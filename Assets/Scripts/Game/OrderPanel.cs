@@ -68,7 +68,7 @@ namespace KaraPati
         const float GhostSize = 200f;
         const float FogY = -50f;         // inside the customer
         const float ReqY = -188f;        // wanted items standing on the countertop
-        const float ReqSize = 84f;
+        const float ReqSize = 96f;
 
         RectTransform NewLayer(string name, int i)
         {
@@ -143,8 +143,11 @@ namespace KaraPati
                     int kk = k;
                     tb.onClick.AddListener(() => ShowReqInfo(slot, kk));
                     card.tiles[k].Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(0f, ReqY), new Vector2(ReqSize, ReqSize));
+                    // a cream plate under the item, so it stands out in front of the customer and the wood
+                    var plate = UIKit.ImgArt("Plate", tile.transform, ProcArt.RoundInk, new Color(1f, 0.97f, 0.9f));
+                    plate.rectTransform.sizeDelta = new Vector2(ReqSize, ReqSize);
                     card.icons[k] = UIKit.Img("Icon", tile.transform, null, Color.white);
-                    card.icons[k].rectTransform.sizeDelta = new Vector2(ReqSize - 6f, ReqSize - 6f);
+                    card.icons[k].rectTransform.sizeDelta = new Vector2(ReqSize - 18f, ReqSize - 18f);
                     card.icons[k].preserveAspect = true;
                     card.checks[k] = UIKit.Img("Check", tile.transform, ProcArt.Check, Color.white);
                     card.checks[k].rectTransform.At(new Vector2(30f, 30f), new Vector2(36f, 36f));
@@ -569,7 +572,7 @@ namespace KaraPati
                 for (int k = 0; k < o.reqs.Count && k < 2; k++)
                 {
                     card.checks[k].gameObject.SetActive(per[k]);
-                    card.icons[k].color = per[k] ? Color.white : new Color(1f, 1f, 1f, 0.55f);
+                    card.icons[k].color = Color.white;   // always clear to see; the green tick says it is on the table
                 }
                 card.giveImg.color = Theme.Ui(ready[i] ? UIKit.Green : UIKit.Disabled);
                 card.give.interactable = ready[i];
