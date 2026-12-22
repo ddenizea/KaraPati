@@ -485,8 +485,9 @@ namespace KaraPati
             waterBowlFill.gameObject.SetActive(water > 0.02f);
             foodText.text = food <= 0.02f ? L.T("Mama bitti!") : L.F("Mama %{0}", Mathf.RoundToInt(food * 100f));
             waterText.text = water <= 0.02f ? L.T("Su bitti!") : L.F("Su %{0}", Mathf.RoundToInt(water * 100f));
-            foodText.SetInk(food < Tower.HappyAbove ? new Color(1f, 0.55f, 0.5f) : UIKit.Cream);
-            waterText.SetInk(water < Tower.HappyAbove ? new Color(1f, 0.55f, 0.5f) : UIKit.Cream);
+            // light text whatever the theme: the tower's floor is always dark
+            foodText.color = food < Tower.HappyAbove ? new Color(1f, 0.72f, 0.66f) : UIKit.Cream;
+            waterText.color = water < Tower.HappyAbove ? new Color(1f, 0.72f, 0.66f) : UIKit.Cream;
 
             float mood = (food + water) / 2f;
             moodFill.rectTransform.sizeDelta = new Vector2(Mathf.Max(24f, 300f * mood), 30f);

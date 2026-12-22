@@ -224,12 +224,17 @@ namespace KaraPati
             if (!here) info.text = L.F("{0}. seviyede gelir", c.unlockLevel);
             else
             {
-                // hearts: one per stage
-                string hearts = "";
-                for (int s = 0; s < c.MaxStage; s++) hearts += s < st ? "<color=#E0457A>♥</color>" : "<color=#C9B8A8>♥</color>";
+                // hearts: one per stage, as pictures on the empty middle line (the font has no heart letter)
+                for (int s = 0; s < c.MaxStage; s++)
+                {
+                    var heart = UIKit.Img("Heart", rt, ProcArt.Heart, s < st ? Color.white : new Color(0.45f, 0.38f, 0.34f, 0.3f));
+                    heart.raycastTarget = false;
+                    heart.preserveAspect = true;
+                    heart.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(0f, 0.5f)).At(new Vector2(tx + s * 32f, 60f), new Vector2(28f, 28f));
+                }
                 string next = bf ? "<color=#B0457A>" + L.T("Can Dostu!") + "</color>"
                                  : L.F("{0}/{1} puan", GM.FriendPoints(c) - c.PointsFor(st), c.steps[st]);
-                info.text = Customers.StageName(c, st) + "\n" + hearts + "\n" + next;
+                info.text = Customers.StageName(c, st) + "\n\n" + next;
             }
 
             if (c.id == Customers.NightOwl)

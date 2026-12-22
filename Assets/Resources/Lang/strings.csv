@@ -94,7 +94,7 @@ Tezgâhı onar,Fix the counter
 Kara Pati'ye yatak al,Get Kara Pati a bed
 "Ohh, kendime ait bir yatak... Biraz kestireyim, sonra o mahzene ineceğiz.","Ohh, a bed all my own... A quick nap, then we're going down to that cellar."
 Bölüm 2: Mahzenin Sırrı,Chapter 2: The Cellar's Secret
-Aynadan cadının sesi yankılandı: 'Kara Pati! Aynanın içinde sıkışıp kaldım. Dolunayda beni çıkarabilirsin...' Bölüm 3 yakında!,The Witch's voice echoed from the mirror: 'Kara Pati! I'm stuck inside the mirror. You can get me out at the full moon...' Chapter 3 coming soon!
+Aynadan cadının sesi yankılandı: 'Kara Pati! Aynanın içinde sıkışıp kaldım. Dolunayda beni çıkarabilirsin...',The Witch's voice echoed from the mirror: 'Kara Pati! I'm stuck inside the mirror. You can get me out at the full moon...'
 Mahzen kapısını aç,Open the cellar door
 Tasmamda tıngırdayan o şey... anahtarmış! Not haklıymış: anahtar kedideymiş. Yani bendeymiş!,That jingly thing on my collar... was the key! The note was right: the key was with the cat. With me!
 Mumları yak,Light the candles
@@ -136,12 +136,12 @@ Ay kadranını kur,Set up the moon dial
 Kadran kuruldu. Dolunay tam tepede. Ayna parlıyor... Hazırım cadı hanım!,"The dial is ready. The full moon is right overhead. The mirror is glowing... I'm ready, Madam Witch!"
 Bölüm 4: Hayalet Kasabası,Chapter 4: Ghost Town
 "Çan çaldı ve kasabadaki bütün hayaletler aynı yönü gösterdi: tepedeki Kayıp Kule. 'Aynalar Diyarı'nın kapısı orada,' dedi Profesör Uğultu.","The bell rang and every ghost in town pointed the same way: the Lost Tower on the hill. 'The gate to the Mirror Realm is there,' said Professor Howl."
-Sisli köprüyü onar,Fix the misty bridge
-"Hoş geldin canım, Hayalet Kasabası'na! Köprü sisten yapılmıştı, hep çökerdi zaten.","Welcome to Ghost Town, dear! The bridge was made of fog, it always fell apart anyway."
+Kırık köprüyü onar,Fix the broken bridge
+"Hoş geldin canım, Hayalet Kasabası'na! Köprünün tahtaları çürümüştü, hep çökerdi zaten.","Welcome to Ghost Town, dear! The bridge had rotten planks, it always fell apart anyway."
 Sokak lambalarını yak,Light the street lamps
 Gıcır! Lambalar yandı. Bu kasabada en son ışık yüz yıl önce yanmıştı.,Creak! The lamps are lit. The last light in this town went out a hundred years ago.
-Pazar tezgâhlarını kur,Set up the market stalls
-Pazar yeniden kuruldu! Satıcılardan biri o dev kediyi tanıyor: adı Gölge'ymiş.,The market is back! One of the sellers knows that giant cat: his name is Shadow.
+Pazar tezgâhını kur,Set up the market stall
+Pazar yeniden kuruldu! Satıcı o dev kediyi tanıyor: adı Gölge'ymiş.,The market is back! The seller knows that giant cat: his name is Shadow.
 Meydan çeşmesini temizle,Clean the square fountain
 "Çeşmeden bir şişe çıktı, içinde not var: 'Gölge, cadının ilk kedisiydi.' Vay!",A bottle came out of the fountain with a note inside: 'Shadow was the Witch's first cat.' Wow!
 Evlerin camlarını sil,Wipe the house windows
@@ -149,12 +149,12 @@ Evlerin camlarını sil,Wipe the house windows
 Şenlik bayraklarını as,Hang the festival flags
 Bayraklar asıldı! Kasaba ilk kez şenlik havasında. Herkes sana yardım edecek Kara Pati!,"The flags are up! The town feels festive for the first time. Everyone will help you, Kara Pati!"
 Saat kulesini onar,Fix the clock tower
-"Saat tekrar işliyor delikanlı. Akrep dolunayı, yelkovan da tepedeki kuleyi gösteriyor.","The clock is ticking again, youngster. The hour hand points at the full moon, the minute hand at the tower on the hill."
+Saat tekrar işliyor delikanlı. Akrep de yelkovan da yukarıyı gösteriyor: tepedeki kuleyi!,"The clock is ticking again, youngster. Both hands point up: to the tower on the hill!"
 Kule çanını çal,Ring the tower bell
 DONG! Bu çan sadece kayıp bir dost geri dönecekken çalarmış. Rotamız belli!,DONG! This bell only rings when a lost friend is about to come home. We know where to go!
 Bölüm 5: Kayıp Kule,Chapter 5: The Lost Tower
 Geçit dairesi parladı ve mor bir kapı açıldı: Aynalar Diyarı! Kara Pati derin bir nefes aldı: 'Geliyorum cadı hanım. Gölge... seninle de konuşacağız.',"The gateway circle glowed and a purple door opened: the Mirror Realm! Kara Pati took a deep breath: 'I'm coming, Madam Witch. Shadow... we need to talk too.'"
-Döner merdiveni sağlamlaştır,Steady the spiral stairs
+Merdiveni sağlamlaştır,Steady the stairs
 Bu kule cadının gözlemeviymiş! Merdivenler gıcırdıyor ama artık sağlam.,"This tower was the Witch's observatory! The stairs creak, but they're safe now."
 Kitaplığı düzenle,Sort the bookcase
 "Şu kitaba bak: 'Kediler ve Kıskançlık'. Altı çizili satır: 'Unutulduğunu sanan kedi, gölgeye dönüşür.'",Look at this book: 'Cats and Jealousy'. Underlined: 'A cat who believes it was forgotten turns into a shadow.'
@@ -175,9 +175,9 @@ Bölüm 6: Aynalar Diyarı,Chapter 6: The Mirror Realm
 Kristal köprüyü kur,Build the crystal bridge
 Burası Aynalar Diyarı... Her şey mor ve parlak. Köprüyü kristallerle tamamladım.,This is the Mirror Realm... Everything is purple and shiny. I finished the bridge with crystals.
 Yıldız fenerlerini yak,Light the star lanterns
-"Fenerler yandı canım! Biz hayaletler de geldik, yalnız değilsin.","The lanterns are lit, dear! We ghosts came too, you're not alone."
-Kırık aynaları birleştir,Join the broken mirrors
-Aynalar birleşince Gölge'nin anıları göründü: cadıyla oynadığı mutlu günler.,"When the mirrors joined, Shadow's memories appeared: happy days playing with the Witch."
+"Fenerler yandı canım! Biz hayaletler ışığını kasabadan görüyoruz, yalnız değilsin.","The lanterns are lit, dear! We ghosts can see your light from the town, you're not alone."
+Kırık aynaları onar,Mend the broken mirrors
+Aynalar onarılınca Gölge'nin anıları göründü: cadıyla oynadığı mutlu günler.,"When the mirrors were mended, Shadow's memories appeared: happy days playing with the Witch."
 Pati izli yolu takip et,Follow the paw print path
 İzler bir tahta çıkıyor. Tahtta Gölge oturuyor. Dev ama... ürkek bakıyor.,"The prints lead to a throne. Shadow sits on it. Huge, but... he looks scared."
 Gölge için yastık bırak,Leave a cushion for Shadow
@@ -194,8 +194,8 @@ Dev Pati İzi,Giant Paw Print
 Bu iz kocaman! Bir kedinin ama dev gibi bir kedinin. Cadının başka bir yardımcısı mı vardı?,"This print is huge! It's a cat's, but a giant cat's. Did the Witch have another helper?"
 Günlük Sayfası,Diary Page
 "'Ayna çatladığı gece bir şeyler ters gitti. Kara Pati'yi korumalıyım, ne olursa olsun.'","'The night the mirror cracked, something went wrong. I must protect Kara Pati, no matter what.'"
-Kırık Süpürge,Broken Broom
-Cadının süpürgesi ikiye ayrılmış. Buradan aceleyle kaçmış olmalı... ya da biri onu çekmiş.,The Witch's broom is snapped in two. She must have fled in a hurry... or someone pulled her.
+Düşmüş Süpürge,Dropped Broom
+Cadının süpürgesi yerde kalmış. Buradan aceleyle kaçmış olmalı... ya da biri onu çekmiş.,The Witch's broom was left on the floor. She must have fled in a hurry... or someone pulled her.
 Ay Takvimi,Moon Calendar
 Dolunay günleri kırmızıyla daire içine alınmış. Bir sonraki dolunay... çok yakında!,The full moon days are circled in red. The next full moon... is very soon!
 Gümüş Tasma,Silver Collar
@@ -204,8 +204,8 @@ Parlayan İzler,Glowing Prints
 Büyü dairesinden aynaya doğru uzanan parlak pati izleri. Dev kedi buradan geçmiş!,Glowing paw prints run from the magic circle to the mirror. The giant cat passed through here!
 Mühürlü Mektup,Sealed Letter
 "Portrenin arkasında bir mektup: 'Aynayı onaran, beni geri getirir. -C.'",A letter behind the portrait: 'Whoever fixes the mirror brings me back. -W.'
-Çamurdaki Dev İz,Giant Print in the Mud
-Bahçedeki çamurda kocaman bir pati izi. Kenarında siyah tüyler var. Bu kedi benden üç kat büyük!,"A huge paw print in the garden mud, with black fur at the edges. This cat is three times my size!"
+Çimdeki Dev İz,Giant Print in the Grass
+Bahçedeki çimde kocaman bir pati izi. Kenarında siyah tüyler var. Bu kedi benden üç kat büyük!,"A huge paw print in the garden grass, with black fur at the edges. This cat is three times my size!"
 Siyah Tüy Yumağı,Ball of Black Fur
 Korkuluğun dibinde simsiyah tüyler. Dokununca hafifçe titriyorlar... sanki gölgeden yapılmışlar.,Pitch-black fur at the foot of the scarecrow. It quivers when touched... as if it were made of shadow.
 Yırtık Ayin Notu,Torn Ritual Note
@@ -452,13 +452,13 @@ Keşfediliyor,Exploring
 Önceki bölümü bitirince açılır.,Opens when you finish the previous chapter.
 Bu bölüm henüz kilitli. Önceki bölümü bitir!,This chapter is still locked. Finish the previous one!
 Günlük Ödül,Daily Reward
-"Bugünün ödülü hazır! Her gün gel, 7. gün büyük ödül.","Today's reward is ready! Come every day, day 7 has a big prize."
+"Bugünün ödülü hazır! Her gün gel, 7. gün büyük ödül.",Today's reward is ready! Day 7 has a big prize.
 Bugünkü ödülü aldın. Yarın yine bekleriz!,You've claimed today's reward. See you tomorrow!
 {0}. gün,Day {0}
 Al!,Claim!
 Envanter,Inventory
 Dükkân,Shop
-"Oklarla katı seç, envanterden bir süse dokun.","Pick a floor with the arrows, then tap an ornament in your inventory."
+"Oklarla katı seç, envanterden bir süse dokun.","Pick a floor, then tap an ornament below."
 Başka kat açmak için kulede kilitli kata dokun.,Tap a locked floor in the tower to open another one.
 {0}. Kat  •  {1},Floor {0}  •  {1}
 Can dostları kuleye gelsin: Açık,Best friends visit the tower: On
@@ -654,7 +654,7 @@ Bu mahzen çok soğuk... patilerim dondu.,This cellar is so cold... my paws are 
 Bu korkuluk bana bakıyor. Bence o da kedi sever.,This scarecrow is staring at me. I bet it likes cats too.
 Hayalet kasabası ama pazarı fena değil!,"It's a ghost town, but the market isn't bad!"
 Saat kulesi çalışınca herkes uyanacak.,"When the clock tower works, everyone will wake up."
-Bu merdivenler bitmiyor... beni taşır mısın?,These stairs never end... will you carry me?
+Bu merdiven gıcırdıyor... beni taşır mısın?,These stairs creak... will you carry me?
 Teleskopla bakınca Cadı Hanım'ı görebilir miyiz?,"If we look through the telescope, can we see Madam Witch?"
 Gölge aslında yalnız. Ona bir yumak verelim.,Shadow is just lonely. Let's give him a ball of yarn.
 "Eve dönmeye az kaldı, hissediyorum!","We're almost home, I can feel it!"
@@ -842,7 +842,7 @@ Başla!,Go!
 Ezberle!,Memorize!
 Tarif Defteri,Recipe Book
 {0}/{1} tarif açık.,{0}/{1} recipes unlocked.
-Minik Çırak'a 'Yaptır' de!,Tell the Little Apprentice to 'Make' it!
+Minik Çırak'a 'Yaptır' de!,Ask the Apprentice to 'Make' it!
 İki malzemeyi kazana sürükle!,Drag two ingredients into the pot!
 {0}. seviyede Kara Kazan ile açılır,Opens with the Black Cauldron at level {0}
 {0}. bölümde açılır,Unlocks in chapter {0}
@@ -905,3 +905,19 @@ Mükemmel!,Perfect!
 Yakaladı!,Caught!
 Hediye sandığı!,Gift chest!
 Kaçtı!,Missed!
+"Köşelerdeki ağlara dokun, düşsünler.",Tap the webs in the corners to bring them down.
+Kirli camı parmağınla ov.,Rub the dirty glass with your finger.
+Rafları duvardaki yerlerine sürükle.,Drag the shelves back to their places on the wall.
+Alevi kazanın çevresinde döndür.,Move the flame around the cauldron.
+"Işıklı yolu izle, halı açılsın.",Follow the glowing path to unroll the rug.
+İki fenere de dokun.,Tap both lanterns.
+"Çekmece sıkışmış, içini boşaltalım. Üç eşyayı bul!","The drawer is stuck, let's empty it. Find the three things!"
+Kara Pati'nin başını okşa.,Stroke Kara Pati's head.
+Günlük,Diary
+Tüy kalem,Quill
+Mum,Candle
+Cadının günlüğü! Son sayfasını okumalıyız.,The Witch's diary! We must read the last page.
+"Mum da lazım, karanlıkta yazılar okunmuyor.","We need the candle too, it's too dark to read."
+Tüy kalem! Günlüğü bununla yazmış.,A quill! She wrote the diary with it.
+Tüy kalemi de burada. Bu günlük onun!,Her quill is here too. This diary is hers!
+Atla,Skip

@@ -288,7 +288,7 @@ namespace KaraPati
                 }
                 case 1:
                     // to the first of the two twins and pick it up
-                    if (!WalkTo(mini, BoardController.CellPos(plan.pick))) return;
+                    if (!WalkTo(mini, Beside(mini, plan.pick))) return;
                     Reserve(plan.pick, false);
                     if (!PickUp(mini, plan.pick)) { Reserve(plan.target, false); plan.phase = 0; return; }
                     plan.phase = 2;
@@ -296,7 +296,7 @@ namespace KaraPati
                 case 2:
                 {
                     // ...and onto its twin: they merge
-                    if (!WalkTo(mini, BoardController.CellPos(plan.target))) return;
+                    if (!WalkTo(mini, Beside(mini, plan.target))) return;
                     Reserve(plan.target, false);
                     var item = plan.carried;
                     ClearCarry(mini);
@@ -333,7 +333,7 @@ namespace KaraPati
                     return;
                 }
                 case 1:
-                    if (!WalkTo(mini, BoardController.CellPos(plan.pick))) return;
+                    if (!WalkTo(mini, Beside(mini, plan.pick))) return;
                     Reserve(plan.pick, false);
                     plan.phase = PickUp(mini, plan.pick) ? 2 : 0;
                     return;
@@ -392,6 +392,14 @@ namespace KaraPati
 
         // ------------------------------------------------------------ small helpers
         static Vector2 PotSide(Vector2Int pc) => BoardController.CellPos(pc) + new Vector2(pc.x > 3 ? -70f : 70f, 0f);
+
+        /// <summary>Beside an item, on the side the Mini comes from (never off the table), so the item stays in sight.</summary>
+        static Vector2 Beside(KittenAgent mini, Vector2Int c)
+        {
+            var p = BoardController.CellPos(c);
+            float side = c.x == 0 ? 1f : c.x == BoardController.Cols - 1 ? -1f : mini.Pos.x < p.x ? -1f : 1f;
+            return p + new Vector2(side * 72f, 0f);
+        }
 
         /// <summary>Run towards p; true once it is there.</summary>
         static bool WalkTo(KittenAgent mini, Vector2 p)

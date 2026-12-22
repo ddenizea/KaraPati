@@ -28,6 +28,20 @@ namespace KaraPati
             return Make(key, Size, p => DrawSideCat(p, catFur[c], catEye[c], catPattern[c], hat, frame));
         }
 
+        /// <summary>Gölge, the big black cat of the mirrors (Cats/golge_sit, golge_sleep). Without his own drawing
+        /// Kara Pati's stands in for him.</summary>
+        public static Sprite Golge(bool asleep) =>
+            LoadArtCached("Cats/golge_" + (asleep ? "sleep" : "sit"), "golge_" + (asleep ? 1 : 0)) ?? SideCat(0, asleep ? 5 : 4);
+
+        public static bool HasGolge => LoadArtCached("Cats/golge_sit", "golge_0") != null;
+
+        static Sprite LoadArtCached(string path, string key)
+        {
+            if (cache.TryGetValue(key, out var s) && s) return s;
+            s = LoadArt(path, key);
+            return s ? s : null;
+        }
+
         /// <summary>Which drawn picture a cat frame uses: the walk cycle alternates a step and a standing pose.</summary>
         static string CatPose(int frame)
         {

@@ -426,7 +426,8 @@ namespace KaraPati
             toastGroup = toastArea.gameObject.AddComponent<CanvasGroup>();
             toastGroup.alpha = 0f;
             toastGroup.blocksRaycasts = false;
-            var toastBg = UIKit.Img("Bg", toastArea, ProcArt.Rounded, new Color(0.08f, 0.05f, 0.12f, 0.82f), true);
+            // dark in both themes: the message colours are made for it, and nothing shines through
+            var toastBg = UIKit.ImgArt("Bg", toastArea, ProcArt.Rounded, new Color(0.27f, 0.15f, 0.12f, 0.97f), true);
             UIKit.Stretch(toastBg.rectTransform, 30f, 30f, -6f, -6f);
             toastText = UIKit.TxtRaw("Text", toastArea, "", 29, UIKit.Cream);
             UIKit.Stretch(toastText.rectTransform, 50f, 50f);
@@ -1380,6 +1381,10 @@ namespace KaraPati
             dialogDone = done;
             dialogRoot.SetActive(true);
             dialogRoot.transform.SetAsLastSibling();
+            // a long message (a new level with two new things) gets a taller box
+            float more = Mathf.Max(0f, dialogText.preferredHeight - 220f);
+            dialogText.rectTransform.sizeDelta = new Vector2(710f, 220f + more);
+            ((RectTransform)dialogRoot.transform.GetChild(0)).sizeDelta = new Vector2(1000f, 430f + more);
             Tween.Pop(dialogRoot.transform.GetChild(0), 0.3f);
         }
 
@@ -1399,7 +1404,7 @@ namespace KaraPati
         static Sprite Portrait(string speaker)
         {
             if (speaker == L.T("Cadı Hanım")) return ProcArt.Witch;   // speakers arrive already translated
-            if (speaker == L.T("Gölge")) return ProcArt.SideCat(0, 4);
+            if (speaker == L.T("Gölge")) return ProcArt.Golge(false);
             if (speaker == L.T("Usta Kedi")) return ProcArt.SideCat(3, 4);
             if (I != null && I.Cats != null && I.Cats.HasAnyMaster && speaker == I.UstaDisplayName(I.Cats.MasterColor)) return ProcArt.SideCat(3, 4, I.Cats.MasterColor);
             var cust = Customers.ByName(speaker);
@@ -1409,6 +1414,9 @@ namespace KaraPati
         }
 
         // ------------------------------------------------------------------ story
+        /// <summary>A finished task still has something to say (its dialog is on its way or open).</summary>
+        public bool StoryTalking { get; private set; }
+
         public void DoTask(int idx)
         {
             if (idx != TasksDone || idx >= Story.TotalTasks) return;
@@ -1430,10 +1438,13 @@ namespace KaraPati
             home.Refresh(true);
             Save();
             bool chapterDone = TasksDone == Story.ChapterStart(chapter) + Story.Chapters[chapter].tasks.Length;
+            StoryTalking = true;
             StartCoroutine(After(0.7f, () =>
             {
+                if (!string.IsNullOrEmpty(task.lead)) ShowDialog(task.speaker, task.lead);
                 ShowDialog(task.speaker, task.line, () =>
                 {
+                    StoryTalking = false;
                     GiveRandomMissing(Stickers.Sets[2]);
                     if (task.id == "yatak") GiveSticker("c_karapati", false);
                     home.Refresh(false);
@@ -2138,13 +2149,17 @@ namespace KaraPati
 
         // ------------------------------------------------------------------ toast
         RectTransform toastRt;
+        /// <summary>Place in Root just under the messages (the hands-on tasks open there).</summary>
+        public int ToastIndex => toastRt.GetSiblingIndex();
+        const float HomeToastY = -1225f;   // over the title line of the task list
 
         public void Toast(string msg, Color? color = null, float duration = 3f)
         {
             if (!toastText) return;
             // on the table the messages show at the bottom, just above the info bar, so they don't cover
-            // the counter where the cats say their words; elsewhere they stay under the top bar
-            if (toastRt) toastRt.anchoredPosition = new Vector2(0f, OnBoard ? -1848f : -545f);
+            // the counter where the cats say their words; on the home screen they lie on the strip under the scene,
+            // so the piece that was just restored stays in sight; in the tower they stay under the top bar
+            if (toastRt) toastRt.anchoredPosition = new Vector2(0f, OnBoard ? -1848f : OnTower ? -545f : HomeToastY);
             toastText.text = msg;
             toastText.color = color ?? UIKit.Cream;
             if (toastCo != null) StopCoroutine(toastCo);

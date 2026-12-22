@@ -55,7 +55,10 @@ namespace KaraPati
 
         public static ChapterScene Build(int chapter, RectTransform root, Action<Image> catHook)
         {
+            var drawn = DrawnScenes.Build(chapter, root, catHook);
+            if (drawn != null) { Icons(drawn); return drawn; }
             var cs = new ChapterScene { root = root };
+            Icons(cs);
             switch (chapter)
             {
                 case 2: Garden(cs, catHook); break;
@@ -65,6 +68,26 @@ namespace KaraPati
             }
             cs.dim = P("Dim", root, ProcArt.Rounded, cs.dimColor, Vector2.zero, SceneSize, true);
             return cs;
+        }
+
+        /// <summary>Pictures in the task list (every chapter's, whichever way the scene itself is drawn).</summary>
+        static void Icons(ChapterScene cs)
+        {
+            cs.icons["b_kapi"] = ProcArt.Lock; cs.icons["b_ot"] = ProcArt.Classic(Chains.Ot, 2); cs.icons["b_cesme"] = ProcArt.Fountain;
+            cs.icons["b_cicek"] = ProcArt.Classic(Chains.Ot, 5); cs.icons["b_korkuluk"] = ProcArt.Scarecrow; cs.icons["b_bal"] = ProcArt.Pumpkin;
+            cs.icons["b_fener"] = ProcArt.Lantern(true); cs.icons["b_kadran"] = ProcArt.FullMoon;
+
+            cs.icons["k_kopru"] = ProcArt.Crate; cs.icons["k_lamba"] = ProcArt.Lantern(true); cs.icons["k_tezgah"] = ProcArt.Pumpkin;
+            cs.icons["k_cesme"] = ProcArt.Fountain; cs.icons["k_ev"] = ProcArt.House; cs.icons["k_bayrak"] = ProcArt.Pennant;
+            cs.icons["k_saat"] = ProcArt.ClockFace; cs.icons["k_can"] = ProcArt.Bell;
+
+            cs.icons["t_merdiven"] = ProcArt.WitchItem("w_supurge"); cs.icons["t_kitap"] = ProcArt.WitchItem("w_kitap"); cs.icons["t_harita"] = ProcArt.Sparkle;
+            cs.icons["t_teleskop"] = ProcArt.Telescope; cs.icons["t_kure"] = ProcArt.WitchItem("w_kure"); cs.icons["t_kazan"] = ProcArt.Classic(Chains.Kazan, 1);
+            cs.icons["t_pencere"] = ProcArt.FullMoon; cs.icons["t_gecit"] = ProcArt.MagicCircle;
+
+            cs.icons["d_kopru"] = ProcArt.Classic(Chains.Kristal, 3); cs.icons["d_fener"] = ProcArt.Lantern(true); cs.icons["d_ayna"] = ProcArt.Mirror(true);
+            cs.icons["d_yol"] = ProcArt.PawPrint; cs.icons["d_yastik"] = ProcArt.Golge(true); cs.icons["d_yumak"] = ProcArt.Classic(Chains.Ag, 3);
+            cs.icons["d_kafes"] = ProcArt.Cage; cs.icons["d_eve"] = ProcArt.Witch;
         }
 
         static void Cat(ChapterScene cs, Action<Image> hook, Vector2 pos)
@@ -146,6 +169,7 @@ namespace KaraPati
             P("Top", r, ProcArt.Rounded, new Color(0.58f, 0.58f, 0.66f), new Vector2(370f, -62f), new Vector2(170f, 30f), true);
             var dialGlow = P("DialGlow", r, ProcArt.GlowSprite, new Color(1f, 0.9f, 0.5f, 0.6f), new Vector2(370f, -35f), new Vector2(260f, 200f));
             var dial = P("Dial", r, ProcArt.MagicCircle, new Color(0.7f, 0.7f, 0.75f, 0.4f), new Vector2(370f, -38f), new Vector2(150f, 56f));
+            dial.preserveAspect = false;   // it lies flat on the pedestal
 
             Cat(cs, hook, new Vector2(-430f, -360f));
 
@@ -172,10 +196,6 @@ namespace KaraPati
             cs.targets["b_kapi"] = gate; cs.targets["b_ot"] = fountain.transform; cs.targets["b_cesme"] = fountain.transform;
             cs.targets["b_cicek"] = flowers.GetChild(1); cs.targets["b_korkuluk"] = hat.transform; cs.targets["b_bal"] = pumpkins.GetChild(1);
             cs.targets["b_fener"] = lanterns[1].transform; cs.targets["b_kadran"] = dial.transform;
-
-            cs.icons["b_kapi"] = ProcArt.Lock; cs.icons["b_ot"] = ProcArt.Classic(Chains.Ot, 2); cs.icons["b_cesme"] = ProcArt.Fountain;
-            cs.icons["b_cicek"] = ProcArt.Classic(Chains.Ot, 5); cs.icons["b_korkuluk"] = ProcArt.Scarecrow; cs.icons["b_bal"] = ProcArt.Pumpkin;
-            cs.icons["b_fener"] = ProcArt.Lantern(true); cs.icons["b_kadran"] = ProcArt.FullMoon;
 
             cs.tick = t =>
             {
@@ -297,10 +317,6 @@ namespace KaraPati
             cs.targets["k_cesme"] = fountain.transform; cs.targets["k_ev"] = windows[2].transform; cs.targets["k_bayrak"] = flags.GetChild(4);
             cs.targets["k_saat"] = face.transform; cs.targets["k_can"] = bell.transform;
 
-            cs.icons["k_kopru"] = ProcArt.Crate; cs.icons["k_lamba"] = ProcArt.Lantern(true); cs.icons["k_tezgah"] = ProcArt.Pumpkin;
-            cs.icons["k_cesme"] = ProcArt.Fountain; cs.icons["k_ev"] = ProcArt.House; cs.icons["k_bayrak"] = ProcArt.Pennant;
-            cs.icons["k_saat"] = ProcArt.ClockFace; cs.icons["k_can"] = ProcArt.Bell;
-
             cs.tick = t =>
             {
                 for (int i = 0; i < ghosts.Count; i++)
@@ -359,6 +375,7 @@ namespace KaraPati
             var pot = P("Cauldron", r, ProcArt.Classic(Chains.Kazan, 1), Color.white, new Vector2(40f, -290f), new Vector2(200f, 200f));
             var portalGlow = P("PortalGlow", r, ProcArt.GlowSprite, new Color(0.8f, 0.4f, 1f, 0.6f), new Vector2(0f, -410f), new Vector2(620f, 220f));
             var portal = P("Portal", r, ProcArt.MagicCircle, new Color(0.6f, 0.6f, 0.65f, 0.3f), new Vector2(0f, -415f), new Vector2(460f, 120f));
+            portal.preserveAspect = false;   // it lies flat on the floor
 
             Cat(cs, hook, new Vector2(-330f, -390f));
 
@@ -386,16 +403,15 @@ namespace KaraPati
             cs.targets["t_teleskop"] = scope.transform; cs.targets["t_kure"] = ball.transform; cs.targets["t_kazan"] = pot.transform;
             cs.targets["t_pencere"] = r.Find("WinMoon"); cs.targets["t_gecit"] = portal.transform;
 
-            cs.icons["t_merdiven"] = ProcArt.WitchItem("w_supurge"); cs.icons["t_kitap"] = ProcArt.WitchItem("w_kitap"); cs.icons["t_harita"] = ProcArt.Sparkle;
-            cs.icons["t_teleskop"] = ProcArt.Telescope; cs.icons["t_kure"] = ProcArt.WitchItem("w_kure"); cs.icons["t_kazan"] = ProcArt.Classic(Chains.Kazan, 1);
-            cs.icons["t_pencere"] = ProcArt.FullMoon; cs.icons["t_gecit"] = ProcArt.MagicCircle;
-
             cs.tick = t =>
             {
                 if (portalGlow.gameObject.activeSelf)
                     portalGlow.color = new Color(0.8f, 0.4f, 1f, 0.45f + Mathf.Sin(t * 2.5f) * 0.15f);
             };
         }
+
+        // his own drawing keeps its colours; Kara Pati's drawing standing in for him is tinted purple
+        public static Color GolgeTint(bool happy) => ProcArt.HasGolge ? Color.white : happy ? new Color(0.62f, 0.5f, 0.82f) : new Color(0.5f, 0.38f, 0.7f);
 
         // ------------------------------------------------------------------ chapter 6: mirror realm (finale)
         static void Realm(ChapterScene cs, Action<Image> hook)
@@ -450,7 +466,7 @@ namespace KaraPati
             P("ThroneBack", r, ProcArt.Rounded, new Color(0.32f, 0.18f, 0.42f), new Vector2(340f, -170f), new Vector2(260f, 320f), true);
             P("ThroneSeat", r, ProcArt.Rounded, new Color(0.45f, 0.27f, 0.55f), new Vector2(340f, -300f), new Vector2(300f, 80f), true);
             var cushion = P("Cushion", r, ProcArt.Circle, new Color(0.95f, 0.55f, 0.65f), new Vector2(340f, -270f), new Vector2(250f, 70f));
-            var golge = P("Golge", r, ProcArt.SideCat(0, 4), new Color(0.5f, 0.38f, 0.7f), new Vector2(340f, -170f), new Vector2(300f, 300f));
+            var golge = P("Golge", r, ProcArt.Golge(false), GolgeTint(false), new Vector2(340f, -170f), new Vector2(300f, 300f));
             golge.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
             var yarn = P("Yarn", r, ProcArt.Classic(Chains.Ag, 3), Color.white, new Vector2(200f, -330f), new Vector2(90f, 90f));
 
@@ -472,23 +488,19 @@ namespace KaraPati
             cs.apply["d_yumak"] = on =>
             {
                 yarn.gameObject.SetActive(on);
-                golge.color = on ? new Color(0.62f, 0.5f, 0.82f) : new Color(0.5f, 0.38f, 0.7f);
+                golge.color = GolgeTint(on);
             };
             cs.apply["d_kafes"] = on => { cage.gameObject.SetActive(!on); witchGlow.gameObject.SetActive(on); };
             cs.apply["d_eve"] = on =>
             {
                 exitGlow.gameObject.SetActive(on);
                 exitRing.gameObject.SetActive(on);
-                golge.sprite = ProcArt.SideCat(0, on ? 5 : 4);
+                golge.sprite = ProcArt.Golge(on);
             };
 
             cs.targets["d_kopru"] = crystals[3].transform; cs.targets["d_fener"] = lamps[1].transform; cs.targets["d_ayna"] = mirrors[0].transform;
             cs.targets["d_yol"] = paws[3].transform; cs.targets["d_yastik"] = cushion.transform; cs.targets["d_yumak"] = yarn.transform;
             cs.targets["d_kafes"] = witch.transform; cs.targets["d_eve"] = exitRing.transform;
-
-            cs.icons["d_kopru"] = ProcArt.Classic(Chains.Kristal, 3); cs.icons["d_fener"] = ProcArt.Lantern(true); cs.icons["d_ayna"] = ProcArt.Mirror(true);
-            cs.icons["d_yol"] = ProcArt.PawPrint; cs.icons["d_yastik"] = ProcArt.SideCat(0, 5); cs.icons["d_yumak"] = ProcArt.Classic(Chains.Ag, 3);
-            cs.icons["d_kafes"] = ProcArt.Cage; cs.icons["d_eve"] = ProcArt.Witch;
 
             cs.tick = t =>
             {

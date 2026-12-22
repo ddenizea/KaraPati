@@ -71,9 +71,9 @@ namespace KaraPati
             head.fontStyle = FontStyle.Bold;
             head.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, -24f), new Vector2(860f, 50f));
 
-            Reward(scroll.transform, ProcArt.Coin, Stickers.GrandGold.ToString(), new Vector2(-250f, -150f));
-            Reward(scroll.transform, ProcArt.Stamp, Stickers.GrandStamps.ToString(), new Vector2(0f, -150f));
-            Reward(scroll.transform, ProcArt.Bolt, Stickers.GrandEnergy.ToString(), new Vector2(250f, -150f));
+            Reward(scroll.transform, ProcArt.Coin, Stickers.GrandGold.ToString(), new Vector2(-250f, -138f));
+            Reward(scroll.transform, ProcArt.Stamp, Stickers.GrandStamps.ToString(), new Vector2(0f, -138f));
+            Reward(scroll.transform, ProcArt.Bolt, Stickers.GrandEnergy.ToString(), new Vector2(250f, -138f));
 
             var barBg = UIKit.Img("Bar", scroll.transform, ProcArt.Rounded, new Color(0.35f, 0.28f, 0.42f), true);
             barBg.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, -262f), new Vector2(GrandBarW + 12f, 50f));
@@ -96,7 +96,7 @@ namespace KaraPati
             img.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f)).At(pos, new Vector2(110f, 110f));
             var t = UIKit.Txt("N", img.transform, amount, 36, Color.white);
             t.fontStyle = FontStyle.Bold;
-            t.rectTransform.At(new Vector2(30f, -40f), new Vector2(120f, 46f));
+            t.rectTransform.At(new Vector2(0f, -74f), new Vector2(160f, 46f));   // under the picture
         }
 
         void FillOverview()

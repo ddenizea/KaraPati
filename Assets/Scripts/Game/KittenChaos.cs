@@ -82,6 +82,9 @@ namespace KaraPati
             return new Vector2(Random.Range(-h.x, h.x), Random.Range(-h.y, h.y));
         }
 
+        /// <summary>Where a helper cat strolls to and rests: a free cell, so it does not sit on an item.</summary>
+        public Vector2 RestPoint() => B.RandomEmpty(out var c) ? Clamp(BoardController.CellPos(c)) : RandomPoint();
+
         public Vector2 NearestEdge(Vector2 p)
         {
             var h = Half;

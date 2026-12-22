@@ -335,7 +335,7 @@ namespace KaraPati
                             if ((Pos - seat).sqrMagnitude > 30f * 30f) WalkTo(seat);
                             else { Face(IsWild ? 1 : -1); idleTimer = 2f; }
                         }
-                        else WalkTo(sys.RandomPoint());
+                        else WalkTo(IsWild ? sys.RandomPoint() : sys.RestPoint());
                     }
                     break;
                 case State.Stirring:

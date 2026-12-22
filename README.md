@@ -20,11 +20,12 @@
 Kara Pati is a black cat who runs a witch's potion shop. Ghost customers place
 orders, and the player merges herbs, mushrooms, crystals and yarn on a 7×9 board,
 brews potions in an alchemy pot and repairs the shop chapter by chapter. Mischievous
-kittens wander the board and nap on items. The game is in Turkish.
+kittens wander the board and nap on items. The game is in Turkish and English.
 
-**Every sprite, UI element and sound in the game is generated from code.**
-No image or audio assets are imported. Art is drawn at runtime with signed distance
-field shapes, and the sound effects and music are synthesized by a Python script.
+**Hand-drawn art on a code-built game.** The cats, customers, items, icons and the shop room
+are drawings by Ege Oral. The interface is built from C#, the pieces that have no drawing yet
+are painted at runtime with signed distance field shapes, and the sound effects and music are
+synthesized by a Python script.
 
 ## Features
 
@@ -35,7 +36,8 @@ field shapes, and the sound effects and music are synthesized by a Python script
   recipes. Brewing runs on a real-time timer and continues while the app is closed.
 - **Ghost orders.** Ghost customers ask for specific items and potions and pay out
   gold and stamps.
-- **Story.** Six chapters with restorable scenes, hidden clues, a case file,
+- **Story.** Six chapters with restorable scenes, hands-on repairs in the first chapter
+  (rub, drag, turn, trace, find; no timer, no fail), hidden clues, a case file,
   chapter reward chests and a finale. XP comes only from the story, never from
   merging, so the economy stays balanced.
 - **Witch's Tower.** A six-floor tower that scrolls vertically. Floors are unlocked
@@ -55,26 +57,34 @@ field shapes, and the sound effects and music are synthesized by a Python script
 | Area | Approach |
 | --- | --- |
 | UI | The whole interface is built from C# at runtime with uGUI on a 1080×2060 reference canvas. There are no prefabs or scene-authored UI. |
-| Art | `ProcArt*.cs` rasterizes SDF shapes (circles, ellipses, rounded boxes, rings, polygons, line segments) into sprites at startup. The adaptive app icon is generated the same way. |
+| Art | Drawings are loaded from `Assets/Resources`. Where one is missing, `ProcArt*.cs` rasterizes SDF shapes (circles, ellipses, rounded boxes, rings, polygons, line segments) into a sprite instead. The adaptive app icon is generated the same way. |
 | Audio | `Tools/make_sounds.py` synthesizes every WAV (envelopes, FM bells, noise bursts, a 16-bar waltz). |
 | Time | Brewing, energy and the cat's bowls store UTC ticks, so progress continues offline. |
 | Animation | A small custom tween runner (`Tween.cs`) drives screen cross-fades, pops and the chapter curtain. |
 | Input | Ornaments in the tower implement the drag handlers themselves, so dragging an ornament wins over scrolling the tower. |
 | Tooling | An editor menu (`KaraPatiSetup.cs`) builds the Android APK (adaptive icons, IL2CPP ARM64) and adds debug cheats for testing. |
 
-About 10,000 lines of C# across 30 scripts.
+About 18,700 lines of C# across 49 scripts.
 
 ## Project structure
 
 ```
 Assets/
   Scripts/
-    Core/     data model, save format, procedural art, sound, tweening, UI helpers
+    Core/     data model, save format, procedural art, sound, tweening, languages, UI helpers
     Game/     board, orders, story scenes, tower, panels, tutorial
     Editor/   build menu and test tools
-  Resources/Audio/   generated WAV files
+  Resources/
+    Cats/ Customers/ Items/ Icons/ Rooms/ UI/   drawings
+    Audio/   generated WAV files
+    Fonts/   Sour Gummy, Nunito, Baloo 2 (SIL Open Font License)
+    Lang/    strings.csv, one column per language
+ArtRaw/              the original drawing sheets
 Tools/
   make_sounds.py     sound and music generator
+  loc_extract.py     collects the game texts into strings.csv
+  slice_customers.py cuts the customer sheets into sprites
+  scene-cut/         cuts the before/after drawings of chapters 2-6 into a room and one patch per task
 ```
 
 ## Running it
@@ -92,5 +102,5 @@ collaboration with Claude (Anthropic), which I used as an AI pair programmer.
 
 ## Status
 
-Work in progress. Planned next: ghost friendships with progressive visibility,
-weekly goals and an iOS build.
+Work in progress. Planned next: a more
+interactive story.

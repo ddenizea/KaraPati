@@ -133,10 +133,10 @@ namespace KaraPati
                 case "c3_tuy": return Feather;
                 case "c3_not": return WitchItem("w_mektup");
                 case "c4_afis": return WitchItem("w_mektup");
-                case "c4_foto": return SideCat(0, 4);
+                case "c4_foto": return Golge(false);   // the photo shows Gölge, not Kara Pati
                 case "c5_gunluk": return WitchItem("w_kitap");
                 case "c5_tasma": return Coin;
-                case "c6_oyuncak": return Item(Chains.Ag, 2);
+                case "c6_oyuncak": return Mouse(false);
                 case "c6_mektup": return WitchItem("w_mektup");
                 default: return PawPrint;
             }

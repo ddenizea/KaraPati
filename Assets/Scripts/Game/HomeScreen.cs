@@ -8,7 +8,7 @@ namespace KaraPati
     /// Main screen. One scene per chapter (the shop, then the cellar). Spend Pati Mührü on story tasks that restore
     /// the scene piece by piece, and look for hidden clues with the eye button.
     /// </summary>
-    public class HomeScreen : MonoBehaviour
+    public partial class HomeScreen : MonoBehaviour
     {
         GameManager GM => GameManager.I;
 
@@ -73,7 +73,7 @@ namespace KaraPati
             new TrList(L.N("Bu mahzen çok soğuk... patilerim dondu."), L.N("Aynada bir şey kıpırdadı, gördün mü?")),
             new TrList(L.N("Ay ışığında tüylerim parlıyor, değil mi?"), L.N("Bu korkuluk bana bakıyor. Bence o da kedi sever.")),
             new TrList(L.N("Hayalet kasabası ama pazarı fena değil!"), L.N("Saat kulesi çalışınca herkes uyanacak.")),
-            new TrList(L.N("Bu merdivenler bitmiyor... beni taşır mısın?"), L.N("Teleskopla bakınca Cadı Hanım'ı görebilir miyiz?")),
+            new TrList(L.N("Bu merdiven gıcırdıyor... beni taşır mısın?"), L.N("Teleskopla bakınca Cadı Hanım'ı görebilir miyiz?")),
             new TrList(L.N("Gölge aslında yalnız. Ona bir yumak verelim."), L.N("Eve dönmeye az kaldı, hissediyorum!")),
         };
 
@@ -91,6 +91,7 @@ namespace KaraPati
         {
             // header with chapter switcher
             var header = UIKit.Section(root, "Header", 140f, 120f);
+            headerCg = header.gameObject.AddComponent<CanvasGroup>();
             chapterTitle = UIKit.Txt("Chapter", header, "", 40, UIKit.Orange);
             chapterTitle.fontStyle = FontStyle.Bold;
             chapterTitle.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, -4f), new Vector2(800f, 56f));
@@ -136,7 +137,10 @@ namespace KaraPati
             clip.gameObject.AddComponent<Mask>().showMaskGraphic = false;
             sceneClip = clip.rectTransform;
             scenes[0] = BuildShop(sceneArea);
-            scenes[1] = BuildCellar(sceneArea);
+            var cellar = NewScene("Cellar");
+            extra[1] = DrawnScenes.Build(1, cellar, MakeCatTappable);
+            if (extra[1] != null) { scenes[1] = cellar; dims[1] = extra[1].dim; }
+            else scenes[1] = BuildCellar(cellar);
             for (int i = 2; i < scenes.Length; i++)
             {
                 extra[i] = ChapterScenes.Build(i, NewScene(i < sceneNames.Length ? sceneNames[i] : "Chapter" + i), MakeCatTappable);
@@ -208,6 +212,7 @@ namespace KaraPati
 
             // tasks
             var tasks = UIKit.Section(root, "Tasks", 1228f, 515f);
+            tasksCg = tasks.gameObject.AddComponent<CanvasGroup>();
             var panel = UIKit.Img("Panel", tasks, ProcArt.Rounded, UIKit.Panel, true);
             UIKit.Stretch(panel.rectTransform, 30f, 30f);
             var t = UIKit.Txt("Title", panel.transform, L.T("Görevler"), 36, UIKit.Orange, TextAnchor.MiddleLeft);
@@ -218,6 +223,7 @@ namespace KaraPati
 
             // bottom buttons
             var bottom = UIKit.Section(root, "Bottom", 1765f, 170f);
+            bottomCg = bottom.gameObject.AddComponent<CanvasGroup>();
             var album = UIKit.Btn("Album", bottom, "", UIKit.Panel, () => GM.OpenAlbum());
             ((RectTransform)album.transform).Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(30f, 0f), new Vector2(270f, 150f));
             var aIcon = UIKit.Img("Icon", album.transform, ProcArt.AlbumIcon, Color.white);
@@ -275,6 +281,7 @@ namespace KaraPati
             bg.rectTransform.Anchor(anchor, new Vector2(0.5f, 0.5f)).At(pos, new Vector2(104f, 104f));
             var ic = UIKit.Img("Icon", bg.transform, icon, Color.white);
             ic.rectTransform.sizeDelta = new Vector2(70f, 70f);
+            roundButtons.Add(bg.gameObject);
             var b = bg.gameObject.AddComponent<Button>();
             b.onClick.AddListener(() => { Tween.Punch(bg.transform, 0.12f, 0.25f); Sfx.Play("click"); onClick(); });
             return b;
@@ -455,9 +462,9 @@ namespace KaraPati
         }
 
         // ------------------------------------------------------------------ chapter 2: cellar
-        RectTransform BuildCellar(RectTransform area)
+        /// <summary>The cellar from code shapes, used only when it has no drawn pictures (see DrawnScenes).</summary>
+        RectTransform BuildCellar(RectTransform scene)
         {
-            var scene = NewScene("Cellar");
             var stone = new Color(0.17f, 0.16f, 0.23f);
             Part("Wall", scene, ProcArt.Rounded, stone, Vector2.zero, new Vector2(1020f, 940f), true);
 
@@ -507,6 +514,7 @@ namespace KaraPati
             // magic circle on the floor
             circleGlow = Part("CircleGlow", scene, ProcArt.GlowSprite, new Color(0.7f, 0.4f, 1f, 0.55f), new Vector2(40f, -390f), new Vector2(560f, 200f));
             circle = Part("Circle", scene, ProcArt.MagicCircle, new Color(0.6f, 0.6f, 0.65f, 0.3f), new Vector2(40f, -390f), new Vector2(440f, 130f));
+            circle.preserveAspect = false;   // it lies flat on the floor: squashed on purpose
 
             // desk (right, bottom)
             deskTop = Part("DeskTop", scene, ProcArt.Rounded, new Color(0.42f, 0.28f, 0.2f), new Vector2(330f, -120f), new Vector2(320f, 30f), true);
@@ -789,6 +797,7 @@ namespace KaraPati
 
         public void Refresh(bool animate)
         {
+            if (action) return;   // the hands-on task shows its own state; the scene is refreshed when it ends
             int done = GM.TasksDone;
             int current = Story.CurrentChapter(done);
             if (view < 0 || view > current) view = current;   // e.g. after a reset the old chapter is locked again
@@ -818,8 +827,8 @@ namespace KaraPati
 
             bool justDid = animate && shownDone >= 0 && done > shownDone;
             ApplyShop(done);
-            ApplyCellar(done);
-            for (int i = 2; i < extra.Length; i++) extra[i]?.Apply(done, i);
+            if (extra[1] == null) ApplyCellar(done);
+            for (int i = 1; i < extra.Length; i++) extra[i]?.Apply(done, i);
             if (justDid) HighlightTask(Story.TaskAt(done - 1).id);
             shownDone = done;
 
@@ -939,6 +948,8 @@ namespace KaraPati
 
         Transform TaskTarget(string id)
         {
+            foreach (var e in extra)
+                if (e != null && e.targets.TryGetValue(id, out var tr)) return tr;
             switch (id)
             {
                 case "pencere": return scenes[0].Find("Window") ?? scenes[0].Find("Moon");
@@ -956,10 +967,7 @@ namespace KaraPati
                 case "daire": return circle.transform;
                 case "portre": return portraitArt.transform.GetChild(0);
                 case "ayna": return mirror.transform;
-                default:
-                    foreach (var e in extra)
-                        if (e != null && e.targets.TryGetValue(id, out var tr)) return tr;
-                    return null;
+                default: return null;
             }
         }
 
@@ -970,7 +978,8 @@ namespace KaraPati
             Vector2 local = new Vector2(0f, 380f);
             if (target)
             {
-                Tween.Pop(target, 0.4f);
+                // a piece the player has just put right by hand only gives a little jump
+                if (doneByHand) Tween.Punch(target, 0.12f, 0.35f); else Tween.Pop(target, 0.4f);
                 local = scene.InverseTransformPoint(target.position);
             }
             FX.Burst(scene, local, UIKit.Orange, 12);
@@ -1046,7 +1055,7 @@ namespace KaraPati
 
                 if (current)
                 {
-                    var btn = UIKit.Btn("Do", row, L.T("Yap"), affordable ? UIKit.Green : UIKit.Disabled, () => GM.DoTask(idx), 38);
+                    var btn = UIKit.Btn("Do", row, L.T("Yap"), affordable ? UIKit.Green : UIKit.Disabled, () => BeginTask(idx), 38);
                     ((RectTransform)btn.transform).Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f)).At(new Vector2(-14f, 0f), new Vector2(180f, 90f));
                 }
                 else
@@ -1106,9 +1115,10 @@ namespace KaraPati
             {
                 var fl = flames[i];
                 if (!fl) continue;
-                if (fl.gameObject.activeSelf != lit) fl.gameObject.SetActive(lit);
-                if (!lit) continue;
-                fl.rectTransform.localScale = new Vector3(1f + Mathf.Sin(t * 13f + i * 1.7f) * 0.1f, 1f + Mathf.Sin(t * 17f + i * 2.3f) * 0.2f, 1f);
+                float fire = lit ? 1f : fireGrow;   // the hands-on task lets the fire grow little by little
+                if (fl.gameObject.activeSelf != fire > 0f) fl.gameObject.SetActive(fire > 0f);
+                if (fire <= 0f) continue;
+                fl.rectTransform.localScale = new Vector3(1f + Mathf.Sin(t * 13f + i * 1.7f) * 0.1f, 1f + Mathf.Sin(t * 17f + i * 2.3f) * 0.2f, 1f) * fire;
                 fl.rectTransform.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * 9f + i) * 8f);
             }
             if (!bubbleLayer) return;
@@ -1317,7 +1327,7 @@ namespace KaraPati
             if (shopArt && view == 0 && karaPati && karaPati.gameObject.activeInHierarchy)
             {
                 TickCauldron(Time.deltaTime, t);
-                TickShopCat(Time.deltaTime, t);
+                if (!action) TickShopCat(Time.deltaTime, t);   // she waits while the player works
             }
 
             if (view >= 0 && view < extra.Length && extra[view] != null) extra[view].tick?.Invoke(t);

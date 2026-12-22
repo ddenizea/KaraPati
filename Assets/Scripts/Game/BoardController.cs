@@ -232,6 +232,16 @@ namespace KaraPati
             return best.x >= 0;
         }
 
+        /// <summary>A random free cell of the table (false when it is full).</summary>
+        public bool RandomEmpty(out Vector2Int cell)
+        {
+            cell = new Vector2Int(-1, -1);
+            int seen = 0;
+            foreach (var c in AllCells())
+                if (data[c.x, c.y] == null && Playable(c) && Random.Range(0, ++seen) == 0) cell = c;   // each free cell is equally likely
+            return seen > 0;
+        }
+
         /// <summary>Greedy match of order requirements against free (non-napping) items.</summary>
         public bool TryCollect(List<ReqSave> reqs, List<Vector2Int> outCells, List<bool> perReq)
         {

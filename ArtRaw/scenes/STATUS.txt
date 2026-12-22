@@ -1,0 +1,59 @@
+Scene pictures 1254x1254, pixel origin top left. Base = chN_before.png.
+READY CUTS: cut/chN_<task>.png, same 1254x1254 canvas, transparent, soft edge, tone matched to BEFORE.
+Lay them 1:1 over BEFORE in task order (a later cut may cover an earlier one). Checked by compositing: this is the approved look.
+"parts" are the separate objects (r = rectangle, e = ellipse). "crop" is the suggested 1053x971 window.
+
+ch2 FINAL  crop x0=100 y0=150 x1=1153 y1=1121
+  kapi: centre 330,492 box 200,262,460,722
+  mum: centre 785,612 box 434,248,1136,976 parts e 547,248,667,376 | r 576,300,640,406 | e 434,839,510,947 | r 436,872,512,976 | e 854,814,986,946 | r 882,850,960,964 | e 1004,674,1136,806 | r 1032,712,1108,824
+  kavanoz: centre 925,408 box 806,288,1044,528
+  masa: centre 853,689 box 694,592,1012,786
+  zincir: centre 350,820 box 256,724,444,916
+  daire: centre 668,870 box 496,772,840,968
+  portre: centre 716,427 box 632,314,800,540
+  ayna: centre 521,436 box 456,330,586,542
+
+ch3 FINAL  crop x0=100 y0=225 x1=1153 y1=1196
+  b_kapi: centre 230,656 box 90,508,370,804 parts r 90,508,350,746 | r 166,724,370,804
+  b_ot: centre 622,1088 box 40,985,1205,1192 parts r 40,995,230,1165 | r 300,1035,450,1165 | r 518,1026,732,1192 | r 800,1040,945,1170 | r 1030,985,1205,1170
+  b_cesme: centre 677,652 box 526,512,828,792
+  b_cicek: centre 872,877 box 728,782,1016,972
+  b_korkuluk: centre 471,621 box 394,500,548,742
+  b_bal: centre 383,895 box 232,818,534,972
+  b_fener: centre 606,422 box 384,350,828,494
+  b_kadran: centre 936,640 box 874,532,998,748
+
+ch4 FINAL  crop x0=100 y0=150 x1=1153 y1=1121
+  k_kopru: centre 291,873 box 160,798,422,948
+  k_lamba: centre 628,659 box 362,556,894,762 parts e 362,556,466,690 | r 380,560,450,762 | e 790,556,894,690 | r 806,560,882,762
+  k_tezgah: centre 1002,854 box 866,726,1138,982
+  k_cesme: centre 627,828 box 496,716,758,940
+  k_ev: centre 627,534 box 282,464,972,604 parts r 282,482,374,578 | r 420,482,532,602 | r 738,484,824,604 | r 892,464,972,580
+  k_bayrak: centre 628,412 box 240,352,1016,472 parts r 240,352,554,434 | r 244,380,308,472 | r 702,352,1016,434 | r 954,380,1012,472
+  k_saat: centre 628,477 box 558,406,698,548
+  k_can: centre 628,344 box 582,302,674,386
+
+ch5 FINAL  crop x0=100 y0=200 x1=1153 y1=1171
+  t_merdiven: centre 374,725 box 246,528,502,922
+  t_kitap: centre 988,469 box 872,276,1104,662
+  t_harita: centre 394,416 box 310,326,478,506
+  t_teleskop: centre 868,789 box 756,622,980,956
+  t_kure: centre 1077,801 box 994,680,1160,922
+  t_kazan: centre 644,791 box 520,664,768,918
+  t_pencere: centre 663,442 box 494,282,832,602
+  t_gecit: centre 628,1010 box 428,912,828,1108
+
+ch6 FINAL  crop x0=100 y0=118 x1=1153 y1=1089
+  d_kopru: centre 508,707 box 332,638,684,776
+  d_fener: centre 679,790 box 258,614,1100,966 parts e 258,614,350,700 | r 278,630,334,752 | e 566,794,666,886 | r 552,810,664,966 | e 1002,794,1100,886 | r 1022,810,1078,940
+  d_ayna: centre 607,362 box 226,116,988,608 parts r 258,116,424,378 | r 226,390,374,608 | r 808,190,988,462
+  d_yol: centre 398,980 box 216,866,580,1094 parts r 216,866,512,1094 | r 470,866,580,926
+  d_yastik: centre 902,813 box 812,760,992,866
+  d_yumak: centre 741,936 box 678,890,804,982
+  d_kafes: centre 622,353 box 414,140,830,566
+  d_eve: centre 622,346 box 414,126,830,566
+  NOTE d_kafes comes from ch6_mid.png (witch free, no ring yet), all others from ch6_after.png.
+  NOTE Golge is NOT in the ch6 pictures. Put the sprite on the throne, drawn above the cuts, 176 px wide on this canvas:
+    before d_yastik: cut/golge_sit.png (751x909), bottom centre at 904,838
+    after d_yastik:  cut/golge_sit.png, bottom centre at 904,822 (on the cushion)
+    after d_eve:     cut/golge_sleep.png (797x740), bottom centre at 902,822

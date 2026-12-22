@@ -22,7 +22,7 @@ namespace KaraPati
                 case 2: return ProcArt.Scarecrow;
                 case 3: return ProcArt.Ghost(5);
                 case 4: return ProcArt.GhostCat;
-                default: tint = new Color(0.62f, 0.5f, 0.82f); return ProcArt.SideCat(0, 4);
+                default: tint = ProcArt.HasGolge ? Color.white : new Color(0.62f, 0.5f, 0.82f); return ProcArt.Golge(false);
             }
         }
 
