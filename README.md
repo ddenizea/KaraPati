@@ -85,6 +85,8 @@ Tools/
   loc_extract.py     collects the game texts into strings.csv
   slice_customers.py cuts the customer sheets into sprites
   scene-cut/         cuts the before/after drawings of chapters 2-6 into a room and one patch per task
+  serve-web.js       serves the web build on this computer
+  pack-web.js        packs the web build for a private page
 ```
 
 ## Running it
@@ -93,6 +95,7 @@ Tools/
 2. Open the project folder in Unity Hub and open `Assets/Scenes/SampleScene`.
 3. Press Play. Use a portrait Game view (for example 1080×1920).
 4. To build for a phone, use **KaraPati → Android APK Oluştur**.
+5. To try it in a phone browser, copy the project and run **KaraPati → Web Sürümü Oluştur** in the copy.
 
 ## Development
 

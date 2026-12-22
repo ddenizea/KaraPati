@@ -656,14 +656,9 @@ namespace KaraPati
                 case "chain": return ProcArt.Chain;
                 case "ui_redcap": return ProcArt.RedCap;
                 case "ui_toyball": return ProcArt.ToyBall;
-                case "ui_crate": return ProcArt.Crate;
-                case "ui_lock": return ProcArt.Lock;
-                case "ui_coin": return ProcArt.Coin;
                 case "mg_hourglass": return ProcArt.Hourglass;
-                case "candle_0": return ProcArt.Candle(false);
-                case "feather": return ProcArt.Feather;
-                case "bottle_0": return ProcArt.Bottle(0);
             }
+            if (id.StartsWith("prop_")) return ProcArt.Room("drawer_" + id.Substring(5));
             if (id.StartsWith("witem_")) return ProcArt.WitchItem(id.Substring(6));
             int cut = id.LastIndexOf('_');
             return ProcArt.Item(id.Substring(0, cut), int.Parse(id.Substring(cut + 1)));
@@ -674,16 +669,10 @@ namespace KaraPati
             dim = UIKit.ImgArt("Dim", Play, null, new Color(0.05f, 0.02f, 0.06f, 0.6f));
             dim.rectTransform.At(Vector2.zero, new Vector2(1020f, 940f));
 
-            // the drawer: a wooden box seen from above, its front board nearest to the player
+            // the open drawer seen from above, its front board nearest to the player
             drawer = UIKit.Rect("Drawer", Play).At(Vector2.zero, new Vector2(1020f, 940f));
-            Image Wood(string n, Sprite s, Color c, Vector2 pos, Vector2 size, bool sliced)
-            {
-                var img = UIKit.ScenePart(n, drawer, s, c, size, sliced);
-                img.rectTransform.At(pos, size);
-                return img;
-            }
-            Wood("Box", ProcArt.Rounded, new Color(0.62f, 0.32f, 0.15f), new Vector2(0f, 45f), new Vector2(980f, 640f), true);
-            Wood("Inside", ProcArt.Rounded, new Color(0.36f, 0.17f, 0.11f), new Vector2(0f, 60f), new Vector2(910f, 560f), true);
+            var box = UIKit.ImgArt("Box", drawer, ProcArt.Room("drawer"), Color.white);
+            box.rectTransform.At(new Vector2(0f, 45f), new Vector2(1000f, 731f));
             lamp = UIKit.ImgArt("Lamp", drawer, ProcArt.GlowSprite, Color.clear);
 
             things = new Thing[def.items.Length];
@@ -700,10 +689,6 @@ namespace KaraPati
                 things[i] = new Thing { item = it, img = img };
                 if (it.Wanted) wanted[w++] = things[i];
             }
-            // the front of the drawer hides nothing: the pile ends above it
-            var front = Wood("Front", ProcArt.Rounded, new Color(0.7f, 0.37f, 0.17f), new Vector2(0f, -305f), new Vector2(1000f, 130f), true);
-            var pull = UIKit.ScenePart("Pull", front.transform, ProcArt.Circle, new Color(0.95f, 0.72f, 0.3f), new Vector2(56f, 56f));
-            pull.rectTransform.At(Vector2.zero, new Vector2(56f, 56f));
             lamp.transform.SetAsLastSibling();
 
             // what to look for, in the panel under the scene

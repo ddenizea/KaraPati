@@ -156,7 +156,7 @@ namespace KaraPati
                 case "c1_gunluk": return WitchItem("w_kitap");
                 case "c2_supurge": return WitchItem("w_supurge");
                 case "c2_takvim": return Calendar;
-                case "c2_tasma": return Coin;
+                case "c2_tasma": return LoadArtCached("Icons/collar_silver", "icon_collar_silver") ?? Coin;
                 case "c2_mektup": return WitchItem("w_mektup");
                 default: return ExtraClueIcon(id);
             }

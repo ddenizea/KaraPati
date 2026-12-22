@@ -297,7 +297,9 @@ namespace KaraPati
         {
             if (I != null && I != this) { Destroy(gameObject); return; }
             I = this;
-            Application.targetFrameRate = 60;
+#if !UNITY_WEBGL || UNITY_EDITOR
+            Application.targetFrameRate = 60;   // the browser paces the web version itself
+#endif
             Sfx.Init();
             SetupCamera();
             EnsureEventSystem();
@@ -342,6 +344,10 @@ namespace KaraPati
 
         void OnApplicationPause(bool paused) { if (paused) Save(); }
         void OnApplicationQuit() => Save();
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // a browser tab is closed without a pause or a quit message, but it loses the focus first
+        void OnApplicationFocus(bool focused) { if (!focused) Save(); }
+#endif
 
         // ------------------------------------------------------------------ setup
         void SetupCamera()
@@ -427,7 +433,7 @@ namespace KaraPati
             toastGroup.alpha = 0f;
             toastGroup.blocksRaycasts = false;
             // dark in both themes: the message colours are made for it, and nothing shines through
-            var toastBg = UIKit.ImgArt("Bg", toastArea, ProcArt.Rounded, new Color(0.27f, 0.15f, 0.12f, 0.97f), true);
+            var toastBg = UIKit.ImgArt("Bg", toastArea, ProcArt.Rounded, new Color(0.27f, 0.15f, 0.12f), true);
             UIKit.Stretch(toastBg.rectTransform, 30f, 30f, -6f, -6f);
             toastText = UIKit.TxtRaw("Text", toastArea, "", 29, UIKit.Cream);
             UIKit.Stretch(toastText.rectTransform, 50f, 50f);
@@ -877,8 +883,16 @@ namespace KaraPati
 
         void MaybeShowDaily()
         {
-            if (DailyAvailable && !OnBoard) StartCoroutine(After(0.6f, () => { if (!ModalOpen && DailyAvailable) dailyPanel.Open(); }));
+            if (DailyAvailable && !OnBoard) StartCoroutine(ShowDaily());
         }
+
+        IEnumerator ShowDaily()
+        {
+            // never over a hands-on task or before its last words
+            do yield return new WaitForSeconds(0.6f); while (home.Working || StoryTalking);
+            if (!ModalOpen && !OnBoard && DailyAvailable) dailyPanel.Open();
+        }
+
         /// <summary>How many found clues the player has already seen in the case file.</summary>
         public int CluesSeen { get; private set; }
 

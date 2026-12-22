@@ -14,6 +14,8 @@ namespace KaraPati
         CanvasGroup headerCg, tasksCg, bottomCg;
         readonly List<GameObject> roundButtons = new List<GameObject>();
         TaskAction action;
+        /// <summary>A hands-on task is open.</summary>
+        public bool Working => action;
         RectTransform actionLayer;
         bool doneByHand;
         System.Action leave;   // what a stage has to tidy up when its action ends
@@ -297,9 +299,10 @@ namespace KaraPati
             cloth.fillMethod = Image.FillMethod.Horizontal;
             cloth.fillOrigin = (int)Image.OriginHorizontal.Left;
             cloth.fillAmount = 0f;
-            // the rolled-up rest: the same rug seen from its narrow side
-            var roll = Part("Roll", rug.transform, cloth.sprite, Color.white, Vector2.zero, Vector2.one);
+            // the rolled-up rest, its end towards the player
+            var roll = Part("Roll", rug.transform, ProcArt.Room("shop_rug_roll") ?? cloth.sprite, Color.white, Vector2.zero, Vector2.one);
             roll.preserveAspect = false;
+            roll.rectTransform.localEulerAngles = new Vector3(0f, 0f, 90f);
             float shown = 0f, w = rt.sizeDelta.x, h = rt.sizeDelta.y;
             void Lay(float k)
             {
@@ -307,7 +310,7 @@ namespace KaraPati
                 cloth.fillAmount = k;
                 float x = (k - 0.5f) * 2f;
                 roll.rectTransform.At(rt.anchoredPosition + new Vector2(x * w * 0.5f, 6f),
-                    new Vector2(Mathf.Lerp(76f, 26f, k), Mathf.Max(120f, h * Mathf.Sqrt(Mathf.Max(0f, 1f - x * x)) + 14f)));
+                    new Vector2(Mathf.Max(170f, h * Mathf.Sqrt(Mathf.Max(0f, 1f - x * x)) + 20f), Mathf.Lerp(92f, 44f, k)));
             }
             Lay(0f);
             s.onProgress = k => { float a = shown; shown = k; Tween.Run(0.12f, t => { if (action) Lay(Mathf.Lerp(a, k, t)); }, null, "rug_lay"); };

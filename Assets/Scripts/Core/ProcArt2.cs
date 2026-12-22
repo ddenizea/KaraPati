@@ -42,6 +42,8 @@ namespace KaraPati
             return s ? s : null;
         }
 
+        public static Sprite Stairs => LoadArtCached("Icons/stairs", "icon_stairs") ?? WitchItem("w_supurge");
+
         /// <summary>Which drawn picture a cat frame uses: the walk cycle alternates a step and a standing pose.</summary>
         static string CatPose(int frame)
         {

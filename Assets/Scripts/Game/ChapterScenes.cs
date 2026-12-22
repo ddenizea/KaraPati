@@ -81,7 +81,7 @@ namespace KaraPati
             cs.icons["k_cesme"] = ProcArt.Fountain; cs.icons["k_ev"] = ProcArt.House; cs.icons["k_bayrak"] = ProcArt.Pennant;
             cs.icons["k_saat"] = ProcArt.ClockFace; cs.icons["k_can"] = ProcArt.Bell;
 
-            cs.icons["t_merdiven"] = ProcArt.WitchItem("w_supurge"); cs.icons["t_kitap"] = ProcArt.WitchItem("w_kitap"); cs.icons["t_harita"] = ProcArt.Sparkle;
+            cs.icons["t_merdiven"] = ProcArt.Stairs; cs.icons["t_kitap"] = ProcArt.WitchItem("w_kitap"); cs.icons["t_harita"] = ProcArt.Sparkle;
             cs.icons["t_teleskop"] = ProcArt.Telescope; cs.icons["t_kure"] = ProcArt.WitchItem("w_kure"); cs.icons["t_kazan"] = ProcArt.Classic(Chains.Kazan, 1);
             cs.icons["t_pencere"] = ProcArt.FullMoon; cs.icons["t_gecit"] = ProcArt.MagicCircle;
 

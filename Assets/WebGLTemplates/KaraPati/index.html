@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <!-- Private test page for phones: the game fills the screen; "Add to Home Screen" opens it without the browser bars. -->
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #F6E7C8; overscroll-behavior: none; }
+    body { position: fixed; inset: 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    #frame { position: absolute; inset: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0; display: flex; justify-content: center; }
+    #unity-canvas { width: 100%; height: 100%; display: block; touch-action: none; outline: none; -webkit-tap-highlight-color: transparent; }
+    /* A wide window (computer) shows a phone-shaped game in the middle. */
+    @media (min-aspect-ratio: 3/4) { #unity-canvas { width: auto; aspect-ratio: 9 / 19.5; } }
+    #loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; font: 600 18px system-ui, sans-serif; color: #5A3A2A; text-align: center; padding: 24px; }
+    #bar { width: 200px; height: 12px; border-radius: 6px; background: #FFF6E8; overflow: hidden; }
+    #fill { width: 0; height: 100%; background: #F2953F; }
+  </style>
+</head>
+<body>
+  <div id="frame"><canvas id="unity-canvas" tabindex="-1"></canvas></div>
+  <div id="loading"><div id="text">Kara Pati</div><div id="bar"><div id="fill"></div></div></div>
+  <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+  <script>
+    // Safari ignores "user-scalable": no pinch zoom, no double-tap zoom, no pull to refresh.
+    ["gesturestart", "dblclick", "touchmove", "contextmenu"].forEach(function (name) {
+      document.addEventListener(name, function (e) { e.preventDefault(); }, { passive: false });
+    });
+    var fail = function (message) {
+      document.getElementById("loading").style.display = "flex";
+      document.getElementById("text").textContent = message;
+    };
+    createUnityInstance(document.getElementById("unity-canvas"), {
+      dataUrl: "Build/{{{ DATA_FILENAME }}}",
+      frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+      codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+      streamingAssetsUrl: "StreamingAssets",
+      autoSyncPersistentDataPath: true,
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      showBanner: function (message, type) { if (type === "error") fail(message); else console.warn(message); }
+    }, function (progress) {
+      document.getElementById("fill").style.width = (100 * progress) + "%";
+    }).then(function () {
+      document.getElementById("loading").style.display = "none";
+    }).catch(function (error) { fail(String(error)); });
+  </script>
+</body>
+</html>

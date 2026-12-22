@@ -40,6 +40,8 @@ namespace KaraPati
         readonly List<Bubble> bubbles = new List<Bubble>();
         readonly List<Image> flames = new List<Image>();
         RectTransform bubbleLayer;
+        bool? cauldronLit;   // which pot is shown now (null: look again)
+        Sprite cauldronHot;
         float nextSteam, nextBlob, nextSplash;
         float nextBubble;
         enum CatMode { Sit, Walk, Sleep }
@@ -337,6 +339,8 @@ namespace KaraPati
             rug = UIKit.Rect("Rug", scene).gameObject;
             Part("Rug", rug.transform, R("shop_rug"), Color.white, new Vector2(0f, -345f), new Vector2(520f, 240f));
             cauldronGlow = Part("CauldronGlow", scene, ProcArt.GlowSprite, new Color(1f, 0.5f, 0.8f, 0.45f), new Vector2(0f, -190f), new Vector2(480f, 480f));
+            // a stone plate keeps the fire off the floor and the rug
+            if (R("shop_hearth")) Part("Hearth", scene, R("shop_hearth"), Color.white, new Vector2(0f, -350f), new Vector2(330f, 142f));
             // a little fire under the pot (shown once it is lit); flames flicker from their base
             flames.Clear();
             float[] fx = { -48f, 0f, 48f }, fw = { 56f, 70f, 56f }, fh = { 82f, 104f, 82f };
@@ -349,6 +353,7 @@ namespace KaraPati
                 flames.Add(fl);
             }
             cauldron = Part("Cauldron", scene, ProcArt.Item(Chains.KaraKazan, 1), Color.white, new Vector2(0f, -230f), new Vector2(300f, 300f));
+            cauldronHot = cauldron.sprite;
             bubbleLayer = UIKit.Rect("Bubbles", scene).At(Vector2.zero, new Vector2(1020f, 940f));
 
             // the counter's top board is its own picture so it can lie crooked before it is repaired
@@ -421,6 +426,7 @@ namespace KaraPati
             Part("RugIn", rug.transform, ProcArt.Circle, new Color(0.6f, 0.2f, 0.3f), new Vector2(0f, -365f), new Vector2(300f, 70f));
             cauldronGlow = Part("CauldronGlow", scene, ProcArt.GlowSprite, new Color(0.4f, 1f, 0.5f, 0.5f), new Vector2(0f, -190f), new Vector2(480f, 480f));
             cauldron = Part("Cauldron", scene, ProcArt.Classic(Chains.Kazan, 1), Color.white, new Vector2(0f, -230f), new Vector2(300f, 300f));
+            cauldronHot = cauldron.sprite;
 
             counterBody = Part("CounterBody", scene, ProcArt.Rounded, new Color(0.42f, 0.28f, 0.2f), new Vector2(340f, -255f), new Vector2(260f, 180f), true);
             counterTop = Part("CounterTop", scene, ProcArt.Rounded, wood, new Vector2(340f, -155f), new Vector2(310f, 32f), true);
@@ -863,7 +869,7 @@ namespace KaraPati
             bottles.SetActive(shelves);
 
             bool fire = Done("kazan", done);
-            cauldron.color = fire || shopArt ? Color.white : new Color(0.5f, 0.5f, 0.56f);   // the drawn pot brews even before its fire
+            cauldronLit = null;   // TickCauldron puts the right pot there
             cauldronGlow.gameObject.SetActive(fire);
 
             rug.SetActive(Done("hali", done));
@@ -1095,17 +1101,25 @@ namespace KaraPati
 
         // ------------------------------------------------------------------ shop life
         /// <summary>
-        /// The shop cauldron is always brewing: its surface boils with little blobs, bubbles wobble up and pop, and
-        /// steam drifts off. Lighting its fire (the story task) turns it up: flames flicker under the pot, it rocks and
-        /// heaves, the glow pulses, bubbles come thick and fast with gold stars among them, and drops splash out.
+        /// The shop cauldron is cold and still until its fire is lit (the story task). Then flames flicker under the
+        /// pot, it rocks and heaves, the glow pulses, its surface boils with little blobs, bubbles wobble up among gold
+        /// stars, soft steam drifts off and drops splash out.
         /// </summary>
         void TickCauldron(float dt, float t)
         {
             bool lit = cauldronGlow && cauldronGlow.gameObject.activeSelf;
             const float Surface = -207f;   // the brew line in the pot picture
+            bool boils = lit || fireGrow >= 0.5f;   // half-way through the hands-on task the brew wakes up
+            if (cauldron && cauldronLit != boils)
+            {
+                cauldronLit = boils;
+                var cold = ProcArt.Room("shop_cauldron_cold");
+                cauldron.sprite = boils || !shopArt ? cauldronHot : cold ? cold : cauldronHot;
+                cauldron.color = boils || (shopArt && cold) ? Color.white : new Color(0.5f, 0.5f, 0.56f);
+            }
             if (cauldron)
             {
-                float heave = lit ? 0.022f : 0.01f;
+                float heave = lit ? 0.022f : boils ? 0.01f : 0f;
                 cauldron.rectTransform.localScale = new Vector3(1f + Mathf.Sin(t * 3.4f) * heave, 1f - Mathf.Sin(t * 3.4f) * heave, 1f);
                 cauldron.rectTransform.localEulerAngles = new Vector3(0f, 0f, lit ? Mathf.Sin(t * 2.1f) * 1.6f : 0f);
             }
@@ -1124,7 +1138,7 @@ namespace KaraPati
             if (!bubbleLayer) return;
 
             // blobs swelling and bursting on the brew surface
-            if (t >= nextBlob)
+            if (boils && t >= nextBlob)
             {
                 nextBlob = t + (lit ? Random.Range(0.08f, 0.18f) : Random.Range(0.25f, 0.45f));
                 var b = Spawn(Fx.Blob, ProcArt.RoundInk, Random.value < 0.5f ? new Color(1f, 0.55f, 0.82f) : new Color(0.92f, 0.62f, 1f));
@@ -1133,7 +1147,7 @@ namespace KaraPati
                 b.size = Random.Range(18f, 34f);
             }
             // bubbles rising out of the pot (and gold stars once it is lit)
-            if (t >= nextBubble)
+            if (boils && t >= nextBubble)
             {
                 nextBubble = t + (lit ? Random.Range(0.1f, 0.22f) : Random.Range(0.3f, 0.55f));
                 bool star = lit && Random.value < 0.2f;
@@ -1144,15 +1158,15 @@ namespace KaraPati
                 b.x = Random.Range(-58f, 58f);
                 b.size = star ? Random.Range(24f, 36f) : Random.Range(16f, lit ? 36f : 28f);
             }
-            // steam puffs
-            if (t >= nextSteam)
+            // soft steam
+            if (boils && t >= nextSteam)
             {
                 nextSteam = t + (lit ? Random.Range(0.5f, 0.9f) : Random.Range(1.1f, 1.8f));
-                var b = Spawn(Fx.Steam, ProcArt.Circle, new Color(1f, 0.9f, 0.98f, 0.25f));
+                var b = Spawn(Fx.Steam, ProcArt.GlowSprite, new Color(1f, 0.93f, 0.98f, 0f));
                 b.life = Random.Range(2.2f, 3.2f);
                 b.rise = Random.Range(240f, 320f);
                 b.x = Random.Range(-45f, 45f);
-                b.size = Random.Range(55f, 90f);
+                b.size = Random.Range(110f, 170f);   // the glow picture is mostly soft edge
             }
             // drops splashing out over the rim
             if (lit && t >= nextSplash)
@@ -1208,7 +1222,7 @@ namespace KaraPati
                             : k < 0.15f ? Mathf.Lerp(0.3f, 1f, k / 0.15f) : k > 0.85f ? Mathf.Lerp(1f, 1.4f, (k - 0.85f) / 0.15f) : 1f;
                         rt.sizeDelta = Vector2.one * b.size * s;
                         if (b.kind == Fx.Spark) rt.localEulerAngles = new Vector3(0f, 0f, b.age * 120f);
-                        c.a = steam ? 0.25f * Mathf.Sin(k * Mathf.PI) : k > 0.75f ? Mathf.Lerp(1f, 0f, (k - 0.75f) / 0.25f) : 1f;
+                        c.a = steam ? 0.3f * Mathf.Sin(k * Mathf.PI) : k > 0.75f ? Mathf.Lerp(1f, 0f, (k - 0.75f) / 0.25f) : 1f;
                         break;
                 }
                 b.img.color = c;
