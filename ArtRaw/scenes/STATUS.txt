@@ -57,3 +57,49 @@ ch6 FINAL  crop x0=100 y0=118 x1=1153 y1=1089
     before d_yastik: cut/golge_sit.png (751x909), bottom centre at 904,838
     after d_yastik:  cut/golge_sit.png, bottom centre at 904,822 (on the cushion)
     after d_eve:     cut/golge_sleep.png (797x740), bottom centre at 902,822
+
+==================== CHAPTERS 7, 8, 9 ====================
+Same rules as above: 1254x1254, base = chN_before.png, cuts in cut/chN_<task>.png laid 1:1 in task order.
+chN_after.png = BEFORE + cuts, so every pixel outside the boxes is identical to BEFORE. Untouched ChatGPT files: raw79/ (scenes, find) and props/raw/kp_p_c_*, kp_p_i_* (sheets).
+Suggested crop 1053x971:  ch7 x0=108 y0=140 | ch8 x0=95 y0=150 | ch9 x0=100 y0=150
+ch7 l_tabela centre 208 651 box 133,521,283,781 tone 3,-3,1 
+ch7 l_fener centre 972 675 box 810,617,1134,733 tone 0,0,0 
+ch7 l_postane centre 528 642 box 452,536,605,749 tone 0,0,0 
+ch7 l_mektup centre 701 637 box 619,536,783,739 tone 3,-3,1 
+ch7 l_cam centre 386 610 box 323,546,450,675 tone 0,0,0 
+ch7 l_ag centre 295 970 box 139,871,451,1069 tone -1,-1,0 
+ch7 l_tekne centre 930 957 box 736,885,1124,1029 tone 1,-2,3 
+ch7 l_halat centre 832 962 box 541,885,1124,1039 tone 3,0,0 overlaps l_tekne
+ch7 pixels changed outside boxes 0
+ch8 y_baglama centre 756 1012 box 613,921,899,1104 tone -1,-2,-4 
+ch8 y_yelken centre 1047 808 box 981,723,1113,893 tone -1,1,2 
+ch8 y_pusula centre 483 541 box 442,495,525,588 tone 0,0,0 
+ch8 y_defter centre 394 554 box 319,503,469,605 tone 0,0,0 overlaps y_pusula
+ch8 y_durbun centre 454 698 box 389,659,519,737 tone 1,-3,-3 
+ch8 y_sandik centre 670 616 box 583,534,757,699 tone 1,-2,-2 
+ch8 y_taslar centre 844 695 box 716,509,973,881 tone -2,0,1 
+ch8 pixels changed outside boxes 0
+ch9 f_yosun centre 452 923 box 346,813,559,1033 tone -2,0,-1 
+ch9 f_basamak centre 745 902 box 583,759,907,1045 tone -1,0,-1 
+ch9 f_perde centre 474 603 box 363,495,585,711 tone -4,0,-2 
+ch9 f_foto centre 663 580 box 597,513,729,648 tone -2,1,-1 
+ch9 f_mektup centre 727 688 box 663,638,791,739 tone -5,0,-1 
+ch9 f_lamba centre 655 348 box 543,241,767,455 tone 0,0,0 
+ch9 f_yak centre 628 344 box 399,237,857,451 tone 0,0,0 overlaps f_lamba
+ch9 pixels changed outside boxes 0
+Task to cut:
+  ch7: 1 l_tabela  2 l_fener  3 l_postane (door opens after the Find picture)  4 l_mektup (letters on the board)  5 l_cam  6 l_ag  7 l_tekne  8 l_halat (boat gone, rope coiled) = ch7_sail.png. ch7_after.png is the state after task 7.
+  ch8: 1 y_baglama  2 y_yelken  3 y_pusula  4 y_defter  5 y_durbun  6 crew sprites, no cut  7 y_sandik  8 y_taslar
+  ch9: 1 f_yosun  2 f_basamak  3 f_perde  4 f_foto  5 f_mektup  6 f_lamba (lens, wick, oil, not lit) = ch9_mid.png  7 f_yak (lit) = ch9_after.png  8 beam sprite, no cut
+  l_halat, f_yak and y_defter overlap an earlier cut of the same chapter on purpose: keep the order.
+Sprites on the 1254 canvas (bottom centre x,y and width), tried in the contact sheet:
+  ch8 crew: char/crew_1 at 345,742 w62 | char/crew_2 at 566,745 w58
+  ch9 Feri: char/feri_sad or feri_happy at 545,738 w78 (right edge of the window; covers neither the photo nor the letter table; checked with curtain closed and open)
+  ch9 beam: parts/light_beam.png (1024x405, points right, opaque; use about 50% alpha). Pivot = left end, middle; place it at the lamp 626,322, behind the tower frame.
+Find pictures: find/post_office.png and find/feri_room.png, 1254x1254, wanted items not painted in.
+  post office, draw order: letter_moon at 590,940 w190, then post_drawer_front.png (full canvas, 0,0) | letter_shell at 1015,772 w170, then post_parcel_front.png (full canvas, 0,0) | letter_soot at 215,1150 w180
+  Feri room: lens at 592,332 w110 | wick at 725,752 w110 | oil at 655,1200 w120
+Photo halves: parts/photo_left.png and photo_right.png come from ONE drawing cut along its tear. They fit when the picture of photo_right starts 360 px right of the picture of photo_left, same top (4 px transparent margin in both files).
+Clue icons (256x256): c7_pul, c7_foto, c7_harita, c8_liste, c8_saat, c8_yarimfoto, c9_duvar, c9_mektup, c9_tac.
+Boat cushion: props/master_cushion.png. Golge: golge_sit.png, golge_sleep.png.
+LIGHTHOUSE: ch9 is the reference (teal/cream stripes, teal dome, glass lamp room, stone arch door). The tower in ch8 and the silhouette in ch7 were redrawn to match and placed into chN_before.png only inside the tower area; originals: raw79/kp_s8_b3.png, kp_s7_b3.png, new drawings: raw79/kp_s8_t1.png, kp_s7_t1.png. Stamp c7_pul, the toy in find/post_office.png and the third bottle of parts/potion_basket.png (now green) are recoloured; originals: raw79/c7_pul_red.png, kp_f_post2.png, potion_basket_pink.png.
