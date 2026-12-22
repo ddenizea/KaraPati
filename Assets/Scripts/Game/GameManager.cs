@@ -342,6 +342,26 @@ namespace KaraPati
             }
         }
 
+        void LateUpdate()
+        {
+            if (OnBoard && infoTitle) LayInfo();
+        }
+
+        /// <summary>The info bar's texts take all the room the buttons that show right now leave them.</summary>
+        void LayInfo()
+        {
+            float right = actionBtn.gameObject.activeSelf ? 188f : 20f;
+            infoDesc.rectTransform.offsetMax = new Vector2(-right, -59f);
+            var small = infoBtn.gameObject.activeSelf ? infoBtn : popBtn.gameObject.activeSelf ? popBtn : null;
+            if (small)
+            {
+                var rt = (RectTransform)small.transform;
+                rt.anchoredPosition = new Vector2(-right - 4f, -10f);
+                right += 10f + rt.sizeDelta.x;
+            }
+            infoTitle.rectTransform.offsetMax = new Vector2(-right, -14f);
+        }
+
         void OnApplicationPause(bool paused) { if (paused) Save(); }
         void OnApplicationQuit() => Save();
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -410,10 +430,10 @@ namespace KaraPati
             // --- board screen
             var boardRt = UIKit.Fill(Root, "BoardScreen");
             boardCg = boardRt.gameObject.AddComponent<CanvasGroup>();
-            var ordersArea = UIKit.Section(boardRt, "Orders", 138f, 400f);
+            var ordersArea = UIKit.Section(boardRt, "Orders", 124f, OrderPanel.CardH);
             Orders = ordersArea.gameObject.AddComponent<OrderPanel>();
             Orders.Build(ordersArea);
-            var boardArea = UIKit.Section(boardRt, "Board", 556f, 1290f);   // right under the order cards; messages show at the bottom
+            var boardArea = UIKit.Section(boardRt, "Board", 584f, 1290f);   // right under the shop counter; messages show at the bottom
             Board = boardArea.gameObject.AddComponent<BoardController>();
             Board.Build(boardArea);
             BuildInfoBar(UIKit.Section(boardRt, "InfoBar", 1916f, 134f));
@@ -555,7 +575,7 @@ namespace KaraPati
             goldText = UIKit.Txt("Value", gold.transform, "0", 40, UIKit.Cream, TextAnchor.MiddleLeft);
             UIKit.Stretch(goldText.rectTransform, 88f, 8f);
 
-            var st = Pill(bar, "Stamps", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(384f, 0f), 200f);
+            var st = Pill(bar, "Stamps", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(382f, 0f), 184f);
             var stImg = UIKit.Img("Stamp", st.transform, ProcArt.Stamp, Color.white);
             stampIcon = stImg.rectTransform;
             stampIcon.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(10f, 0f), new Vector2(70f, 70f));
@@ -566,13 +586,17 @@ namespace KaraPati
             var ev = UIKit.Img("Event", bar, ProcArt.Rounded, new Color(0.45f, 0.2f, 0.45f), true);
             ev.raycastTarget = true;
             eventBtn = ev.rectTransform;
-            eventBtn.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(598f, 0f), new Vector2(112f, 104f));
+            eventBtn.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(576f, 0f), new Vector2(134f, 108f));
             var evIcon = UIKit.Img("Icon", ev.transform, ProcArt.Pumpkin, Color.white);
-            evIcon.rectTransform.At(new Vector2(0f, 12f), new Vector2(74f, 74f));
-            eventTimerText = UIKit.Txt("Timer", ev.transform, "", 20, new Color(1f, 0.9f, 0.6f));
-            eventTimerText.rectTransform.At(new Vector2(0f, -36f), new Vector2(120f, 30f));
+            evIcon.rectTransform.At(new Vector2(0f, 15f), new Vector2(68f, 68f));
+            eventTimerText = UIKit.Txt("Timer", ev.transform, "", 26, UIKit.Cream);
+            eventTimerText.rectTransform.At(new Vector2(0f, -32f), new Vector2(114f, 32f));
+            eventTimerText.resizeTextForBestFit = true;
+            eventTimerText.resizeTextMinSize = 20;
+            eventTimerText.resizeTextMaxSize = 26;
+            eventTimerText.verticalOverflow = VerticalWrapMode.Truncate;
             var evB = UIKit.Img("Badge", ev.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
-            evB.rectTransform.At(new Vector2(44f, 40f), new Vector2(38f, 38f));
+            evB.rectTransform.At(new Vector2(54f, 42f), new Vector2(40f, 40f));
             var evBt = UIKit.Txt("!", evB.transform, "!", 28, Color.white);
             UIKit.Stretch(evBt.rectTransform);
             eventBadge = evB.gameObject;
@@ -584,7 +608,7 @@ namespace KaraPati
             bolt.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(8f, 0f), new Vector2(70f, 70f));
             energyText = UIKit.Txt("Value", en.transform, "30/30", 38, UIKit.Cream, TextAnchor.MiddleLeft);
             energyText.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(82f, 10f), new Vector2(150f, 50f));
-            energyTimerText = UIKit.Txt("Timer", en.transform, "", 22, new Color(1f, 0.9f, 0.6f), TextAnchor.MiddleLeft);
+            energyTimerText = UIKit.Txt("Timer", en.transform, "", 26, UIKit.Cream, TextAnchor.MiddleLeft);
             energyTimerText.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(84f, -24f), new Vector2(150f, 30f));
             var plus = UIKit.Btn("Buy", en.transform, "+", UIKit.Green, BuyEnergy, 48);
             ((RectTransform)plus.transform).Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f)).At(new Vector2(-10f, 0f), new Vector2(76f, 76f));
@@ -603,7 +627,7 @@ namespace KaraPati
             storageText.text = "0/4";
 
             // the Master's expedition: shown next to the storage box only while it is away
-            var trip = UIKit.Btn("Trip", area, "", new Color(0.42f, 0.28f, 0.6f), () => Cats.TripButton(), 22);
+            var trip = UIKit.Btn("Trip", area, "", new Color(0.42f, 0.28f, 0.6f), () => Cats.TripButton(), 27);
             tripBtn = (RectTransform)trip.transform;
             tripBtn.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(182f, 0f), new Vector2(120f, 134f));
             tripIcon = UIKit.Img("Icon", tripBtn, ProcArt.SideCat(3, 4), Color.white);
@@ -611,7 +635,9 @@ namespace KaraPati
             tripIcon.raycastTarget = false;
             tripText = trip.Label();
             tripText.alignment = TextAnchor.LowerCenter;
-            tripText.fontStyle = FontStyle.Bold;
+            tripText.resizeTextForBestFit = true;
+            tripText.resizeTextMinSize = 20;
+            tripText.resizeTextMaxSize = 27;
             tripBtn.gameObject.SetActive(false);
 
             homeBtn = UIKit.Btn("Home", area, "", new Color(0.3f, 0.55f, 0.6f), GoHome);
@@ -629,11 +655,11 @@ namespace KaraPati
             infoTitle.rectTransform.pivot = new Vector2(0f, 1f);
             infoTitle.rectTransform.offsetMin = new Vector2(24f, -60f);
             infoTitle.rectTransform.offsetMax = new Vector2(-196f, -14f);
-            infoDesc = UIKit.Txt("Desc", panel.transform, "", 25, UIKit.Cream, TextAnchor.UpperLeft);
+            infoDesc = UIKit.Txt("Desc", panel.transform, "", 28, UIKit.Cream, TextAnchor.UpperLeft);
             infoDesc.rectTransform.anchorMin = new Vector2(0f, 0f);
             infoDesc.rectTransform.anchorMax = new Vector2(1f, 1f);
-            infoDesc.rectTransform.offsetMin = new Vector2(24f, 6f);
-            infoDesc.rectTransform.offsetMax = new Vector2(-196f, -58f);
+            infoDesc.rectTransform.offsetMin = new Vector2(24f, 5f);
+            infoDesc.rectTransform.offsetMax = new Vector2(-196f, -59f);
             // long texts shrink to fit instead of running over each other (the bar gets narrower when the trip button shows)
             infoTitle.resizeTextForBestFit = true;
             infoTitle.resizeTextMinSize = 20;
@@ -641,13 +667,14 @@ namespace KaraPati
             infoTitle.verticalOverflow = VerticalWrapMode.Truncate;
             infoDesc.resizeTextForBestFit = true;
             infoDesc.resizeTextMinSize = 16;
-            infoDesc.resizeTextMaxSize = 25;
+            infoDesc.resizeTextMaxSize = 28;
             infoDesc.verticalOverflow = VerticalWrapMode.Truncate;
             actionBtn = UIKit.Btn("Action", panel.transform, "", UIKit.Orange, OnAction, 28);
-            ((RectTransform)actionBtn.transform).Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f)).At(new Vector2(-14f, 0f), new Vector2(176f, 96f));
+            ((RectTransform)actionBtn.transform).Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f)).At(new Vector2(-12f, 0f), new Vector2(168f, 100f));
             // "i" button: opens the merge chain / source info for the selected item
-            infoBtn = UIKit.Btn("Info", panel.transform, "i", new Color(0.35f, 0.55f, 0.85f), OpenSelectedInfo, 40);
-            ((RectTransform)infoBtn.transform).Anchor(new Vector2(1f, 1f), new Vector2(1f, 1f)).At(new Vector2(-200f, -8f), new Vector2(62f, 62f));
+            infoBtn = UIKit.Btn("Info", panel.transform, "i", new Color(0.35f, 0.55f, 0.85f), OpenSelectedInfo, 36);
+            infoBtn.GetComponent<Image>().raycastPadding = new Vector4(-14f, -20f, -14f, -20f);
+            ((RectTransform)infoBtn.transform).Anchor(new Vector2(1f, 1f), new Vector2(1f, 1f)).At(new Vector2(-204f, -10f), new Vector2(64f, 48f));
             infoBtn.Label().fontStyle = FontStyle.Bold;
             infoBtn.gameObject.SetActive(false);
             // L.T("Patlat"): a ghost bubble can be popped right away to free its cell
@@ -659,16 +686,16 @@ namespace KaraPati
 
         void BuildStickerPopup()
         {
-            stickerPop = UIKit.Section(Root, "StickerPopup", 140f, 150f);
+            stickerPop = UIKit.Section(Root, "StickerPopup", 140f, 140f);
             stickerPopCg = stickerPop.gameObject.AddComponent<CanvasGroup>();
             stickerPopCg.blocksRaycasts = false;
             stickerPopCg.alpha = 0f;
             var bg = UIKit.Img("Bg", stickerPop, ProcArt.Rounded, new Color(0.98f, 0.94f, 0.86f), true);
-            bg.rectTransform.At(Vector2.zero, new Vector2(640f, 140f));
+            bg.rectTransform.At(Vector2.zero, new Vector2(660f, 120f));
             var paper = UIKit.Img("Paper", bg.transform, ProcArt.Circle, new Color(0.15f, 0.1f, 0.2f));
-            paper.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(14f, 0f), new Vector2(118f, 118f));
+            paper.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(14f, 0f), new Vector2(102f, 102f));
             stickerPopIcon = UIKit.Img("Icon", paper.transform, null, Color.white);
-            stickerPopIcon.rectTransform.sizeDelta = new Vector2(96f, 96f);
+            stickerPopIcon.rectTransform.sizeDelta = new Vector2(84f, 84f);
             stickerPopText = UIKit.Txt("Text", bg.transform, "", 30, new Color(0.25f, 0.15f, 0.3f), TextAnchor.MiddleLeft, false);
             UIKit.Stretch(stickerPopText.rectTransform, 150f, 20f);
         }
@@ -1647,6 +1674,8 @@ namespace KaraPati
             stickerPopIcon.sprite = ProcArt.StickerIcon(id);
             var set = Stickers.SetOf(id);
             stickerPopText.text = L.T("<b>Yeni etiket!</b>") + "\n" + Stickers.Name(id) + (set != null ? "  <size=24>(" + set.name + ")</size>" : "");
+            // on the table it lies on the info bar, clear of the customers, the board and the messages over the bar
+            stickerPop.anchoredPosition = new Vector2(0f, OnBoard ? -1922f : -140f);
             stickerPop.SetAsLastSibling();
             if (stickerCo != null) StopCoroutine(stickerCo);
             stickerCo = StartCoroutine(StickerPopCo());
@@ -1671,7 +1700,6 @@ namespace KaraPati
             var btnImg = actionBtn.GetComponent<Image>();
             if (infoBtn) infoBtn.gameObject.SetActive(d != null && !d.bubble && !Chains.IsHouse(d.chain));
             if (popBtn) popBtn.gameObject.SetActive(d != null && d.bubble);
-            infoTitle.rectTransform.offsetMax = new Vector2(d != null && d.bubble ? -320f : -196f, -14f);   // room for L.T("Patlat")
 
             if (d == null)
             {
@@ -1798,7 +1826,6 @@ namespace KaraPati
             kittenInfoTimer = 1f;
             if (infoBtn) infoBtn.gameObject.SetActive(false);
             if (popBtn) popBtn.gameObject.SetActive(false);
-            infoTitle.rectTransform.offsetMax = new Vector2(-196f, -14f);
 
             var btnImg = actionBtn.GetComponent<Image>();
             btnImg.color = Theme.Ui(UIKit.Orange);
@@ -1994,7 +2021,7 @@ namespace KaraPati
 
         void FloatText(RectTransform anchor, string text)
         {
-            var t = UIKit.Txt("Float", Root, text, 40, UIKit.Orange);
+            var t = UIKit.TxtRaw("Float", Root, text, 40, UIKit.Orange);
             t.fontStyle = FontStyle.Bold;
             var rt = t.rectTransform;
             rt.sizeDelta = new Vector2(160f, 60f);
@@ -2173,7 +2200,7 @@ namespace KaraPati
             // on the table the messages show at the bottom, just above the info bar, so they don't cover
             // the counter where the cats say their words; on the home screen they lie on the strip under the scene,
             // so the piece that was just restored stays in sight; in the tower they stay under the top bar
-            if (toastRt) toastRt.anchoredPosition = new Vector2(0f, OnBoard ? -1848f : OnTower ? -545f : HomeToastY);
+            if (toastRt) toastRt.anchoredPosition = new Vector2(0f, OnBoard ? -1862f : OnTower ? -545f : HomeToastY);
             toastText.text = msg;
             toastText.color = color ?? UIKit.Cream;
             if (toastCo != null) StopCoroutine(toastCo);

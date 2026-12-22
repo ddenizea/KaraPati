@@ -320,16 +320,24 @@ namespace KaraPati
         }
 
         /// <summary>A drawn picture as a stretchable (9-slice) sprite: the outer `border` pixels keep their size.</summary>
-        static Sprite LoadSliced(string path, string key, int border)
+        static Sprite LoadSliced(string path, string key, int border) =>
+            LoadSliced(path, key, new Vector4(border, border, border, border));
+
+        static Sprite LoadSliced(string path, string key, Vector4 border)
         {
             var tex = Resources.Load<Texture2D>(path);
             if (!tex) return null;
             var s = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f, 0,
-                SpriteMeshType.FullRect, new Vector4(border, border, border, border));
+                SpriteMeshType.FullRect, border);
             s.name = key;
             cache[key] = s;
             return s;
         }
+
+        /// <summary>The wooden shelf over the table (9-slice: the round ends and the front edge keep their size), or null.</summary>
+        public static Sprite BoardShelf =>
+            cache.TryGetValue("room_board_shelf", out var have) && have ? have
+                : LoadSliced("Rooms/board_shelf", "room_board_shelf", new Vector4(24f, 38f, 24f, 14f));
 
         // ---------- outlined flat shapes for the scenes (white inside, so they take the Image colour) ----------
         // The line is a brown-grey that the Image colour darkens: every scene shape gets a darker, warmer edge of its own colour.

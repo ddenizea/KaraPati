@@ -17,7 +17,7 @@ namespace KaraPati
 
         Image icon, cooldown, napCat, badge, needed, bubble, bubbleRing, potExtra, doorCat, tripChest;
         Text badgeText, zzz, potTimer;
-        Image reservedGlow, reservedHead;
+        Image reservedGlow, reservedHead, potTag;
         CanvasGroup cg;
         Vector2 dragOffset;
         Transform homeParent;
@@ -76,11 +76,13 @@ namespace KaraPati
             doorCat.rectTransform.At(new Vector2(0f, -24f), new Vector2(60f, 60f));
             doorCat.raycastTarget = false;
             doorCat.gameObject.SetActive(false);
-            potTimer = UIKit.Txt("PotTimer", rt, "", 24, UIKit.Cream, TextAnchor.MiddleCenter, false);
-            potTimer.rectTransform.At(new Vector2(0f, -52f), new Vector2(130f, 30f));
-            potTimer.raycastTarget = false;
-            var sh = potTimer.gameObject.AddComponent<Outline>();
-            sh.effectColor = Theme.Outline;
+            // a little paper tag under the pot (time left) and the cat house (kittens inside), the same in every theme
+            potTag = UIKit.ImgArt("PotTag", rt, ProcArt.Rounded, new Color(1f, 0.97f, 0.9f), true);
+            potTag.rectTransform.At(new Vector2(0f, -56f), new Vector2(66f, 36f));
+            potTimer = UIKit.TxtRaw("PotTimer", potTag.transform, "", 27, new Color(0.35f, 0.22f, 0.13f), TextAnchor.MiddleCenter, false);
+            potTimer.font = UIKit.TitleFont;
+            potTimer.horizontalOverflow = HorizontalWrapMode.Overflow;
+            UIKit.Stretch(potTimer.rectTransform);
 
             needed = UIKit.Img("Needed", rt, ProcArt.Check, Color.white);
             needed.rectTransform.At(new Vector2(-46f, -46f), new Vector2(38f, 38f));
@@ -134,14 +136,22 @@ namespace KaraPati
             if (needed && needed.gameObject.activeSelf != on) needed.gameObject.SetActive(on);
         }
 
+        /// <summary>The paper tag under a station, as wide as its text.</summary>
+        void SetTag(string s)
+        {
+            if (potTimer.text == s) return;
+            potTimer.text = s;
+            potTag.rectTransform.sizeDelta = new Vector2(potTimer.preferredWidth + 26f, 36f);
+        }
+
         void RefreshPot()
         {
             bool pot = Chains.IsStation(data.chain);
             if (Chains.IsHouse(data.chain))
             {
                 // cat house: "1/2" under it; first kitten looks out of the attic window, the second sits in the door
-                potTimer.gameObject.SetActive(true);
-                potTimer.text = data.cats + "/" + KittenChaos.HouseSlots;
+                potTag.gameObject.SetActive(true);
+                SetTag(data.cats + "/" + KittenChaos.HouseSlots);
                 string cols = data.catCols ?? "";
                 int c0 = cols.Length > 0 ? cols[0] - '0' : 0, c1 = cols.Length > 1 ? cols[1] - '0' : 0;
                 potExtra.gameObject.SetActive(data.cats >= 1);
@@ -157,8 +167,7 @@ namespace KaraPati
             potExtra.rectTransform.localScale = Vector3.one;
             bool showExtra = pot && (data.brew > 0 || !string.IsNullOrEmpty(data.mix));
             potExtra.gameObject.SetActive(showExtra);
-            potTimer.gameObject.SetActive(pot && data.brew > 0);
-            potTimer.rectTransform.anchoredPosition = new Vector2(0f, -52f);
+            potTag.gameObject.SetActive(pot && data.brew > 0);
             if (!showExtra) return;
             if (data.brew > 0)
             {
@@ -233,13 +242,13 @@ namespace KaraPati
                 {
                     float left = (float)System.TimeSpan.FromTicks(data.brewUntil - System.DateTime.UtcNow.Ticks).TotalSeconds;
                     int sec = Mathf.CeilToInt(left);
-                    potTimer.text = sec >= 60 ? (sec / 60) + ":" + (sec % 60).ToString("00") : L.F("{0} sn", sec);
+                    SetTag(sec >= 60 ? (sec / 60) + ":" + (sec % 60).ToString("00") : L.F("{0} sn", sec));
                     icon.rectTransform.localScale = Vector3.one * (1f + Mathf.Sin(t * 6f) * 0.03f);
                 }
                 else
                 {
                     if (cooldown.gameObject.activeSelf) Refresh();
-                    potTimer.text = L.T("Hazır!");
+                    SetTag(L.T("Hazır!"));
                     potExtra.rectTransform.anchoredPosition = new Vector2(0f, 46f + Mathf.Sin(t * 3f) * 6f);
                     icon.rectTransform.localScale = Vector3.one;
                 }

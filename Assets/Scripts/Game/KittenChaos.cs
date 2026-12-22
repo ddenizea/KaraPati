@@ -1214,7 +1214,7 @@ namespace KaraPati
         /// <summary>A little word that floats up from a cat and fades.</summary>
         void Say(KittenAgent a, string word, Color c)
         {
-            var t = UIKit.Txt("Say", layer, word, 34, c);
+            var t = UIKit.TxtRaw("Say", layer, word, 34, c, TextAnchor.MiddleCenter, false);   // light with a dark line in every theme
             t.fontStyle = FontStyle.Bold;
             t.raycastTarget = false;
             var outline = t.gameObject.AddComponent<Outline>();

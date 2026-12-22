@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace KaraPati
@@ -11,7 +12,8 @@ namespace KaraPati
     public class OrderPanel : MonoBehaviour
     {
         const int SlotCount = 3;
-        const float Spacing = 345f;      // card centre to card centre
+        const float Spacing = 311f;      // card centre to card centre: the three panels of the counter drawing
+        const int MaxReqs = 3;           // places for wanted items in the bubble
         const float WalkSpeed = 560f;    // px per second while walking to a place in the queue
         const float HappyTime = 0.9f;    // the served customer's happy hop before the card fades
         const float FadeTime = 0.25f;
@@ -30,25 +32,40 @@ namespace KaraPati
             public Pose pose;
             public float poseTime;
             public bool served;          // delivered: hopping, then leaves the queue
-            public RectTransform root;   // front layer (in front of the counter): items, buttons, name, badges
+            public RectTransform root;   // front layer (in front of the counter): the bubble with the wanted items
             public CanvasGroup group;
+            public RectTransform desk;   // on the counter itself, never moves: name plate, reward and buttons
+            public CanvasGroup deskGroup;
             public RectTransform back;   // back layer (behind the counter): the customer, its glow and fog
             public CanvasGroup backGroup;
             public float Alpha { set { group.alpha = value; backGroup.alpha = value; } }
             public Image ghost;
             public Image fog, glow, heart;
             public Text name, heartText;
-            public RectTransform[] tiles = new RectTransform[2];
-            public Image[] icons = new Image[2];
-            public Image[] checks = new Image[2];
+            public RectTransform bubble;
+            public RectTransform[] tiles = new RectTransform[MaxReqs];
+            public Image[] icons = new Image[MaxReqs];
+            public Image[] checks = new Image[MaxReqs];
             public Button give;
-            public GameObject stampBadge;
-            public Text stampText;
-            public Image giveImg;
-            public Text giveText;
+            public Press givePress;
             public Button make;          // L.T("Yaptır"): a Mini Apprentice fetches the potion's ingredients
+            public Press makePress;
             public Image makeImg;
             public Text makeText;
+            public Image tag;            // the price tag that shows the reward while the order is not ready
+            public RectTransform reward; // coin and seal with their numbers: on the tag, or inside the button that shows
+            public Image coin, seal;
+            public Text coinText, sealText;
+        }
+
+        /// <summary>Knows whether a finger is on the button, so it can be drawn pushed in.</summary>
+        class Press : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+        {
+            public bool Down { get; private set; }
+            public void OnPointerDown(PointerEventData e) => Down = true;
+            public void OnPointerUp(PointerEventData e) => Down = false;
+            public void OnPointerExit(PointerEventData e) => Down = false;
+            void OnDisable() => Down = false;
         }
 
         readonly Card[] cards = new Card[SlotCount];
@@ -60,15 +77,26 @@ namespace KaraPati
         bool flowing;    // the serve -> leave -> walk up coroutine is running
         bool fading;     // served cards are fading out: no new deliveries until the queue is rebuilt
 
-        // Layout inside the 400-high order area: customers stand behind the shop counter, what they want sits on the
-        // countertop in front of them, "Ver" is on the counter's front panel, name / heart / stamps float above.
-        const float CardW = 330f, CardH = 400f;
-        static readonly Vector2 CounterSize = new Vector2(1060f, 265f);   // drawn 1024x301, squashed a little to fit
-        const float GhostY = -142f;      // customer centre (its feet are hidden behind the countertop at -204)
+        // Layout inside the 444-high order area, one column per panel of the counter drawing. From top to bottom: the
+        // bubble with the wanted items, the customer behind the counter, the name plate on the edge of the countertop,
+        // and the panel with the reward: a price tag while the order is not ready, the whole panel a button when it is.
+        public const float CardH = 444f;
+        const float CardW = 300f;
+        static readonly Vector2 CounterSize = new Vector2(1060f, 290f);   // drawn 1024x301
+        const float TableY = -223f;      // the back edge of the countertop: the customer disappears behind it
+        const float BubbleY = -46f, BubbleH = 88f;
+        const float ReqStep = 84f;       // one wanted item in the bubble
+        const float ReqSize = 74f;
+        const float HeadY = -106f;       // the top of the customer's head, right under the bubble
         const float GhostSize = 200f;
         const float FogY = -50f;         // inside the customer
-        const float ReqY = -188f;        // wanted items standing on the countertop
-        const float ReqSize = 96f;
+        const float PlateY = -254f;      // name plate
+        const float PanelY = -347f;      // middle of the counter's front panel
+        static readonly Vector2 ButtonSize = new Vector2(258f, 112f);
+
+        // the counter is the same drawing in every theme, so what lies on it keeps its own colours too
+        static readonly Color Paper = new Color(1f, 0.97f, 0.9f);
+        static readonly Color PaperInk = new Color(0.35f, 0.22f, 0.13f);
 
         RectTransform NewLayer(string name, int i)
         {
@@ -101,12 +129,15 @@ namespace KaraPati
                 var card = cards[i];
                 card.root = NewLayer("Order", i);
                 card.group = card.root.gameObject.AddComponent<CanvasGroup>();
+                card.desk = NewLayer("Desk", i);
+                card.deskGroup = card.desk.gameObject.AddComponent<CanvasGroup>();
+                card.deskGroup.alpha = 0f;
 
                 // golden glow behind a best friend
                 card.glow = UIKit.Img("Glow", card.back, ProcArt.Sparkle, new Color(1f, 0.85f, 0.35f, 0.8f));
-                card.glow.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(0f, GhostY), new Vector2(230f, 230f));
+                card.glow.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(0f, -170f), new Vector2(230f, 230f));
                 card.ghost = UIKit.Img("Ghost", card.back, ProcArt.Ghost(0), Color.white);
-                card.ghost.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(0f, GhostY), new Vector2(GhostSize, GhostSize));
+                card.ghost.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(0f, -170f), new Vector2(GhostSize, GhostSize));
                 card.ghost.preserveAspect = true;
                 // tap the customer: how good friends you are
                 card.ghost.raycastTarget = true;
@@ -114,66 +145,155 @@ namespace KaraPati
                 cb.transition = Selectable.Transition.None;
                 cb.onClick.AddListener(() => ShowFriendInfo(slot));
                 card.fog = UIKit.Img("Fog", card.ghost.transform, ProcArt.Fog, Color.white);
-                card.fog.rectTransform.At(new Vector2(0f, FogY), new Vector2(220f, 110f));
+                card.fog.rectTransform.At(new Vector2(0f, FogY), new Vector2(170f, 104f));
                 card.fog.raycastTarget = false;
-                // friendship heart, top left
-                card.heart = UIKit.Img("Heart", card.root, ProcArt.Heart, Color.white);
-                card.heart.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(34f, -30f), new Vector2(52f, 52f));
-                card.heartText = UIKit.Txt("N", card.heart.transform, "0", 24, Color.white);
-                card.heartText.fontStyle = FontStyle.Bold;
-                card.heartText.rectTransform.At(new Vector2(0f, 3f), new Vector2(48f, 32f));
-
-                // the name floats over the customer's head, between the heart and the stamps (no card behind it now)
-                card.name = UIKit.TxtRaw("Name", card.root, "", 28, UIKit.Cream);
-                card.name.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(0f, -30f), new Vector2(214f, 40f));
-                card.name.horizontalOverflow = HorizontalWrapMode.Wrap;
-                card.name.resizeTextForBestFit = true;
-                card.name.resizeTextMinSize = 18;
-                card.name.resizeTextMaxSize = 28;
-
-                for (int k = 0; k < 2; k++)
-                {
-                    // invisible tap area around the item standing on the countertop
-                    var tile = UIKit.ImgArt("Req" + k, card.root, null, new Color(1f, 1f, 1f, 0f));
-                    card.tiles[k] = tile.rectTransform;
-                    // tap what the customer wants: its info sheet opens (chain, where it comes from)
-                    tile.raycastTarget = true;
-                    var tb = tile.gameObject.AddComponent<Button>();
-                    tb.transition = Selectable.Transition.None;
-                    int kk = k;
-                    tb.onClick.AddListener(() => ShowReqInfo(slot, kk));
-                    card.tiles[k].Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(0f, ReqY), new Vector2(ReqSize, ReqSize));
-                    // a cream plate under the item, so it stands out in front of the customer and the wood
-                    var plate = UIKit.ImgArt("Plate", tile.transform, ProcArt.RoundInk, new Color(1f, 0.97f, 0.9f));
-                    plate.rectTransform.sizeDelta = new Vector2(ReqSize, ReqSize);
-                    card.icons[k] = UIKit.Img("Icon", tile.transform, null, Color.white);
-                    card.icons[k].rectTransform.sizeDelta = new Vector2(ReqSize - 18f, ReqSize - 18f);
-                    card.icons[k].preserveAspect = true;
-                    card.checks[k] = UIKit.Img("Check", tile.transform, ProcArt.Check, Color.white);
-                    card.checks[k].rectTransform.At(new Vector2(30f, 30f), new Vector2(36f, 36f));
-                }
-
-                var stamp = UIKit.Img("Stamp", card.root, ProcArt.Stamp, Color.white);
-                stamp.rectTransform.Anchor(new Vector2(1f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(-36f, -30f), new Vector2(54f, 54f));
-                card.stampBadge = stamp.gameObject;
-                card.stampText = UIKit.Txt("N", stamp.transform, "1", 24, UIKit.Cream);
-                card.stampText.rectTransform.At(new Vector2(17f, -17f), new Vector2(40f, 32f));
-
-                // "Yaptır" / "Hazırla" on the front edge of the countertop, right under the wanted items
-                card.make = UIKit.Btn("Make", card.root, L.T("Yaptır"), UIKit.Green, () => MakePotion(slot), 24);
-                ((RectTransform)card.make.transform).Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, -230f), new Vector2(150f, 44f));
-                card.makeImg = card.make.GetComponent<Image>();
-                card.makeText = card.make.Label();
-                card.make.gameObject.SetActive(false);
-
-                // "Ver" sits in the frame of the counter's front panel
-                card.give = UIKit.Btn("Give", card.root, L.T("Ver"), UIKit.Disabled, () => Deliver(slot), 30);
-                card.giveImg = card.give.GetComponent<Image>();
-                card.giveText = card.give.Label();
-                ((RectTransform)card.give.transform).Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f)).At(new Vector2(0f, 60f), new Vector2(214f, 60f));
-
+                BuildBubble(card, slot);
+                BuildDesk(card, slot);
                 ShowCard(i);
             }
+        }
+
+        /// <summary>What the customer wants, in a bubble over its head.</summary>
+        void BuildBubble(Card card, int slot)
+        {
+            var bubble = UIKit.ImgArt("Bubble", card.root, ProcArt.Rounded, Paper, true);
+            card.bubble = bubble.rectTransform;
+            card.bubble.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(0f, BubbleY), new Vector2(110f, BubbleH));
+            // two little puffs lead from the bubble to the customer
+            Puff(card.bubble, new Vector2(17f, -BubbleH * 0.5f - 5f), 24f);
+            Puff(card.bubble, new Vector2(4f, -BubbleH * 0.5f - 17f), 15f);
+            for (int k = 0; k < MaxReqs; k++)
+            {
+                // invisible tap area around the item: tap what the customer wants and its info sheet opens
+                var tile = UIKit.ImgArt("Req" + k, card.bubble, null, new Color(1f, 1f, 1f, 0f));
+                card.tiles[k] = tile.rectTransform;
+                tile.raycastTarget = true;
+                var tb = tile.gameObject.AddComponent<Button>();
+                tb.transition = Selectable.Transition.None;
+                int kk = k;
+                tb.onClick.AddListener(() => ShowReqInfo(slot, kk));
+                card.tiles[k].sizeDelta = new Vector2(ReqStep, BubbleH);
+                card.icons[k] = UIKit.Img("Icon", tile.transform, null, Color.white);
+                card.icons[k].rectTransform.sizeDelta = new Vector2(ReqSize, ReqSize);
+                card.icons[k].preserveAspect = true;
+                card.checks[k] = UIKit.Img("Check", tile.transform, ProcArt.Check, Color.white);
+                card.checks[k].rectTransform.At(new Vector2(26f, -26f), new Vector2(40f, 40f));
+            }
+        }
+
+        static void Puff(Transform parent, Vector2 pos, float size)
+        {
+            var box = new Vector2(size, size);
+            UIKit.ImgArt("Puff", parent, ProcArt.InkCircle(box), Paper).rectTransform.At(pos, box);
+        }
+
+        /// <summary>Name plate with the friendship heart, and the counter panel with the reward and the buttons.</summary>
+        void BuildDesk(Card card, int slot)
+        {
+            var top = new Vector2(0.5f, 1f);
+            var mid = new Vector2(0.5f, 0.5f);
+            var plate = UIKit.ImgArt("Plate", card.desk, ProcArt.Rounded, Paper, true);
+            plate.rectTransform.Anchor(top, mid).At(new Vector2(0f, PlateY), new Vector2(286f, 48f));
+            card.heart = UIKit.Img("Heart", plate.transform, ProcArt.Heart, Color.white);
+            card.heart.rectTransform.At(new Vector2(-128f, 1f), new Vector2(60f, 60f));
+            card.heartText = UIKit.TxtRaw("N", card.heart.transform, "0", 30, UIKit.Cream);
+            card.heartText.font = UIKit.TitleFont;
+            card.heartText.rectTransform.At(new Vector2(0f, 3f), new Vector2(56f, 40f));
+            card.name = UIKit.TxtRaw("Name", plate.transform, "", 30, PaperInk, TextAnchor.MiddleCenter, false);
+            card.name.font = UIKit.TitleFont;
+            card.name.rectTransform.At(new Vector2(18f, 1f), new Vector2(236f, 42f));
+            card.name.resizeTextForBestFit = true;
+            card.name.resizeTextMinSize = 20;
+            card.name.resizeTextMaxSize = 30;
+            card.name.verticalOverflow = VerticalWrapMode.Truncate;   // long names get smaller, never a second line
+
+            card.tag = UIKit.ImgArt("Tag", card.desk, ProcArt.Rounded, Paper, true);
+            card.tag.rectTransform.Anchor(top, mid).At(new Vector2(0f, PanelY), new Vector2(218f, 60f));
+
+            // "Yaptır" / "Hazırla" and "Ver" share the panel: only one of them shows at a time
+            card.make = DeskButton("Make", card.desk, L.T("Yaptır"), UIKit.Orange, () => MakePotion(slot));
+            card.makeImg = card.make.GetComponent<Image>();
+            card.makeText = card.make.Label();
+            card.makePress = card.make.gameObject.AddComponent<Press>();
+            card.make.gameObject.SetActive(false);
+            card.give = DeskButton("Give", card.desk, L.T("Ver"), UIKit.Green, () => Deliver(slot));
+            card.givePress = card.give.gameObject.AddComponent<Press>();
+            card.give.gameObject.SetActive(false);
+
+            card.reward = UIKit.Rect("Reward", card.desk);   // ShowAction puts it in its place
+            card.reward.sizeDelta = new Vector2(200f, 48f);
+            card.coin = UIKit.Img("Coin", card.reward, ProcArt.Coin, Color.white);
+            card.seal = UIKit.Img("Stamp", card.reward, ProcArt.Stamp, Color.white);
+            card.coinText = RewardNumber(card.reward);
+            card.sealText = RewardNumber(card.reward);
+        }
+
+        static Button DeskButton(string name, Transform parent, string label, Color bg, System.Action onClick)
+        {
+            var b = UIKit.Btn(name, parent, label, bg, onClick, 38);
+            ((RectTransform)b.transform).Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(0f, PanelY), ButtonSize);
+            b.GetComponent<Image>().raycastPadding = new Vector4(-12f, -10f, -12f, -10f);   // touch area: the whole panel
+            var t = b.Label();
+            UIKit.Stretch(t.rectTransform, 12f, 12f, 8f, 54f);   // the reward is under it
+            t.resizeTextForBestFit = true;
+            t.resizeTextMinSize = 26;
+            t.resizeTextMaxSize = 38;
+            t.verticalOverflow = VerticalWrapMode.Truncate;
+            return b;
+        }
+
+        static Text RewardNumber(Transform parent)
+        {
+            var t = UIKit.TxtRaw("N", parent, "", 34, UIKit.Cream, TextAnchor.MiddleLeft);
+            t.font = UIKit.TitleFont;
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            return t;
+        }
+
+        /// <summary>Coin, number, seal, number: one centred row, as wide as its numbers need.</summary>
+        static void LayReward(Card card)
+        {
+            const float icon = 44f, gap = 5f, between = 18f;
+            float a = card.coinText.preferredWidth, b = card.sealText.preferredWidth;
+            float x = -(icon + gap + a + between + icon + gap + b) * 0.5f;
+            card.coin.rectTransform.At(new Vector2(x + icon * 0.5f, 0f), new Vector2(icon, icon));
+            x += icon + gap;
+            card.coinText.rectTransform.At(new Vector2(x + a * 0.5f, 1f), new Vector2(a + 1f, 44f));
+            x += a + between;
+            card.seal.rectTransform.At(new Vector2(x + icon * 0.5f, 0f), new Vector2(icon, icon));
+            x += icon + gap;
+            card.sealText.rectTransform.At(new Vector2(x + b * 0.5f, 1f), new Vector2(b + 1f, 44f));
+        }
+
+        /// <summary>What the panel shows: the green "Ver" when everything is on the table, else the Mini Apprentice's
+        /// button when it can help, else only the price tag.</summary>
+        void ShowAction(int i, bool make)
+        {
+            var card = cards[i];
+            bool has = orders[i] != null, give = has && ready[i];
+            make &= has && !give;
+            card.give.gameObject.SetActive(give);
+            card.make.gameObject.SetActive(make);
+            card.tag.gameObject.SetActive(has && !give && !make);
+            var home = give ? card.give.transform : make ? card.make.transform : card.tag.transform;
+            if (card.reward.parent == home) return;
+            bool onTag = home == card.tag.transform;
+            card.reward.SetParent(home, false);
+            card.reward.anchoredPosition = new Vector2(0f, onTag ? 0f : -24f);
+            foreach (var t in new[] { card.coinText, card.sealText })
+            {
+                t.color = onTag ? PaperInk : UIKit.Cream;
+                t.GetComponent<Outline>().enabled = !onTag;
+            }
+        }
+
+        /// <summary>The panel button: breathes while the order can be given, sinks under the finger.</summary>
+        static void AnimateButton(Button b, Press press, bool breathe, float t)
+        {
+            if (!b.gameObject.activeSelf) return;
+            bool down = press.Down && b.interactable;
+            b.transform.localScale = Vector3.one * (down ? 0.93f : breathe ? 1f + Mathf.Sin(t * 6f) * 0.025f : 1f);
+            ((RectTransform)b.transform).anchoredPosition = new Vector2(0f, down ? PanelY - 4f : PanelY);
         }
 
         float makeTick;
@@ -218,8 +338,18 @@ namespace KaraPati
                 if (f && f.gameObject.activeSelf) f.rectTransform.anchoredPosition = new Vector2(Mathf.Sin(t * 0.7f + i) * 8f, FogY);
                 var gl = cards[i]?.glow;
                 if (gl && gl.gameObject.activeSelf) gl.rectTransform.localRotation = Quaternion.Euler(0f, 0f, t * 20f);
-                if (ready[i] && cards[i].give)
-                    cards[i].give.transform.localScale = Vector3.one * (1f + Mathf.Sin(t * 6f) * 0.03f);
+                AnimateButton(cards[i].give, cards[i].givePress, true, t);
+                AnimateButton(cards[i].make, cards[i].makePress, false, t);
+                // name, reward and buttons belong to the panel: they show once the customer stands in front of it
+                bool here = orders[i] != null && cards[i].pose == Pose.Idle;
+                var dg = cards[i].deskGroup;
+                if (here && dg.alpha < 1f)   // laid down at once, never half see-through
+                {
+                    dg.alpha = 1f;
+                    Tween.Punch(cards[i].desk, 0.04f, 0.2f);
+                }
+                else if (!here) dg.alpha = 0f;
+                dg.blocksRaycasts = here;
             }
         }
 
@@ -249,7 +379,7 @@ namespace KaraPati
             var card = cards[i];
             var g = card.ghost;
             if (!g || !g.gameObject.activeSelf) return;
-            float y = GhostY, pt = card.poseTime;
+            float y = 0f, pt = card.poseTime;
             bool drawn = card.custId != null && !card.stranger;
             Sprite frame = null;
             switch (card.pose)
@@ -269,7 +399,25 @@ namespace KaraPati
             }
             var want = frame ? frame : card.still;
             if (want && g.sprite != want) g.sprite = want;
-            g.rectTransform.anchoredPosition = new Vector2(0f, y);
+            // every frame of a customer hangs from the same look, so it doesn't jump between frames
+            var look = frame ? ProcArt.CustomerFrame(card.custId, ProcArt.CustAnim.Idle, 0) : card.still;
+            g.rectTransform.anchoredPosition = new Vector2(0f, StandY(look ? look : want) + y);
+        }
+
+        static readonly Dictionary<Sprite, float> standY = new Dictionary<Sprite, float>();
+
+        /// <summary>Where to put a customer's picture so its head is right under the bubble: the drawings fill their
+        /// squares differently (a flat caterpillar, a tall hat), and a short one still has to reach the counter.</summary>
+        static float StandY(Sprite s)
+        {
+            if (!s) return HeadY - GhostSize * 0.5f;
+            if (standY.TryGetValue(s, out float y)) return y;
+            float hi = float.MinValue, lo = float.MaxValue;
+            foreach (var v in s.vertices) { hi = Mathf.Max(hi, v.y); lo = Mathf.Min(lo, v.y); }   // the mesh follows the drawing's edge
+            float k = GhostSize * s.pixelsPerUnit / s.rect.height;
+            y = Mathf.Min(HeadY - hi * k, TableY - 14f - lo * k);
+            standY[s] = y;
+            return y;
         }
 
         /// <summary>The potion this order wants (recipe), or null for an ingredient order.</summary>
@@ -284,7 +432,8 @@ namespace KaraPati
         void RefreshMake(int i)
         {
             var card = cards[i];
-            if (card == null || card.make == null || GM == null || GM.Cats == null) return;
+            if (card == null || card.make == null || GM == null) return;
+            if (GM.Cats == null) { ShowAction(i, false); return; }
             var r = WantedPotion(i);
             // star Mini Apprentice: "Hazırla" does the whole order (potion and ingredients);
             // a plain one: "Yaptır" only brings a missing potion's ingredients to the pot
@@ -292,11 +441,11 @@ namespace KaraPati
             bool star = GM.Cats.HasStarMini;
             bool ingredientMissing = Missing(i, false);
             bool show = !ready[i] && (star ? potionMissing || ingredientMissing : potionMissing && GM.Cats.HasMini);
-            if (card.make.gameObject.activeSelf != show) card.make.gameObject.SetActive(show);
+            ShowAction(i, show);
             if (!show) return;
             // busy: the Mini is working, or the pot is in use and there is nothing else to prepare meanwhile
             bool busy = GM.Cats.MiniBusy || (potionMissing && GM.Cats.PotBusy && !(star && ingredientMissing));
-            card.makeImg.color = Theme.Ui(busy ? UIKit.Disabled : UIKit.Green);
+            card.makeImg.color = Theme.Ui(busy ? UIKit.Disabled : UIKit.Orange);
             card.makeText.text = busy ? L.T("Meşgul") : star ? L.T("Hazırla") : L.T("Yaptır");
         }
 
@@ -501,6 +650,7 @@ namespace KaraPati
                 ShowCard(j);
                 card.offset = startX - BaseX(j);
                 SetPose(j, card.offset > 0.5f ? Pose.Walk : Pose.Idle);
+                if (card.pose == Pose.Walk) card.deskGroup.alpha = 0f;   // someone else's panel now
                 if (card.pose == Pose.Idle) card.offset = 0f;
             }
             Refresh();
@@ -515,20 +665,17 @@ namespace KaraPati
             card.custId = null;
             card.stranger = card.fullLook = false;
             card.ghost.gameObject.SetActive(has);
-            card.heart.gameObject.SetActive(has);
+            card.bubble.gameObject.SetActive(has);
             card.glow.gameObject.SetActive(false);
-            card.name.text = has ? o.ghost : "...";
-            card.give.gameObject.SetActive(has);
-            card.stampBadge.SetActive(has);
-            for (int k = 0; k < 2; k++)
+            if (has) card.bubble.sizeDelta = new Vector2(ReqStep * Mathf.Min(o.reqs.Count, MaxReqs) + 26f, BubbleH);
+            for (int k = 0; k < MaxReqs; k++)
             {
                 bool on = has && k < o.reqs.Count;
                 card.tiles[k].gameObject.SetActive(on);
                 if (!on) continue;
                 var q = o.reqs[k];
                 card.icons[k].sprite = ProcArt.Item(q.chain, q.level);
-                float x = o.reqs.Count == 1 ? 0f : (k == 0 ? -ReqSize * 0.53f : ReqSize * 0.53f);
-                card.tiles[k].anchoredPosition = new Vector2(x, ReqY);
+                card.tiles[k].anchoredPosition = new Vector2((k - (Mathf.Min(o.reqs.Count, MaxReqs) - 1) * 0.5f) * ReqStep, 0f);
             }
             if (has)
             {
@@ -548,11 +695,11 @@ namespace KaraPati
                 card.fog.color = new Color(1f, 1f, 1f, fog);
                 card.ghost.color = Color.white;
                 card.name.text = c == null ? o.ghost : st == 0 ? "???" : c.name;
-                card.heart.color = Color.white;
                 card.heartText.text = st.ToString();
                 card.glow.gameObject.SetActive(best);
-                card.giveText.text = L.F("Ver  +{0}", Reward(o));
-                card.stampText.text = StampReward(o).ToString();
+                card.coinText.text = Reward(o).ToString();
+                card.sealText.text = StampReward(o).ToString();
+                LayReward(card);
             }
         }
 
@@ -564,19 +711,18 @@ namespace KaraPati
             {
                 var o = orders[i];
                 var card = cards[i];
-                if (o == null) { ready[i] = false; continue; }
+                if (o == null) { ready[i] = false; ShowAction(i, false); continue; }
                 var per = new List<bool>();
                 var found = new List<Vector2Int>();
                 ready[i] = GM.Board.TryCollect(o.reqs, found, per);
                 foreach (var c in found) needed.Add(c);
-                for (int k = 0; k < o.reqs.Count && k < 2; k++)
+                for (int k = 0; k < o.reqs.Count && k < MaxReqs; k++)
                 {
                     card.checks[k].gameObject.SetActive(per[k]);
                     card.icons[k].color = Color.white;   // always clear to see; the green tick says it is on the table
                 }
-                card.giveImg.color = Theme.Ui(ready[i] ? UIKit.Green : UIKit.Disabled);
                 card.give.interactable = ready[i];
-                if (!ready[i]) card.give.transform.localScale = Vector3.one;
+                RefreshMake(i);
             }
             GM.Board.MarkNeeded(needed);
         }
@@ -590,7 +736,7 @@ namespace KaraPati
             if (!GM.Board.TryCollect(o.reqs, cells, null)) { Refresh(); return; }
 
             var card = cards[i];
-            Vector3 target = card.back.TransformPoint(new Vector3(0f, GhostY, 0f));   // into the customer's paws
+            Vector3 target = card.ghost.rectTransform.position;   // into the customer's paws
             foreach (var c in cells) GM.Board.FlyAway(c, target);
             GM.Tut?.Notify("deliver");
 
@@ -612,9 +758,7 @@ namespace KaraPati
             card.served = true;
             SetPose(i, Pose.Happy);
             card.give.interactable = false;
-            card.giveImg.color = Theme.Ui(UIKit.Disabled);
-            card.give.transform.localScale = Vector3.one;
-            Tween.Punch(card.root, 0.08f, 0.3f);
+            card.bubble.gameObject.SetActive(false);   // it has what it wanted: only the happy customer is left
             if (!flowing) StartCoroutine(Queue());
             GM.OnBoardChanged();
         }

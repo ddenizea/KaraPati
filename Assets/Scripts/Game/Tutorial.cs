@@ -21,6 +21,7 @@ namespace KaraPati
         Image pawImg, ringImg;
         Text text, stepText;
         float t;
+        const float BubbleH = 134f;   // fits in one row of the table
 
         public void Build(RectTransform root)
         {
@@ -40,10 +41,10 @@ namespace KaraPati
             shadow.effectColor = Theme.Outline;
             shadow.effectDistance = new Vector2(4f, -4f);
 
-            var bg = UIKit.Img("Bubble", layer, ProcArt.Rounded, new Color(0.98f, 0.94f, 0.86f, 0.97f), true);
+            var bg = UIKit.Img("Bubble", layer, ProcArt.Rounded, new Color(0.98f, 0.94f, 0.86f), true);
             bg.raycastTarget = false;
             bubble = bg.rectTransform;
-            bubble.sizeDelta = new Vector2(720f, 150f);
+            bubble.sizeDelta = new Vector2(960f, BubbleH);
 
             var head = UIKit.Img("Head", bubble, ProcArt.KaraPatiHead, Color.white);
             head.raycastTarget = false;
@@ -51,16 +52,20 @@ namespace KaraPati
 
             text = UIKit.Txt("Text", bubble, "", 30, new Color(0.25f, 0.15f, 0.3f), TextAnchor.MiddleLeft, false);
             text.raycastTarget = false;
-            UIKit.Stretch(text.rectTransform, 132f, 120f, 34f, 10f);
+            UIKit.Stretch(text.rectTransform, 134f, 150f, 36f, 10f);
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 22;
+            text.resizeTextMaxSize = 30;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
 
-            stepText = UIKit.Txt("Step", bubble, "", 22, new Color(0.55f, 0.4f, 0.55f), TextAnchor.UpperLeft, false);
+            stepText = UIKit.Txt("Step", bubble, "", 25, new Color(0.55f, 0.4f, 0.55f), TextAnchor.UpperLeft, false);
             stepText.raycastTarget = false;
             stepText.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(134f, -8f), new Vector2(300f, 30f));
             stepText.rectTransform.pivot = new Vector2(0f, 1f);
             stepText.rectTransform.anchoredPosition = new Vector2(134f, -8f);
 
-            var skip = UIKit.Btn("Skip", bubble, L.T("Geç"), new Color(0.75f, 0.6f, 0.7f), Skip, 26);
-            ((RectTransform)skip.transform).Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f)).At(new Vector2(-12f, 0f), new Vector2(96f, 70f));
+            var skip = UIKit.Btn("Skip", bubble, L.T("Geç"), new Color(0.75f, 0.6f, 0.7f), Skip, 30);
+            ((RectTransform)skip.transform).Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f)).At(new Vector2(-16f, 0f), new Vector2(120f, 92f));
 
             layer.gameObject.SetActive(false);
         }
@@ -165,7 +170,7 @@ namespace KaraPati
             stepText.text = hint ? L.T("İpucu") : L.F("Rehber {0}/{1}", Step, LastStep);
             text.text = msg;
 
-            if (!target) { paw.gameObject.SetActive(false); ring.gameObject.SetActive(false); PlaceBubble(new Vector2(0f, -200f)); return; }
+            if (!target) { paw.gameObject.SetActive(false); ring.gameObject.SetActive(false); PlaceBubble(new Vector2(0f, 2000f)); return; }
             paw.gameObject.SetActive(true);
             ring.gameObject.SetActive(true);
             Vector2 tp = layer.InverseTransformPoint(target.position);
@@ -199,13 +204,30 @@ namespace KaraPati
 
         void PlaceBubble(Vector2 tp) => PlaceBubble(tp, tp);
 
+        string placedFor;
+
+        /// <summary>The bubble lies across one row of the table: never on the highlighted places or the pointing paw,
+        /// if it can be avoided not between them either, and where it hides the fewest items. It stays there
+        /// until the message changes or something it points at moves under it.</summary>
         void PlaceBubble(Vector2 a, Vector2 b)
         {
-            // keep clear of both points: above them in the lower half of the screen, below them otherwise
-            float hi = Mathf.Max(a.y, b.y), lo = Mathf.Min(a.y, b.y);
-            float y = lo < -200f ? hi + 190f : lo - 210f;
-            float x = Mathf.Clamp((a.x + b.x) * 0.5f, -170f, 170f);
-            bubble.anchoredPosition = new Vector2(x, y);
+            if (placedFor == text.text && !Hides(bubble.anchoredPosition.y, a, b)) return;
+            placedFor = text.text;
+            float bestY = 0f, best = float.MaxValue;
+            for (int r = 1; r < BoardController.Rows; r++)
+            {
+                float y = layer.InverseTransformPoint(GM.Board.CatsLayer.TransformPoint(BoardController.CellPos(0, r))).y;
+                if (Hides(y, a, b)) continue;
+                float score = 0f;
+                for (int c = 0; c < BoardController.Cols; c++) if (GM.Board.Get(new Vector2Int(c, r)) != null) score += 1f;
+                if (y < Mathf.Max(a.y, b.y) && y > Mathf.Min(a.y, b.y)) score += 3f;   // the paw slides over it
+                score += Mathf.Min(Mathf.Abs(y - a.y), Mathf.Abs(y - b.y)) * 0.001f;    // rather close to what it talks about
+                if (score < best) { best = score; bestY = y; }
+            }
+            bubble.anchoredPosition = new Vector2(0f, bestY);
         }
+
+        static bool Hides(float y, Vector2 a, Vector2 b) => HidesPoint(y, a.y) || HidesPoint(y, b.y);
+        static bool HidesPoint(float y, float p) => y - BubbleH * 0.5f < p + 72f && y + BubbleH * 0.5f > p - 125f;   // the paw hangs below the point
     }
 }

@@ -16,7 +16,7 @@ namespace KaraPati
         // Items are only placed on the rows below it (a 7x8 table).
         public static readonly Vector2Int PotCell = new Vector2Int(0, 0), HouseCell = new Vector2Int(3, 0), CushionCell = new Vector2Int(6, 0);
         /// <summary>The Mini Apprentice's toy ball sits on the counter between the house and the cushion.</summary>
-        public static Vector2 ToyPos => CellPos(4, 0) + new Vector2(-6f, -30f);
+        public static Vector2 ToyPos => CellPos(4, 0) + new Vector2(-6f, -20f);
         public RectTransform CushionRect { get; private set; }
         public Image ToyBall { get; private set; }
         public static bool Playable(Vector2Int c) => InBounds(c) && c.y > 0;
@@ -73,29 +73,21 @@ namespace KaraPati
         {
             // a wooden shelf across the top row, with a darker front edge
             var mid = CellPos(Cols / 2, 0);
-            var plank = UIKit.Img("Counter", grid, ProcArt.Rounded, Theme.Counter, true);
-            plank.rectTransform.At(mid + new Vector2(0f, -6f), new Vector2(Cols * CS - 6f, CS - 14f));
-            var edge = UIKit.Img("CounterEdge", grid, ProcArt.Rounded, Theme.CounterEdge, true);
-            edge.rectTransform.At(mid + new Vector2(0f, -CS / 2f + 10f), new Vector2(Cols * CS - 6f, 22f));
-            for (int i = 0; i < 6; i++)   // a few wood grain lines
-            {
-                var g = UIKit.Img("Grain", grid, ProcArt.Rounded, Theme.Grain, true);
-                g.rectTransform.At(mid + new Vector2(-420f + i * 170f, 18f - (i % 2) * 34f), new Vector2(120f, 6f));
-            }
-            // round mats under the pot and the house, and the Master's cushion
+            var plank = UIKit.ImgArt("Counter", grid, ProcArt.BoardShelf, Color.white, true);
+            plank.pixelsPerUnitMultiplier = 1.45f;   // a thinner front edge, so everything stands above it
+            plank.rectTransform.At(mid + new Vector2(0f, -6f), new Vector2(Cols * CS - 6f, 134f));
+            // soft shadows under the pot and the house, and the Master's cushion
             foreach (var c in new[] { PotCell, HouseCell })
             {
-                var mat = UIKit.ImgArt("Mat", grid, ProcArt.Circle, new Color(0.55f, 0.36f, 0.22f, 0.35f));
-                mat.rectTransform.At(CellPos(c) + new Vector2(0f, -44f), new Vector2(124f, 34f));
+                var mat = UIKit.ImgArt("Mat", grid, ProcArt.Circle, new Color(0.25f, 0.13f, 0.06f, 0.28f));
+                mat.rectTransform.At(CellPos(c) + new Vector2(0f, -40f), new Vector2(112f, 16f));
             }
-            var cush = UIKit.ImgArt("Cushion", grid, ProcArt.Circle, new Color(0.55f, 0.35f, 0.78f));
-            cush.rectTransform.At(CellPos(CushionCell) + new Vector2(0f, -34f), new Vector2(128f, 52f));
-            var cushTop = UIKit.ImgArt("CushionTop", grid, ProcArt.Circle, new Color(0.68f, 0.48f, 0.9f));
-            cushTop.rectTransform.At(CellPos(CushionCell) + new Vector2(0f, -28f), new Vector2(98f, 32f));
+            var cush = UIKit.ImgArt("Cushion", grid, ProcArt.Room("master_cushion"), Color.white);
+            cush.rectTransform.At(CellPos(CushionCell) + new Vector2(-2f, -18f), new Vector2(126f, 60f));
             CushionRect = cush.rectTransform;
             // the Mini Apprentice's toy: a little red ball on a small rug
-            var rug = UIKit.ImgArt("Rug", grid, ProcArt.Circle, new Color(0.85f, 0.55f, 0.3f, 0.7f));
-            rug.rectTransform.At(ToyPos + new Vector2(20f, -14f), new Vector2(150f, 34f));
+            var rug = UIKit.ImgArt("Rug", grid, ProcArt.Room("shop_rug"), Color.white);
+            rug.rectTransform.At(ToyPos + new Vector2(4f, 0f), new Vector2(124f, 58f));
             ToyBall = UIKit.Img("ToyBall", grid, ProcArt.ToyBall, Color.white);
             ToyBall.rectTransform.At(ToyPos, new Vector2(46f, 46f));
         }
