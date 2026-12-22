@@ -13,8 +13,10 @@ namespace KaraPati
         public RectTransform slots;   // room for the wanted things in the panel under the scene
         public Text says;             // the sentence in that panel
         public Image cover;           // Rub: the dirt that goes away under the finger (none: stroking)
+        public RubCover reveal;       // the finished picture, opened bit by bit (chapters 2-6)
         public Image[] pieces;        // Place: what is dragged
         public Sprite knob;           // Turn: what goes round with the finger
+        public Action<float> onTurn;  // Turn: how far the finger went just now, in degrees
         public Action<int, int> onStep;     // spot (or piece), how many times
         public Action<float> onProgress;    // 0 to 1
         public Action onDone;               // the last beat, before the task is paid
@@ -230,6 +232,7 @@ namespace KaraPati
             float near = def.reach;
             for (int i = 0; i < def.spots.Length; i++)
             {
+                if (def.inTurn && i != Waiting()) continue;
                 float d = (def.spots[i] - p).magnitude;
                 if (d < near) { near = d; best = i; }
             }
@@ -256,7 +259,7 @@ namespace KaraPati
         {
             clock += dt;
             for (int i = 0; i < marks.Length; i++)
-                marks[i].color = taps[i] >= def.taps ? Color.clear : new Color(1f, 0.88f, 0.5f, 0.3f + Mathf.Sin(clock * 4f + i) * 0.12f);
+                marks[i].color = taps[i] >= def.taps || (def.inTurn && i != Waiting()) ? Color.clear : new Color(1f, 0.88f, 0.5f, 0.3f + Mathf.Sin(clock * 4f + i) * 0.12f);
         }
     }
 
@@ -265,16 +268,29 @@ namespace KaraPati
     [RequireComponent(typeof(CanvasRenderer))]
     public class RubCover : MaskableGraphic
     {
-        const int N = 28;
-        readonly float[] left = new float[(N + 1) * (N + 1)];   // what is still there, 1 to 0
+        int nx = 28, ny = 28;
+        float[] left = new float[29 * 29];   // what is still there, 1 to 0
         Sprite picture;
+        bool reveal;      // the other way round: the picture comes out where it is wiped
         float all = 1f;   // the rest fading at the end
 
         public override Texture mainTexture => picture ? picture.texture : s_WhiteTexture;
 
-        public void Show(Sprite s)
+        public void Show(Sprite s) => Show(s, false);
+
+        /// <summary>opens: nothing is seen at first, wiping brings the picture out. The grid is fine enough for small things.</summary>
+        public void Show(Sprite s, bool opens)
         {
             picture = s;
+            reveal = opens;
+            if (opens)
+            {
+                var size = rectTransform.sizeDelta;
+                float cell = Mathf.Max(8f, Mathf.Sqrt(size.x * size.y / 5000f));
+                nx = Mathf.Max(4, Mathf.CeilToInt(size.x / cell));
+                ny = Mathf.Max(4, Mathf.CeilToInt(size.y / cell));
+                left = new float[(nx + 1) * (ny + 1)];
+            }
             raycastTarget = false;
             for (int i = 0; i < left.Length; i++) left[i] = 1f;
             SetAllDirty();
@@ -282,23 +298,74 @@ namespace KaraPati
 
         public void Rest(float a) { all = a; SetVerticesDirty(); }
 
+        Vector2 Node(Rect r, int x, int y) => new Vector2(r.xMin + r.width * x / nx, r.yMin + r.height * y / ny);
+
+        /// <summary>Bring out a box with soft sides; middle in scene units, half its width and height.</summary>
+        public void Open(Vector2 mid, Vector2 half)
+        {
+            var r = rectTransform.rect;
+            mid -= rectTransform.anchoredPosition;
+            const float Soft = 14f;
+            for (int y = 0; y <= ny; y++)
+            for (int x = 0; x <= nx; x++)
+            {
+                var d = Node(r, x, y) - mid;
+                float over = Mathf.Max(Mathf.Abs(d.x) - half.x, Mathf.Abs(d.y) - half.y);
+                int i = y * (nx + 1) + x;
+                left[i] = Mathf.Min(left[i], Mathf.Clamp01(over / Soft + 1f));
+            }
+            SetVerticesDirty();
+        }
+
+        /// <summary>The same with a round brush, at a place in scene units.</summary>
+        public void Brush(Vector2 p, float radius) => Wipe(p - rectTransform.anchoredPosition, radius);
+
+        /// <summary>How much of an oval is out (middle in scene units, full width and height).</summary>
+        public float Done(Vector2 mid, Vector2 size)
+        {
+            var r = rectTransform.rect;
+            mid -= rectTransform.anchoredPosition;
+            int clean = 0, count = 0;
+            for (int y = 0; y <= ny; y++)
+            for (int x = 0; x <= nx; x++)
+            {
+                var d = Node(r, x, y) - mid;
+                d = new Vector2(d.x / size.x, d.y / size.y) * 2f;
+                if (d.sqrMagnitude > 1f) continue;
+                count++;
+                if (left[y * (nx + 1) + x] < 0.5f) clean++;
+            }
+            return count > 0 ? clean / (float)count : 1f;
+        }
+
+        /// <summary>The rest of the picture comes out by itself.</summary>
+        public void OpenAll(float dur)
+        {
+            var from = (float[])left.Clone();
+            Tween.Run(dur, t =>
+            {
+                if (!this) return;
+                for (int i = 0; i < left.Length; i++) left[i] = Mathf.Min(left[i], from[i] * (1f - t));
+                SetVerticesDirty();
+            });
+        }
+
         /// <summary>Wipe a round patch. Returns how much of the middle part is clean now.</summary>
         public float Wipe(Vector2 p, float radius)
         {
             var r = rectTransform.rect;
             int clean = 0, count = 0;
-            for (int y = 0; y <= N; y++)
-            for (int x = 0; x <= N; x++)
+            for (int y = 0; y <= ny; y++)
+            for (int x = 0; x <= nx; x++)
             {
-                int i = y * (N + 1) + x;
-                var at = new Vector2(r.xMin + r.width * x / N, r.yMin + r.height * y / N);
-                left[i] = Mathf.Min(left[i], Mathf.Clamp01(((at - p).magnitude / radius - 0.6f) / 0.4f));
-                if (x < 4 || y < 4 || x > N - 4 || y > N - 4) continue;   // the frame doesn't count
+                int i = y * (nx + 1) + x;
+                left[i] = Mathf.Min(left[i], Mathf.Clamp01(((Node(r, x, y) - p).magnitude / radius - 0.6f) / 0.4f));
+                if (x < 4 || y < 4 || x > nx - 4 || y > ny - 4) continue;   // the frame doesn't count
                 count++;
                 if (left[i] < 0.5f) clean++;
             }
             SetVerticesDirty();
-            return clean / (float)count;
+            return clean / (float)Mathf.Max(1, count);
         }
 
         protected override void OnPopulateMesh(VertexHelper vh)
@@ -308,19 +375,19 @@ namespace KaraPati
             var r = rectTransform.rect;
             var uv = UnityEngine.Sprites.DataUtility.GetOuterUV(picture);
             Color32 c = color;
-            for (int y = 0; y <= N; y++)
-            for (int x = 0; x <= N; x++)
+            for (int y = 0; y <= ny; y++)
+            for (int x = 0; x <= nx; x++)
             {
-                float u = x / (float)N, v = y / (float)N;
-                c.a = (byte)(255f * color.a * left[y * (N + 1) + x] * all);
+                float u = x / (float)nx, v = y / (float)ny, l = left[y * (nx + 1) + x];
+                c.a = (byte)(255f * color.a * (reveal ? 1f - l : l) * all);
                 vh.AddVert(new Vector3(r.xMin + r.width * u, r.yMin + r.height * v), c, new Vector2(Mathf.Lerp(uv.x, uv.z, u), Mathf.Lerp(uv.y, uv.w, v)));
             }
-            for (int y = 0; y < N; y++)
-            for (int x = 0; x < N; x++)
+            for (int y = 0; y < ny; y++)
+            for (int x = 0; x < nx; x++)
             {
-                int i = y * (N + 1) + x;
-                vh.AddTriangle(i, i + N + 1, i + N + 2);
-                vh.AddTriangle(i, i + N + 2, i + 1);
+                int i = y * (nx + 1) + x;
+                vh.AddTriangle(i, i + nx + 1, i + nx + 2);
+                vh.AddTriangle(i, i + nx + 2, i + 1);
             }
         }
     }
@@ -331,16 +398,19 @@ namespace KaraPati
         RubCover cover;
         Vector2 last;
         float way, sinceCheer, progress;
+        bool[] clean;     // reveal: the places that are finished
 
-        public override Vector2 Spot => def.spots[0];
+        int Waiting() { for (int i = 0; clean != null && i < clean.Length; i++) if (!clean[i]) return i; return 0; }
+        public override Vector2 Spot => def.spots[Waiting()];
         protected override Vector2 DemoAt(float k)
         {
-            float w = cover ? def.size.x * 0.32f : 70f, h = cover ? def.size.y * 0.25f : 10f;
+            float w = cover || stage.reveal ? def.size.x * 0.32f : 70f, h = cover || stage.reveal ? def.size.y * 0.25f : 10f;
             return Spot + new Vector2(Mathf.Sin(k * Mathf.PI * 4f) * w, Mathf.Lerp(h, -h, k));
         }
 
         protected override void Build()
         {
+            if (stage.reveal) clean = new bool[def.spots.Length];
             if (!stage.cover) return;
             var rt = UIKit.Rect("Cover", Play).At(def.spots[0], def.size);
             cover = rt.gameObject.AddComponent<RubCover>();
@@ -354,6 +424,7 @@ namespace KaraPati
         protected override void Move(Vector2 p)
         {
             float step = (p - last).magnitude;
+            if (stage.reveal) { Uncover(p, step); return; }
             if (cover)
             {
                 // a fast finger leaves no gaps
@@ -376,6 +447,35 @@ namespace KaraPati
             Cheer(def.spots[0], 1f, 12, "ready");
             Finish();
         }
+
+        // the finished picture comes out under the finger, one place after the other or all over
+        void Uncover(Vector2 p, float step)
+        {
+            int n = Mathf.Clamp(Mathf.CeilToInt(step / (def.reach * 0.5f)), 1, 24);
+            for (int i = 1; i <= n; i++) stage.reveal.Brush(Vector2.Lerp(last, p, i / (float)n), def.reach);
+            last = p;
+            sinceCheer += step;
+            if (sinceCheer > 220f) { sinceCheer = 0f; Cheer(p, progress, 3, "whoosh"); }
+            float sum = 0f;
+            int ready = 0;
+            for (int i = 0; i < clean.Length; i++)
+            {
+                float k = clean[i] ? 1f : Mathf.Clamp01(stage.reveal.Done(def.spots[i], def.size) / TaskActions.RubEnough);
+                sum += k;
+                if (k < 1f) continue;
+                ready++;
+                if (clean[i]) continue;
+                clean[i] = true;
+                stage.reveal.Open(def.spots[i], def.size * 0.5f);
+                Cheer(def.spots[i], ready / (float)clean.Length, 10);
+                stage.onStep?.Invoke(i, 1);
+            }
+            progress = sum / clean.Length;
+            stage.onProgress?.Invoke(progress);
+            if (ready < clean.Length) return;
+            Cheer(p, 1f, 12, "ready");
+            Finish();
+        }
     }
 
     // ---------------------------------------------------------------------- place
@@ -390,6 +490,9 @@ namespace KaraPati
         float clock;
 
         int FreePiece() => System.Array.IndexOf(placed, false);
+        Vector2 Size(int i) => def.sizes != null ? def.sizes[i] : def.size;
+        /// <summary>Where a piece belongs: its own place, or (all alike) the nearest free one.</summary>
+        int SlotFor(int piece, Vector2 p) => def.pieces != null ? piece : NearSlot(p);
 
         /// <summary>The free slot nearest to a point.</summary>
         int NearSlot(Vector2 p)
@@ -404,8 +507,8 @@ namespace KaraPati
         protected override Vector2 DemoAt(float k)
         {
             if (done >= placed.Length) return Spot;
-            var a = def.from[FreePiece()];
-            return Vector2.Lerp(a, def.spots[NearSlot(a)], k);
+            int i = FreePiece();
+            return Vector2.Lerp(def.from[i], def.spots[SlotFor(i, def.from[i])], k);
         }
 
         protected override void Build()
@@ -417,7 +520,7 @@ namespace KaraPati
             for (int i = 0; i < slots.Length; i++)
             {
                 slots[i] = UIKit.ImgArt("Slot", Play, stage.pieces[Mathf.Min(i, n - 1)].sprite, new Color(0f, 0f, 0f, 0.35f));
-                slots[i].rectTransform.At(def.spots[i], def.size);
+                slots[i].rectTransform.At(def.spots[i], Size(i));
             }
             for (int i = 0; i < n; i++)
             {
@@ -430,7 +533,7 @@ namespace KaraPati
         void Home(int i, float dur)
         {
             var rt = stage.pieces[i].rectTransform;
-            float a = Mathf.DeltaAngle(0f, rt.localEulerAngles.z), b = i % 2 == 0 ? -4f : 5f;
+            float a = Mathf.DeltaAngle(0f, rt.localEulerAngles.z), b = def.pieces != null ? 0f : i % 2 == 0 ? -4f : 5f;
             Tween.Move(rt, def.from[i], dur);
             Tween.Run(dur, t => { if (rt) rt.localEulerAngles = new Vector3(0f, 0f, Mathf.Lerp(a, b, t)); }, null, Tween.Key(rt, "r"));
         }
@@ -443,7 +546,7 @@ namespace KaraPati
             {
                 if (placed[i]) continue;
                 var d = p - stage.pieces[i].rectTransform.anchoredPosition;
-                if (Mathf.Abs(d.x) > def.size.x * 0.5f + 40f || Mathf.Abs(d.y) > Mathf.Max(60f, def.size.y * 0.5f + 40f) || d.sqrMagnitude >= best) continue;
+                if (Mathf.Abs(d.x) > Mathf.Max(60f, Size(i).x * 0.5f + 40f) || Mathf.Abs(d.y) > Mathf.Max(60f, Size(i).y * 0.5f + 40f) || d.sqrMagnitude >= best) continue;
                 best = d.sqrMagnitude;
                 held = i;
             }
@@ -463,7 +566,7 @@ namespace KaraPati
             if (held < 0) return;
             var rt = stage.pieces[held].rectTransform;
             rt.anchoredPosition = p + grab;
-            int s = NearSlot(rt.anchoredPosition);
+            int s = SlotFor(held, rt.anchoredPosition);
             if (s < 0 || (def.spots[s] - rt.anchoredPosition).magnitude > def.reach) return;
             int piece = held;
             held = -1;
@@ -489,17 +592,17 @@ namespace KaraPati
         {
             clock += dt;
             for (int i = 0; i < slots.Length; i++)
-                if (!full[i]) slots[i].color = new Color(1f, 0.92f, 0.7f, 0.3f + Mathf.Sin(clock * 3.5f) * 0.1f);
+                if (!full[i]) slots[i].color = new Color(1f, 0.92f, 0.7f, (held >= 0 && def.pieces != null && held == i ? 0.55f : 0.3f) + Mathf.Sin(clock * 3.5f) * 0.1f);   // the held piece shows its own place
         }
     }
 
     // ---------------------------------------------------------------------- turn
-    /// <summary>Go round with the finger, either way; every bit of the way counts.</summary>
+    /// <summary>Go round with the finger, either way; every bit of the way counts. Or bring a pointer round to its mark.</summary>
     public class TurnAction : TaskAction
     {
         Image ring, arc, knob;
-        float angle = 90f, way;
-        bool on;
+        float angle = 90f, way, finger;
+        bool on, held;
         int quarter;
 
         Vector2 Mid => def.spots[0];
@@ -507,10 +610,12 @@ namespace KaraPati
         Vector2 OnRing(float deg) => Mid + new Vector2(Mathf.Cos(deg * Mathf.Deg2Rad), Mathf.Sin(deg * Mathf.Deg2Rad)) * Radius;
 
         public override Vector2 Spot => OnRing(angle);
-        protected override Vector2 DemoAt(float k) => OnRing(angle - k * 360f);
+        bool Pointer => def.turns <= 0f;
+        protected override Vector2 DemoAt(float k) => OnRing(angle + k * (Pointer ? Mathf.DeltaAngle(angle, def.aim) : -360f));
 
         protected override void Build()
         {
+            if (Pointer) angle = def.start;
             ring = UIKit.ImgArt("Ring", Play, ProcArt.TargetRing, new Color(1f, 0.92f, 0.7f, 0.4f));
             ring.rectTransform.At(Mid, def.size);
             arc = UIKit.ImgArt("Arc", Play, ProcArt.TargetRing, new Color(1f, 0.7f, 0.25f, 0.95f));
@@ -519,17 +624,20 @@ namespace KaraPati
             arc.fillMethod = Image.FillMethod.Radial360;
             arc.fillOrigin = (int)Image.Origin360.Top;
             arc.fillAmount = 0f;
-            knob = UIKit.ImgArt("Knob", Play, stage.knob, Color.white);
+            knob = UIKit.ImgArt("Knob", Play, stage.knob ? stage.knob : ProcArt.Sparkle, stage.knob ? Color.white : new Color(1f, 0.95f, 0.7f));
             knob.rectTransform.At(OnRing(angle), new Vector2(110f, 110f));
         }
 
         protected override void Down(Vector2 p) { on = false; Move(p); }
+        protected override void Up() { held = false; }
 
         protected override void Move(Vector2 p)
         {
             var d = p - Mid;
-            if (d.magnitude < 45f) { on = false; return; }   // in the very middle there is no direction
+            if (d.magnitude < 45f) { on = held = false; return; }   // in the very middle there is no direction
             float a = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+            if (Pointer) { held = true; finger = a; return; }   // it follows at its own pace, see Tick
+            if (on) stage.onTurn?.Invoke(Mathf.DeltaAngle(angle, a));
             if (on) way += Mathf.Min(60f, Mathf.Abs(Mathf.DeltaAngle(angle, a)));
             on = true;
             angle = a;
@@ -551,6 +659,21 @@ namespace KaraPati
 
         protected override void Tick(float dt)
         {
+            if (Pointer && held)
+            {
+                float was = angle;
+                angle = Mathf.MoveTowardsAngle(angle, finger, 200f * dt);
+                knob.rectTransform.anchoredPosition = OnRing(angle);
+                stage.onTurn?.Invoke(Mathf.DeltaAngle(was, angle));
+                if (Mathf.Abs(Mathf.DeltaAngle(angle, def.aim)) < 7f)
+                {
+                    stage.onTurn?.Invoke(Mathf.DeltaAngle(angle, def.aim));
+                    ring.color = arc.color = knob.color = Color.clear;
+                    Cheer(OnRing(def.aim), 1f, 14, "ready");
+                    Finish();
+                    return;
+                }
+            }
             knob.rectTransform.localScale = new Vector3(1f + Mathf.Sin(Time.unscaledTime * 11f) * 0.07f, 1f + Mathf.Sin(Time.unscaledTime * 15f) * 0.1f, 1f);
         }
     }
@@ -603,8 +726,9 @@ namespace KaraPati
                 float m = (On(d) - p).magnitude;
                 if (m < near) { near = m; best = d; }
             }
-            if (total - best < 24f) best = total;
+            if (total - best < 44f) best = total;
             if (best <= at) return;
+            if (stage.reveal) for (float d = at; d <= best; d += 12f) stage.reveal.Brush(On(d), def.stroke);
             at = best;
             float k = at / total;
             head.rectTransform.anchoredPosition = On(at);
@@ -635,6 +759,7 @@ namespace KaraPati
         Thing[] things;
         Thing[] wanted;
         RectTransform drawer;
+        CanvasGroup fade;
         Image dim, lamp;
         RectTransform hintBtn;
         float quiet, lampFor;
@@ -657,6 +782,8 @@ namespace KaraPati
                 case "ui_redcap": return ProcArt.RedCap;
                 case "ui_toyball": return ProcArt.ToyBall;
                 case "mg_hourglass": return ProcArt.Hourglass;
+                case "ui_coin": return ProcArt.Coin;
+                case "feather": return ProcArt.Feather;
             }
             if (id.StartsWith("prop_")) return ProcArt.Room("drawer_" + id.Substring(5));
             if (id.StartsWith("witem_")) return ProcArt.WitchItem(id.Substring(6));
@@ -671,8 +798,18 @@ namespace KaraPati
 
             // the open drawer seen from above, its front board nearest to the player
             drawer = UIKit.Rect("Drawer", Play).At(Vector2.zero, new Vector2(1020f, 940f));
-            var box = UIKit.ImgArt("Box", drawer, ProcArt.Room("drawer"), Color.white);
-            box.rectTransform.At(new Vector2(0f, 45f), new Vector2(1000f, 731f));
+            if (def.back != null)
+            {
+                // a place seen close up fills the whole card
+                fade = drawer.gameObject.AddComponent<CanvasGroup>();
+                var place = UIKit.ImgArt("Place", drawer, ProcArt.Room(def.back), Color.white);
+                place.rectTransform.sizeDelta = new Vector2(1020f, 940f);
+            }
+            else
+            {
+                var box = UIKit.ImgArt("Box", drawer, ProcArt.Room("drawer"), Color.white);
+                box.rectTransform.At(new Vector2(0f, 45f), new Vector2(1000f, 731f));
+            }
             lamp = UIKit.ImgArt("Lamp", drawer, ProcArt.GlowSprite, Color.clear);
 
             things = new Thing[def.items.Length];
@@ -686,6 +823,11 @@ namespace KaraPati
                 var img = UIKit.ImgArt("Thing_" + it.art, drawer, Art(it.art), Color.white);
                 img.rectTransform.At(new Vector2(it.x, it.y), new Vector2(it.size, it.size));
                 img.rectTransform.localEulerAngles = new Vector3(0f, 0f, it.turn);
+                if (it.tag != null)
+                {
+                    var tag = UIKit.ImgArt("Tag", img.transform, Art(it.tag), Color.white);
+                    tag.rectTransform.At(new Vector2(-it.size * 0.1f, -it.size * 0.12f), Vector2.one * it.size * 0.42f);
+                }
                 things[i] = new Thing { item = it, img = img };
                 if (it.Wanted) wanted[w++] = things[i];
             }
@@ -710,9 +852,15 @@ namespace KaraPati
             hintBtn = (RectTransform)btn.transform;
             hintBtn.At(new Vector2(330f, 0f), new Vector2(220f, 130f));
 
-            // the drawer slides open
+            // the drawer slides open; the place close up fades in
             var dr = drawer;
+            var f = fade;
             Sfx.Play("whoosh", 0.8f);
+            if (f)
+            {
+                Tween.Run(0.3f, t => { if (!f) return; f.alpha = t; dr.localScale = Vector3.one * Mathf.Lerp(0.85f, 1f, Tween.OutCubic(t)); });
+                return;
+            }
             Tween.Run(0.35f, t => { if (dr) dr.anchoredPosition = new Vector2(0f, Mathf.LerpUnclamped(-900f, 0f, Tween.OutBack(t))); });
         }
 
@@ -814,11 +962,12 @@ namespace KaraPati
             var dr = drawer;
             var d = dim;
             var l = lamp;
+            var f = fade;
             Tween.Run(0.35f, t =>
             {
                 if (!dr) return;
                 l.color = Color.clear;
-                dr.anchoredPosition = new Vector2(0f, -1000f * t * t);
+                if (f) f.alpha = 1f - t; else dr.anchoredPosition = new Vector2(0f, -1000f * t * t);
                 d.color = new Color(0.05f, 0.02f, 0.06f, 0.6f * (1f - t));
             });
         }

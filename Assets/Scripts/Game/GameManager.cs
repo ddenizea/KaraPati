@@ -588,12 +588,12 @@ namespace KaraPati
             eventBtn = ev.rectTransform;
             eventBtn.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(576f, 0f), new Vector2(134f, 108f));
             var evIcon = UIKit.Img("Icon", ev.transform, ProcArt.Pumpkin, Color.white);
-            evIcon.rectTransform.At(new Vector2(0f, 15f), new Vector2(68f, 68f));
-            eventTimerText = UIKit.Txt("Timer", ev.transform, "", 26, UIKit.Cream);
-            eventTimerText.rectTransform.At(new Vector2(0f, -32f), new Vector2(114f, 32f));
+            evIcon.rectTransform.At(new Vector2(0f, 21f), new Vector2(62f, 62f));
+            eventTimerText = UIKit.Txt("Timer", ev.transform, "", 32, UIKit.Cream);
+            eventTimerText.rectTransform.At(new Vector2(0f, -26f), new Vector2(122f, 44f));
             eventTimerText.resizeTextForBestFit = true;
-            eventTimerText.resizeTextMinSize = 20;
-            eventTimerText.resizeTextMaxSize = 26;
+            eventTimerText.resizeTextMinSize = 24;
+            eventTimerText.resizeTextMaxSize = 32;
             eventTimerText.verticalOverflow = VerticalWrapMode.Truncate;
             var evB = UIKit.Img("Badge", ev.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
             evB.rectTransform.At(new Vector2(54f, 42f), new Vector2(40f, 40f));

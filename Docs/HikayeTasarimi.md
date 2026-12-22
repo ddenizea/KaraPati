@@ -1,6 +1,6 @@
 # Hikâye Tasarımı: Elinle Onar ve Bölüm 7-9
 
-Durum: tasarım. Henüz hiçbiri kodlanmadı, oynanarak denenmedi. Süreler ve mühür sayıları başlangıç değeridir.
+Durum: Bölüm 1-6'nın görevleri oyunda ve elle oynanıyor; Deniz Bölüm 1'i oynadı ve beğendi. Bölüm 2-6 yalnızca otomatik testten geçti. Bölüm 7-9 henüz tasarım; onların süreleri ve mühür sayıları başlangıç değeridir.
 
 **Amaç:** Hikâyede oyuncu düğmeye basıp izlemesin; işi sahnede kendi parmağıyla yapsın.
 
@@ -95,7 +95,7 @@ Bölüm 1 beğenilmeden ötekilere geçilmez.
 | --- | --- | --- | --- |
 | 2 | Mahzen kapısını aç | Çevir | Tasmadaki anahtarı kilitte döndür |
 | 2 | Mumları yak | Dokun | 4 mum |
-| 2 | Kavanoz rafını düzelt | Yerleştir | 3 kavanoz |
+| 2 | Kavanoz rafını düzelt | Yerleştir | 3 kavanoz; her birinin yanındaki de arkasından zıplar, rafta 6 kavanoz olur |
 | 2 | Çalışma masasını topla | Çiz | Masadaki kâğıtların üstünden geç, arkandan deste olur |
 | 2 | Zincirli sandığı aç | Dokun | 2 zincir, ikişer dokunuş |
 | 2 | Büyü dairesini temizle | Çiz | Dairenin çizgisini izle, ardından parlar |
@@ -111,13 +111,13 @@ Bölüm 1 beğenilmeden ötekilere geçilmez.
 | 3 | Ay kadranını kur | Çevir | İbreyi dolunaya getir |
 | 4 | Sisli köprüyü onar | Yerleştir | 3 tahta |
 | 4 | Sokak lambalarını yak | Dokun | Lambalar sırayla |
-| 4 | Pazar tezgâhlarını kur | Yerleştir | Direk, tente, sepet |
+| 4 | Pazar tezgâhlarını kur | Yerleştir | Tente, örtü, balkabağı (direkler çizimde zaten ayakta) |
 | 4 | Meydan çeşmesini temizle | 3 Eşyayı Bul | Havuzu tıkayan **notlu şişe, siyah tüy, yumak**. Üçü de Gölge'nin izi |
 | 4 | Evlerin camlarını sil | Sil | Pencereleri ov, her birinde ışık yanar |
 | 4 | Şenlik bayraklarını as | Çiz | İpi iki çatı arasında çek |
 | 4 | Saat kulesini onar | Çevir | Akrep ve yelkovan |
 | 4 | Kule çanını çal | **Tek dokunuş** | DONG, bütün kasaba döner |
-| 5 | Döner merdiveni sağlamlaştır | Yerleştir | 3 basamak |
+| 5 | Döner merdiveni sağlamlaştır | Yerleştir | 4 basamak (çizimde dördü eksik) |
 | 5 | Kitaplığı düzenle | Dokun | Devrik kitaplar dokundukça doğrulur, sonuncusu açılır |
 | 5 | Yıldız haritasını as | Çiz | Yıldızları birleştir, kedi çıkar |
 | 5 | Teleskobu onar | Çevir | Bulanık görüntüyü netleştir |
@@ -136,7 +136,7 @@ Bölüm 1 beğenilmeden ötekilere geçilmez.
 
 Bölüm 2-6'nın sahneleri artık "önce" ve "sonra" çiziminden kesilen parçalarla kuruluyor. Mekanik bu parçayı açar: Sil ve Çiz parmağın geçtiği yeri, Dokun dokunulan yeri gösterir; Yerleştir ve Çevir bitince parçanın tamamı belirir.
 
-Çeşmedeki "Bul" sahnesi oyundaki resimlerle denenebilir (şişe, tüy, yumak). Bölüm 2, 3, 5 ve 6'da hiç "Bul" yoktur.
+Çeşmedeki "Bul" sahnesi oyundaki resimlerle kuruldu (şişe, tüy, yumak). Bölüm 2, 3, 5 ve 6'da hiç "Bul" yoktur.
 
 ## 3. Sezon 1'in devamı: Bölüm 7-9
 
@@ -317,7 +317,7 @@ Yarım kalan iş kaydedilmez, kayıt biçimine yeni alan gerekmez.
 1. `TaskAction` tabanı, Dokun ve Sil. İlk iki görev telefonda denenir.
 2. Yerleştir, Çevir, Çiz, Bul. Bölüm 1 tamamlanır.
 3. **Karar noktası:** Kullanıcı Bölüm 1'i dener. Beğenilmezse burada durulur.
-4. Bölüm 2-6'ya yayma.
+4. Bölüm 2-6'ya yayma (yapıldı, Deniz henüz denemedi).
 5. Gölge'nin kendi konuşma resmi.
 6. Bölüm 7: önce çizimler, sonra sahne, metin ve kayıt denemesi.
 7. Bölüm 8 ve 9 aynı sırayla.

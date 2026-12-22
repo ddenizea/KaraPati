@@ -61,7 +61,9 @@ namespace KaraPati
         {
             if (action) return;
             var task = idx == GM.TasksDone && idx < Story.TotalTasks ? Story.TaskAt(idx) : null;
-            var def = task != null && task.kind != TaskKind.Tap && shopArt && view == 0 ? TaskActions.Get(task.id) : null;
+            // without the drawn pictures there is nothing to work on: the button alone does it
+            bool drawn = view == 0 ? shopArt : extra[view] != null && task != null && extra[view].patches.ContainsKey(task.id);
+            var def = task != null && task.kind != TaskKind.Tap && drawn ? TaskActions.Get(task.id) : null;
             if (def == null || GM.Stamps < task.cost) { GM.DoTask(idx); return; }   // DoTask also says how many seals are missing
             if (GM.StoryTalking) return;   // let the last task finish speaking
 
@@ -118,10 +120,10 @@ namespace KaraPati
 
             var stage = new ActionStage { play = play.rectTransform, over = over, slots = slots, says = says };
             action = TaskAction.Create(task.kind, actionLayer.gameObject);
-            Keep(dims[0]);
-            var dust = dims[0].color;
-            dims[0].color = new Color(dust.r, dust.g, dust.b, dust.a * 0.35f);   // more light to work by
-            SetStage(task.id, stage);
+            Keep(dims[view]);
+            var dust = dims[view].color;
+            dims[view].color = new Color(dust.r, dust.g, dust.b, dust.a * 0.35f);   // more light to work by
+            if (view == 0) SetStage(task.id, stage); else SetDrawnStage(task.id, def, stage);
             action.Begin(def, stage, !GM.Seen(HowTo(task)), () => EndAction(idx, true));
             Sfx.Play("page");
         }
@@ -132,7 +134,8 @@ namespace KaraPati
         void EndAction(int idx, bool pay)
         {
             if (!action) return;
-            pay |= action.Ended;   // already finished by hand: leaving during the last beat still counts
+            bool finished = action.Ended;
+            pay |= finished;   // already finished by hand: leaving during the last beat still counts
             action = null;
             leave?.Invoke();
             leave = null;
@@ -149,7 +152,9 @@ namespace KaraPati
                 var task = Story.TaskAt(idx);
                 GM.FirstTime(HowTo(task));
                 doneByHand = true;
+                if (extra[view] != null) extra[view].byHand = finished;
                 GM.DoTask(idx);   // checks again, pays once, saves
+                if (extra[view] != null) extra[view].byHand = false;
                 doneByHand = false;
                 if (task.id == "yatak" && GM.TasksDone > idx) CatSleep(); else CatSit(2f);
                 if (GM.TasksDone > idx) return;

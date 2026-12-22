@@ -15,6 +15,9 @@ namespace KaraPati
         public readonly Dictionary<string, Action<bool>> apply = new Dictionary<string, Action<bool>>();
         public readonly Dictionary<string, Transform> targets = new Dictionary<string, Transform>();
         public readonly Dictionary<string, Sprite> icons = new Dictionary<string, Sprite>();
+        public readonly Dictionary<string, Image> patches = new Dictionary<string, Image>();   // drawn scenes: the finished picture of each task
+        public Image golge;
+        public bool byHand;   // the player has just uncovered the patch: it is simply there, without a fade
         public Action<float> tick;
 
         public void Apply(int done, int chapterIndex)

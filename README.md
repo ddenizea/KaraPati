@@ -36,7 +36,7 @@ synthesized by a Python script.
   recipes. Brewing runs on a real-time timer and continues while the app is closed.
 - **Ghost orders.** Ghost customers ask for specific items and potions and pay out
   gold and stamps.
-- **Story.** Six chapters with restorable scenes, hands-on repairs in the first chapter
+- **Story.** Six chapters with restorable scenes, hands-on repairs in every chapter
   (rub, drag, turn, trace, find; no timer, no fail), hidden clues, a case file,
   chapter reward chests and a finale. XP comes only from the story, never from
   merging, so the economy stays balanced.
@@ -84,7 +84,7 @@ Tools/
   make_sounds.py     sound and music generator
   loc_extract.py     collects the game texts into strings.csv
   slice_customers.py cuts the customer sheets into sprites
-  scene-cut/         cuts the before/after drawings of chapters 2-6 into a room and one patch per task
+  scene-cut/         cut.js: a room and one patch per task from the before/after drawings; pieces.js: the loose pieces
   serve-web.js       serves the web build on this computer
   pack-web.js        packs the web build for a private page
 ```

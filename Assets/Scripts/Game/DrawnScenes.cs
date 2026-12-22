@@ -42,7 +42,7 @@ namespace KaraPati
             var fx = new Dictionary<string, RectTransform>();   // lights and small moving things that belong to a finished task
 
             P("Bg", root, bg, Color.white, Vector2.zero, SceneSize);
-            var patches = new Dictionary<string, Image>();
+            var patches = cs.patches;
             foreach (var c in cuts.patches)
                 patches[c.id] = P("Patch_" + c.id, root, ProcArt.Room(name + "_" + c.id), Color.white, new Vector2(c.x, c.y), new Vector2(c.w, c.h));
             foreach (var c in cuts.patches)
@@ -56,7 +56,7 @@ namespace KaraPati
                 cs.apply[c.id] = on =>
                 {
                     if (known && on == shown) return;
-                    bool fade = known && on && root.gameObject.activeInHierarchy;
+                    bool fade = known && on && !cs.byHand && root.gameObject.activeInHierarchy;
                     known = true;
                     shown = on;
                     patch.gameObject.SetActive(on);
@@ -154,6 +154,7 @@ namespace KaraPati
             var img = P("Golge", root, ProcArt.Golge(false), ChapterScenes.GolgeTint(false), Vector2.zero, new Vector2(seat.w, seat.h));
             var rt = img.rectTransform;
             rt.pivot = new Vector2(0.5f, 0f);
+            cs.golge = img;
             bool onCushion = false, asleep = false;
             void Place()
             {
