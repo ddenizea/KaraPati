@@ -7,6 +7,7 @@ namespace KaraPati
     public class CaseFilePanel : MonoBehaviour
     {
         GameManager GM => GameManager.I;
+        const float TabH = 126f;
         RectTransform panel, list, tabs;
         Text count;
         int tab = -1;
@@ -41,12 +42,12 @@ namespace KaraPati
             ((RectTransform)close.transform).Anchor(new Vector2(1f, 1f), new Vector2(1f, 1f)).At(new Vector2(-24f, -24f), new Vector2(90f, 90f));
 
             tabs = UIKit.Rect("Tabs", panel);
-            tabs.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, -150f), new Vector2(940f, 90f));
+            tabs.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, -150f), new Vector2(940f, 2f * TabH));
             tabs.pivot = new Vector2(0.5f, 1f);
             tabs.anchoredPosition = new Vector2(0f, -150f);
 
             list = UIKit.Rect("List", panel);
-            UIKit.Stretch(list, 30f, 30f, 262f, 30f);
+            UIKit.Stretch(list, 30f, 30f, 172f + 2f * TabH, 30f);
             gameObject.SetActive(false);
         }
 
@@ -71,7 +72,8 @@ namespace KaraPati
             for (int i = tabs.childCount - 1; i >= 0; i--) Destroy(tabs.GetChild(i).gameObject);
             int current = Story.CurrentChapter(GM.TasksDone);
             int n = Story.Chapters.Length;
-            float tw = 940f / n;
+            int cols = (n + 1) / 2;   // two rows, so that every tab stays big enough for a thumb
+            float tw = 940f / cols;
             var ink = new Color(0.3f, 0.18f, 0.1f);
 
             // chapter tabs with a found/total count each
@@ -82,11 +84,11 @@ namespace KaraPati
                 bool open = ch <= current;
                 bool sel = ch == tab;
                 var col = sel ? new Color(0.65f, 0.3f, 0.15f) : open ? new Color(0.82f, 0.68f, 0.5f) : new Color(0.75f, 0.7f, 0.62f);
-                var b = UIKit.Btn("Tab" + ch, tabs, open ? L.F("{0}. Bölüm\n{1}/{2}", ch + 1, got, total) : "", col, () => SelectTab(c0), 24);
+                var b = UIKit.Btn("Tab" + ch, tabs, open ? L.F("{0}. Bölüm\n{1}/{2}", ch + 1, got, total) : "", col, () => SelectTab(c0), 28);
                 var brt = (RectTransform)b.transform;
-                brt.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(ch * tw + 3f, 0f), new Vector2(tw - 6f, 90f));
+                brt.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(Vector2.zero, new Vector2(tw - 6f, TabH - 6f));
                 brt.pivot = new Vector2(0f, 1f);
-                brt.anchoredPosition = new Vector2(ch * tw + 3f, 0f);
+                brt.anchoredPosition = new Vector2(ch % cols * tw + 3f, -(ch / cols) * TabH);
                 var lbl = b.Label();
                 if (lbl) lbl.color = sel ? Color.white : ink;
                 if (!open)
@@ -128,8 +130,8 @@ namespace KaraPati
                 t.fontStyle = FontStyle.Bold;
                 t.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(150f, -16f), new Vector2(760f, 44f));
                 t.rectTransform.pivot = new Vector2(0f, 1f);
-                var d = UIKit.Txt("Text", bg.transform, has ? c.text : L.T("Henüz bulunmadı. Görevleri ilerlet ve göz düğmesini kullan."), 26,
-                    has ? ink : new Color(0.45f, 0.35f, 0.25f), TextAnchor.UpperLeft, false);
+                var d = UIKit.Txt("Text", bg.transform, has ? c.text : L.T("Henüz bulunmadı. Görevleri ilerlet ve göz düğmesini kullan."), 28,
+                    has ? ink : new Color(0.36f, 0.24f, 0.15f), TextAnchor.UpperLeft, false);
                 d.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(150f, -62f), new Vector2(760f, 120f));
                 d.rectTransform.pivot = new Vector2(0f, 1f);
                 row++;

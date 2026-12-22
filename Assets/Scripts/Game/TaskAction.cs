@@ -13,8 +13,9 @@ namespace KaraPati
         public RectTransform slots;   // room for the wanted things in the panel under the scene
         public Text says;             // the sentence in that panel
         public Image cover;           // Rub: the dirt that goes away under the finger (none: stroking)
-        public RubCover reveal;       // the finished picture, opened bit by bit (chapters 2-6)
+        public RubCover reveal;       // the finished picture, opened bit by bit (chapters 2-9)
         public Image[] pieces;        // Place: what is dragged
+        public Action onGrab;         // Place: a piece is picked up
         public Sprite knob;           // Turn: what goes round with the finger
         public Action<float> onTurn;  // Turn: how far the finger went just now, in degrees
         public Action<int, int> onStep;     // spot (or piece), how many times
@@ -225,25 +226,27 @@ namespace KaraPati
             }
         }
 
-        // the nearest place wins, so neighbours never share a touch
-        int At(Vector2 p)
+        // the nearest place wins, so neighbours never share a touch; a new touch looks only at places still open
+        int At(Vector2 p, bool open)
         {
             int best = -1;
             float near = def.reach;
             for (int i = 0; i < def.spots.Length; i++)
             {
                 if (def.inTurn && i != Waiting()) continue;
+                if (open && taps[i] >= def.taps) continue;
                 float d = (def.spots[i] - p).magnitude;
                 if (d < near) { near = d; best = i; }
             }
             return best;
         }
 
-        protected override void Down(Vector2 p) { over = -1; Move(p); }
+        protected override void Down(Vector2 p) { over = -1; Reach(At(p, true)); }
 
-        protected override void Move(Vector2 p)
+        protected override void Move(Vector2 p) => Reach(At(p, false));
+
+        void Reach(int i)
         {
-            int i = At(p);
             if (i == over) return;
             over = i;
             if (i < 0 || taps[i] >= def.taps) return;
@@ -301,18 +304,17 @@ namespace KaraPati
         Vector2 Node(Rect r, int x, int y) => new Vector2(r.xMin + r.width * x / nx, r.yMin + r.height * y / ny);
 
         /// <summary>Bring out a box with soft sides; middle in scene units, half its width and height.</summary>
-        public void Open(Vector2 mid, Vector2 half)
+        public void Open(Vector2 mid, Vector2 half, float side = 14f)
         {
             var r = rectTransform.rect;
             mid -= rectTransform.anchoredPosition;
-            const float Soft = 14f;
             for (int y = 0; y <= ny; y++)
             for (int x = 0; x <= nx; x++)
             {
                 var d = Node(r, x, y) - mid;
                 float over = Mathf.Max(Mathf.Abs(d.x) - half.x, Mathf.Abs(d.y) - half.y);
                 int i = y * (nx + 1) + x;
-                left[i] = Mathf.Min(left[i], Mathf.Clamp01(over / Soft + 1f));
+                left[i] = Mathf.Min(left[i], Mathf.Clamp01(over / side + 1f));
             }
             SetVerticesDirty();
         }
@@ -491,6 +493,13 @@ namespace KaraPati
 
         int FreePiece() => System.Array.IndexOf(placed, false);
         Vector2 Size(int i) => def.sizes != null ? def.sizes[i] : def.size;
+        /// <summary>Small pieces wait enlarged, so that they are easy to see and to grab; each gets its true size in its place.
+        /// The first piece decides for all, so that they stay the same size among themselves.</summary>
+        Vector2 Waiting(int i)
+        {
+            var a = Size(0);
+            return def.pieces != null && Mathf.Min(a.x, a.y) < 50f && Mathf.Max(a.x, a.y) <= 77f ? Size(i) * 1.5f : Size(i);
+        }
         /// <summary>Where a piece belongs: its own place, or (all alike) the nearest free one.</summary>
         int SlotFor(int piece, Vector2 p) => def.pieces != null ? piece : NearSlot(p);
 
@@ -525,6 +534,7 @@ namespace KaraPati
             for (int i = 0; i < n; i++)
             {
                 stage.pieces[i].transform.SetAsLastSibling();
+                stage.pieces[i].rectTransform.sizeDelta = Waiting(i);
                 Home(i, 0.45f);
             }
             Sfx.Play("stamp", 0.7f, 0.6f);
@@ -546,7 +556,7 @@ namespace KaraPati
             {
                 if (placed[i]) continue;
                 var d = p - stage.pieces[i].rectTransform.anchoredPosition;
-                if (Mathf.Abs(d.x) > Mathf.Max(60f, Size(i).x * 0.5f + 40f) || Mathf.Abs(d.y) > Mathf.Max(60f, Size(i).y * 0.5f + 40f) || d.sqrMagnitude >= best) continue;
+                if (Mathf.Abs(d.x) > Mathf.Max(60f, Waiting(i).x * 0.5f + 40f) || Mathf.Abs(d.y) > Mathf.Max(60f, Waiting(i).y * 0.5f + 40f) || d.sqrMagnitude >= best) continue;
                 best = d.sqrMagnitude;
                 held = i;
             }
@@ -558,6 +568,7 @@ namespace KaraPati
             Tween.Punch(rt, 0.08f, 0.2f);
             rt.SetAsLastSibling();
             grab = rt.anchoredPosition - p + new Vector2(0f, Lift);
+            stage.onGrab?.Invoke();
             Sfx.Play("click");
         }
 
@@ -574,6 +585,8 @@ namespace KaraPati
             done++;
             slots[s].color = Color.clear;
             Tween.Run(0.12f, t => { if (rt) rt.localEulerAngles = Vector3.zero; }, null, Tween.Key(rt, "r"));
+            Vector2 big = rt.sizeDelta, own = Size(piece);
+            Tween.Run(0.14f, t => { if (rt) rt.sizeDelta = Vector2.Lerp(big, own, t); });
             Tween.Move(rt, def.spots[s], 0.14f, () => Tween.Punch(rt, 0.1f, 0.25f));
             Sfx.Play("stamp", 1.1f, 0.7f);
             Cheer(def.spots[s], done / (float)placed.Length, 9);
@@ -592,7 +605,7 @@ namespace KaraPati
         {
             clock += dt;
             for (int i = 0; i < slots.Length; i++)
-                if (!full[i]) slots[i].color = new Color(1f, 0.92f, 0.7f, (held >= 0 && def.pieces != null && held == i ? 0.55f : 0.3f) + Mathf.Sin(clock * 3.5f) * 0.1f);   // the held piece shows its own place
+                if (!full[i]) slots[i].color = new Color(1f, 0.92f, 0.7f, (held >= 0 && def.pieces != null && held == i ? 0.6f : 0.42f) + Mathf.Sin(clock * 3.5f) * 0.1f);   // the held piece shows its own place
         }
     }
 
@@ -685,6 +698,7 @@ namespace KaraPati
         const float Look = 150f, Gap = 62f;   // how far ahead the finger may be; space between the dots
         float total, at;
         Image[] dots;
+        float[] marks;   // how far along the line every dot is
         Image head;
         int cheered;
 
@@ -705,14 +719,24 @@ namespace KaraPati
         protected override void Build()
         {
             for (int i = 1; i < def.path.Length; i++) total += (def.path[i] - def.path[i - 1]).magnitude;
-            dots = new Image[Mathf.Max(2, Mathf.RoundToInt(total / Gap) + 1)];
+            dots = new Image[def.onPoints ? def.path.Length : Mathf.Max(2, Mathf.RoundToInt(total / Gap) + 1)];
+            marks = new float[dots.Length];
+            for (int i = 1; i < dots.Length; i++)
+                marks[i] = def.onPoints ? marks[i - 1] + (def.path[i] - def.path[i - 1]).magnitude : total * i / (dots.Length - 1);
             for (int i = 0; i < dots.Length; i++)
             {
                 dots[i] = UIKit.ImgArt("Dot", Play, ProcArt.RoundInk, new Color(1f, 0.9f, 0.55f));
-                dots[i].rectTransform.At(On(total * i / (dots.Length - 1)), new Vector2(26f, 26f));
+                dots[i].rectTransform.At(On(marks[i]), new Vector2(26f, 26f));
             }
+            ShowDots(0);
             head = UIKit.ImgArt("Head", Play, ProcArt.Sparkle, new Color(1f, 0.95f, 0.7f));
             head.rectTransform.At(On(0f), new Vector2(90f, 90f));
+        }
+
+        void ShowDots(int passed)
+        {
+            for (int i = 0; i < dots.Length; i++)
+                dots[i].color = i < passed || (def.ahead > 0 && i > passed + def.ahead) ? Color.clear : new Color(1f, 0.9f, 0.55f);
         }
 
         protected override void Down(Vector2 p) => Move(p);
@@ -734,7 +758,8 @@ namespace KaraPati
             head.rectTransform.anchoredPosition = On(at);
             int passed = 0;
             for (int i = 0; i < dots.Length; i++)
-                if (total * i / (dots.Length - 1) <= at + 1f) { dots[i].color = Color.clear; passed++; }
+                if (marks[i] <= at + 1f) passed++;
+            ShowDots(passed);
             stage.onProgress?.Invoke(k);
             if (passed > cheered + 1) { cheered = passed; Cheer(On(at), k, 3); }
             if (k < 1f) return;
@@ -785,6 +810,7 @@ namespace KaraPati
                 case "ui_coin": return ProcArt.Coin;
                 case "feather": return ProcArt.Feather;
             }
+            if (id.StartsWith("room_")) return ProcArt.Room(id.Substring(5));
             if (id.StartsWith("prop_")) return ProcArt.Room("drawer_" + id.Substring(5));
             if (id.StartsWith("witem_")) return ProcArt.WitchItem(id.Substring(6));
             int cut = id.LastIndexOf('_');
@@ -823,11 +849,6 @@ namespace KaraPati
                 var img = UIKit.ImgArt("Thing_" + it.art, drawer, Art(it.art), Color.white);
                 img.rectTransform.At(new Vector2(it.x, it.y), new Vector2(it.size, it.size));
                 img.rectTransform.localEulerAngles = new Vector3(0f, 0f, it.turn);
-                if (it.tag != null)
-                {
-                    var tag = UIKit.ImgArt("Tag", img.transform, Art(it.tag), Color.white);
-                    tag.rectTransform.At(new Vector2(-it.size * 0.1f, -it.size * 0.12f), Vector2.one * it.size * 0.42f);
-                }
                 things[i] = new Thing { item = it, img = img };
                 if (it.Wanted) wanted[w++] = things[i];
             }

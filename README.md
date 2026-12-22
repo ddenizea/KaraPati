@@ -36,9 +36,9 @@ synthesized by a Python script.
   recipes. Brewing runs on a real-time timer and continues while the app is closed.
 - **Ghost orders.** Ghost customers ask for specific items and potions and pay out
   gold and stamps.
-- **Story.** Six chapters with restorable scenes, hands-on repairs in every chapter
+- **Story.** Nine chapters with restorable scenes, hands-on repairs in every chapter
   (rub, drag, turn, trace, find; no timer, no fail), hidden clues, a case file,
-  chapter reward chests and a finale. XP comes only from the story, never from
+  chapter reward chests and an ending after chapters 6 and 9. XP comes only from the story, never from
   merging, so the economy stays balanced.
 - **Witch's Tower.** A six-floor tower that scrolls vertically. Floors are unlocked
   with gold. You feed Kara Pati and give her water; a happy cat earns 10% bonus gold.

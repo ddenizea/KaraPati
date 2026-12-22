@@ -33,6 +33,9 @@ namespace KaraPati
         public static Sprite Golge(bool asleep) =>
             LoadArtCached("Cats/golge_" + (asleep ? "sleep" : "sit"), "golge_" + (asleep ? 1 : 0)) ?? SideCat(0, asleep ? 5 : 4);
 
+        /// <summary>People of chapters 7-9 without frames of their own: feri_sad, feri_happy, crew_1, crew_2.</summary>
+        public static Sprite Folk(string id) => LoadArtCached("Customers/" + id, "folk_" + id) ?? Ghost(5);
+
         public static bool HasGolge => LoadArtCached("Cats/golge_sit", "golge_0") != null;
 
         static Sprite LoadArtCached(string path, string key)

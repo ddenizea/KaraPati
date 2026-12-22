@@ -1,4 +1,4 @@
-// Cuts the story scenes (chapters 2-6) out of their before / after drawings.
+// Cuts the story scenes (chapters 2-9) out of their before / after drawings.
 //
 //   node cut.js <scene|all> [--preview <folder>] [--dry] [--force]
 //
@@ -13,6 +13,8 @@
 // or {"p":[x,y, x,y, ...]} (polygon). The soft edge always lies INSIDE a shape, so a patch never leaks out of it.
 // A ready cut from the artist (ArtRaw/scenes/cut/chN_<task>.png, same canvas, transparent) wins over the task's shape;
 // the shapes are for tasks without one. "at" is the point of the object where the game bursts its stars.
+// "own" prefers the shape over a ready cut; "move" [dx, dy] of a shape says how much further the after picture shows the thing.
+// "erase" lists shapes where a patch lets the picture below through (also in a ready cut).
 // Tasks are finished in a fixed order: a later patch may cover an earlier task's object, never the other way round.
 const fs = require('fs'), path = require('path');
 let PNG;
@@ -25,7 +27,7 @@ const SW = 1020, SH = 940;   // scene card in units; the pictures are written on
 const args = process.argv.slice(2), dry = args.includes('--dry');
 const pi = args.indexOf('--preview'), prevDir = pi >= 0 ? args[pi + 1] : null;
 const RAW = path.join(ROOT, 'ArtRaw/scenes');
-const which = args[0] === 'all' ? ['cellar', 'garden', 'town', 'ktower', 'realm'] : [args[0]];
+const which = args[0] === 'all' ? ['cellar', 'garden', 'town', 'ktower', 'realm', 'harbor', 'wreck', 'lighthouse'] : [args[0]];
 
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -180,14 +182,23 @@ function cut(name) {
   for (const id of ids) {
     const t = cfg.tasks[id], ready = path.join(RAW, 'cut', cfg.raw + '_' + id + '.png');
     let rgb, al;
-    if (fs.existsSync(ready)) {
+    if (!t.own && fs.existsSync(ready)) {
       const p = PNG.sync.read(fs.readFileSync(ready)), pm = new Float32Array(w * h * 4);   // colour times alpha, so clear pixels add no dark rim
       if (p.width !== w || p.height !== h) throw new Error(ready + ' has another size than the scene');
       for (let i = 0; i < w * h; i++) { const q = p.data[i * 4 + 3] / 255; for (let c = 0; c < 3; c++) pm[i * 4 + c] = p.data[i * 4 + c] * q; pm[i * 4 + 3] = q; }
       const o = resize(pm, w, h, 4, crop); rgb = new Float32Array(SW * SH * 3); al = new Float32Array(SW * SH);
       for (let i = 0; i < SW * SH; i++) { const q = al[i] = clamp(o[i * 4 + 3], 0, 1); if (q > .002) for (let c = 0; c < 3; c++) rgb[i * 3 + c] = clamp(o[i * 4 + c] / q, 0, 255); }
       done++;
-    } else { rgb = resize(A.d, w, h, 3, crop); al = resize(M[id], w, h, 1, crop); }
+    } else {
+      let src = A.d;
+      for (const s of t.in) if (s.move) {
+        if (src === A.d) src = A.d.slice();
+        const P = toPoly(s), xs = P.map(p => p[0]), ys = P.map(p => p[1]);
+        for (let y = Math.floor(Math.min(...ys)) - 9; y < Math.max(...ys) + 9; y++) for (let x = Math.floor(Math.min(...xs)) - 9; x < Math.max(...xs) + 9; x++)
+          for (let c = 0; c < 3; c++) src[(y * w + x) * 3 + c] = sample(A, x + s.move[0], y + s.move[1], c);
+      }
+      rgb = resize(src, w, h, 3, crop); al = resize(M[id], w, h, 1, crop); }
+    if (t.erase) { const e = resize(mask(w, h, t.erase, null, 9), w, h, 1, crop); for (let i = 0; i < SW * SH; i++) al[i] *= 1 - clamp(e[i], 0, 1); }
     let x0 = SW, y0 = SH, x1 = -1, y1 = -1;
     for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) if (al[y * SW + x] > .004) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     x1++; y1++;
@@ -214,7 +225,7 @@ function cut(name) {
       if (btn.some(b => Math.abs(Math.hypot(X - b[0], Y - b[1]) - 52) < 2)) return [255, 255, 255, 255];
       return o; });
     put(name + '_steps.png', st.map((_, i) => i), 3, 2);
-    for (const [q, i] of [['start', 0], ['half', 4], ['done', 8]]) put(`${name}_${q}.png`, [i], 1, 1);
+    for (const [q, i] of [['start', 0], ['half', 4], ['done', 8]]) put(`${name}_${q}.png`, [Math.min(i, st.length - 1)], 1, 1);
     save(path.join(prevDir, name + '_diff.png'), w, h, (x, y) => { const i = y * w + x, v = Math.min(255, off[i] * 5); return [v, free[i] ? v : 90, free[i] ? v : v * .3, 255]; });
   }
 }

@@ -27,7 +27,7 @@ namespace KaraPati
         readonly Image[] dims = new Image[Story.Chapters.Length];
         readonly RectTransform[] clueLayers = new RectTransform[Story.Chapters.Length];
         readonly ChapterScene[] extra = new ChapterScene[Story.Chapters.Length];
-        static readonly string[] sceneNames = { "Shop", "Cellar", "Garden", "Town", "Tower", "Realm" };
+        static readonly string[] sceneNames = { "Shop", "Cellar", "Garden", "Town", "Tower", "Realm", "Harbor", "Wreck", "Lighthouse" };
         RectTransform ghostLayer;
 
         // shop (chapter 1)
@@ -77,6 +77,9 @@ namespace KaraPati
             new TrList(L.N("Hayalet kasabası ama pazarı fena değil!"), L.N("Saat kulesi çalışınca herkes uyanacak.")),
             new TrList(L.N("Bu merdiven gıcırdıyor... beni taşır mısın?"), L.N("Teleskopla bakınca Cadı Hanım'ı görebilir miyiz?")),
             new TrList(L.N("Gölge aslında yalnız. Ona bir yumak verelim."), L.N("Eve dönmeye az kaldı, hissediyorum!")),
+            new TrList(L.N("Deniz kocaman... Umarım içinde balık da vardır."), L.N("Bu sis bıyıklarımı ıslatıyor.")),
+            new TrList(L.N("Kum patilerime yapıştı. Hep böyle mi olur?"), L.N("Bu gemi yüz yıldır burada. Tayfası nerede acaba?")),
+            new TrList(L.N("Yüz yıl yalnız beklemek... Ben beş dakika zor dayanırım."), L.N("O lamba yansa bütün deniz aydınlanır.")),
         };
 
         static readonly TrList catLines = new TrList
@@ -102,7 +105,7 @@ namespace KaraPati
             var fill = UIKit.Img("Fill", barBg.transform, ProcArt.Rounded, UIKit.Orange, true);
             progressFill = fill.rectTransform;
             progressFill.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(6f, 0f), new Vector2(40f, 24f));
-            progressText = UIKit.Txt("Count", header, "0/8", 32, UIKit.Cream);
+            progressText = UIKit.Txt("Count", header, "0/8", 36, UIKit.Cream);
             progressText.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(350f, -74f), new Vector2(120f, 40f));
 
             // gift chests sitting on the progress bar (halfway and at the end)
@@ -155,41 +158,41 @@ namespace KaraPati
             frame.rectTransform.At(Vector2.zero, new Vector2(1020f, 940f));
 
             // investigation buttons on top of the scene
-            var caseBtn = RoundButton(sceneArea, "CaseFile", ProcArt.CaseFile, new Vector2(0f, 1f), new Vector2(100f, -76f), () => GM.OpenCaseFile());
+            var caseBtn = RoundButton(sceneArea, "CaseFile", ProcArt.CaseFile, new Vector2(0f, 1f), new Vector2(85f, -76f), () => GM.OpenCaseFile());
             caseBadge = UIKit.Img("Badge", caseBtn.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
             caseBadge.rectTransform.At(new Vector2(36f, 36f), new Vector2(44f, 44f));
             caseBadgeText = UIKit.Txt("N", caseBadge.transform, "0", 26, Color.white, TextAnchor.MiddleCenter, false);
             UIKit.Stretch(caseBadgeText.rectTransform);
-            RoundButton(sceneArea, "Eye", ProcArt.Eye, new Vector2(1f, 1f), new Vector2(-100f, -76f), UseEye);
+            RoundButton(sceneArea, "Eye", ProcArt.Eye, new Vector2(1f, 1f), new Vector2(-85f, -76f), UseEye);
             // settings: music and effects as two separate switches, and the language
-            RoundButton(sceneArea, "Settings", ProcArt.Gear, new Vector2(1f, 1f), new Vector2(-100f, -200f), ToggleSettings);
+            RoundButton(sceneArea, "Settings", ProcArt.Gear, new Vector2(1f, 1f), new Vector2(-85f, -200f), ToggleSettings);
             // Friendship Book: every customer, how good friends you are, the story lines they told you
-            var book = RoundButton(sceneArea, "FriendBook", ProcArt.Heart, new Vector2(1f, 1f), new Vector2(-100f, -324f), () => GM.OpenFriendBook());
+            var book = RoundButton(sceneArea, "FriendBook", ProcArt.Heart, new Vector2(1f, 1f), new Vector2(-85f, -324f), () => GM.OpenFriendBook());
             friendBadge = UIKit.Img("Badge", book.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
             friendBadge.rectTransform.At(new Vector2(36f, 36f), new Vector2(44f, 44f));
             var fbt = UIKit.Txt("!", friendBadge.transform, "!", 30, Color.white, TextAnchor.MiddleCenter, false);
             UIKit.Stretch(fbt.rectTransform);
             friendNew = NewTag(book.transform);
             // Achievements: "!" while a reward is waiting
-            var trophy = RoundButton(sceneArea, "Achievements", ProcArt.Trophy, new Vector2(1f, 1f), new Vector2(-100f, -448f), () => GM.OpenAchievements());
+            var trophy = RoundButton(sceneArea, "Achievements", ProcArt.Trophy, new Vector2(1f, 1f), new Vector2(-85f, -448f), () => GM.OpenAchievements());
             achBadge = UIKit.Img("Badge", trophy.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
             achBadge.rectTransform.At(new Vector2(36f, 36f), new Vector2(44f, 44f));
             var abt = UIKit.Txt("!", achBadge.transform, "!", 30, Color.white, TextAnchor.MiddleCenter, false);
             UIKit.Stretch(abt.rectTransform);
             BuildSettings();
-            var daily = RoundButton(sceneArea, "Daily", ProcArt.Calendar, new Vector2(0f, 1f), new Vector2(100f, -200f), () => GM.OpenDaily());
+            var daily = RoundButton(sceneArea, "Daily", ProcArt.Calendar, new Vector2(0f, 1f), new Vector2(85f, -200f), () => GM.OpenDaily());
             dailyBadge = UIKit.Img("Badge", daily.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
             dailyBadge.rectTransform.At(new Vector2(36f, 36f), new Vector2(44f, 44f));
             var db = UIKit.Txt("!", dailyBadge.transform, "!", 30, Color.white, TextAnchor.MiddleCenter, false);
             UIKit.Stretch(db.rectTransform);
             // chapter list (like a map of the story), red dot when a gift chest is waiting
-            var chapters = RoundButton(sceneArea, "Chapters", ProcArt.Classic(Chains.Sandik, 1), new Vector2(0f, 1f), new Vector2(100f, -324f), () => GM.OpenChapters());
+            var chapters = RoundButton(sceneArea, "Chapters", ProcArt.Classic(Chains.Sandik, 1), new Vector2(0f, 1f), new Vector2(85f, -324f), () => GM.OpenChapters());
             chaptersBadge = UIKit.Img("Badge", chapters.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
             chaptersBadge.rectTransform.At(new Vector2(36f, 36f), new Vector2(44f, 44f));
             var cbt = UIKit.Txt("!", chaptersBadge.transform, "!", 30, Color.white, TextAnchor.MiddleCenter, false);
             UIKit.Stretch(cbt.rectTransform);
             // "Usta Kedim": name and colour of the Master Cat
-            var usta = RoundButton(sceneArea, "UstaKedim", ProcArt.SideCat(3, 4, KittenColors.Turuncu), new Vector2(0f, 1f), new Vector2(100f, -448f), () => GM.OpenUstaPanel());
+            var usta = RoundButton(sceneArea, "UstaKedim", ProcArt.SideCat(3, 4, KittenColors.Turuncu), new Vector2(0f, 1f), new Vector2(85f, -448f), () => GM.OpenUstaPanel());
             ustaIcon = usta.transform.Find("Icon").GetComponent<Image>();
             ustaIcon.rectTransform.sizeDelta = new Vector2(92f, 92f);
             ustaBadge = UIKit.Img("Badge", usta.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
@@ -197,7 +200,7 @@ namespace KaraPati
             var ubt = UIKit.Txt("!", ustaBadge.transform, "!", 30, Color.white, TextAnchor.MiddleCenter, false);
             UIKit.Stretch(ubt.rectTransform);
             // Game Room: mini games (opens at level 5; "!" while a free play is waiting)
-            var games = RoundButton(sceneArea, "GameRoom", ProcArt.GameRoomIcon, new Vector2(0f, 1f), new Vector2(100f, -572f), () => GM.OpenGameRoom());
+            var games = RoundButton(sceneArea, "GameRoom", ProcArt.GameRoomIcon, new Vector2(0f, 1f), new Vector2(85f, -572f), () => GM.OpenGameRoom());
             gameIcon = games.transform.Find("Icon").GetComponent<Image>();
             gameLock = UIKit.Img("Lock", games.transform, ProcArt.Lock, Color.white);
             gameLock.rectTransform.At(new Vector2(30f, -30f), new Vector2(46f, 46f));
@@ -318,15 +321,19 @@ namespace KaraPati
             Part("Window", scene, R("shop_window"), Color.white, new Vector2(-255f, 190f), new Vector2(240f, 227f));
             dirt = Part("WindowDirty", scene, R("shop_window_dirty"), Color.white, new Vector2(-255f, 190f), new Vector2(240f, 227f)).gameObject;
 
-            // two shelves; the bottles stand on their top edge
-            plankTop = Part("ShelfTop", scene, R("shop_shelf"), Color.white, new Vector2(250f, 241f), new Vector2(380f, 107f));
-            plankBottom = Part("ShelfBottom", scene, R("shop_shelf"), Color.white, new Vector2(250f, 103f), new Vector2(380f, 107f));
+            // two shelves between the lanterns and the round buttons, far enough apart for the lower bottles to clear
+            // the upper brackets. Things stand on the light upper face of the board: its middle is 27 above the
+            // centre of the picture, and a bottle ends 36 below its own centre
+            Vector2[] shelf = TaskActions.Get("raf").spots;
+            plankTop = Part("ShelfTop", scene, R("shop_shelf"), Color.white, shelf[0], TaskActions.Get("raf").size);
+            plankBottom = Part("ShelfBottom", scene, R("shop_shelf"), Color.white, shelf[1], TaskActions.Get("raf").size);
             bottles = UIKit.Rect("Bottles", scene).gameObject;
+            const float stand = 27f + 36f;
             for (int i = 0; i < 4; i++)
-                Part("Bottle", bottles.transform, ProcArt.Bottle(i), Color.white, new Vector2(125f + i * 82f, 332f), new Vector2(80f, 80f));
-            Part("Bottle", bottles.transform, ProcArt.Bottle(4), Color.white, new Vector2(140f, 192f), new Vector2(80f, 80f));
-            Part("Bottle", bottles.transform, ProcArt.Bottle(1), Color.white, new Vector2(220f, 192f), new Vector2(80f, 80f));
-            Part("Book", bottles.transform, ProcArt.WitchItem("w_kitap"), Color.white, new Vector2(330f, 196f), new Vector2(84f, 84f));
+                Part("Bottle", bottles.transform, ProcArt.Bottle(i), Color.white, shelf[0] + new Vector2(-116f + i * 77f, stand), new Vector2(80f, 80f));
+            Part("Bottle", bottles.transform, ProcArt.Bottle(4), Color.white, shelf[1] + new Vector2(-116f, stand), new Vector2(80f, 80f));
+            Part("Bottle", bottles.transform, ProcArt.Bottle(1), Color.white, shelf[1] + new Vector2(-39f, stand), new Vector2(80f, 80f));
+            Part("Book", bottles.transform, ProcArt.WitchItem("w_kitap"), Color.white, shelf[1] + new Vector2(80f, stand + 1f), new Vector2(84f, 84f));
 
             // lanterns hang from hooks in the ceiling, between the window and the shelves
             Part("Hook", scene, R("shop_hook"), Color.white, new Vector2(-75f, 420f), new Vector2(41f, 100f));
@@ -348,7 +355,7 @@ namespace KaraPati
             {
                 var fl = Part("Flame", scene, ProcArt.Flame, Color.white, Vector2.zero, new Vector2(fw[i], fh[i]));
                 fl.rectTransform.pivot = new Vector2(0.5f, 0f);
-                fl.rectTransform.anchoredPosition = new Vector2(fx[i], -385f);   // tips lick the pot from behind
+                fl.rectTransform.anchoredPosition = new Vector2(fx[i], -365f);   // tips lick the pot from behind
                 fl.gameObject.SetActive(false);
                 flames.Add(fl);
             }
@@ -360,8 +367,8 @@ namespace KaraPati
             counterBody = Part("CounterBody", scene, R("shop_counter"), Color.white, new Vector2(340f, -241f), new Vector2(300f, 138f));
             counterTop = Part("CounterTop", scene, R("shop_counter_top"), Color.white, new Vector2(340f, -150f), new Vector2(300f, 52f));
             counterStuff = UIKit.Rect("CounterStuff", scene).gameObject;
-            Part("Ball", counterStuff.transform, ProcArt.WitchItem("w_kure"), Color.white, new Vector2(300f, -79f), new Vector2(100f, 100f));
-            Part("Letter", counterStuff.transform, ProcArt.WitchItem("w_mektup"), Color.white, new Vector2(400f, -104f), new Vector2(70f, 70f));
+            Part("Ball", counterStuff.transform, ProcArt.WitchItem("w_kure"), Color.white, new Vector2(300f, -96f), new Vector2(100f, 100f));
+            Part("Letter", counterStuff.transform, ProcArt.WitchItem("w_mektup"), Color.white, new Vector2(400f, -118f), new Vector2(70f, 70f));
 
             // cobwebs in the two top corners (the drawing is a top-right corner web; the left one is mirrored)
             webs = UIKit.Rect("Webs", scene).gameObject;
@@ -577,6 +584,8 @@ namespace KaraPati
                 var c = clue;
                 var img = Part("Clue_" + c.id, clueLayers[ch], ProcArt.Sparkle, new Color(1f, 0.95f, 0.75f, 0.3f), new Vector2(c.x, c.y), new Vector2(70f, 70f));
                 img.raycastTarget = true;
+                // a little light around it, until it is found
+                Part("Glow", img.transform, ProcArt.GlowSprite, new Color(1f, 0.88f, 0.5f, 0.38f), Vector2.zero, new Vector2(120f, 120f));
                 var b = img.gameObject.AddComponent<Button>();
                 b.transition = Selectable.Transition.None;
                 b.onClick.AddListener(() => OnClueTapped(c, img));
@@ -588,6 +597,7 @@ namespace KaraPati
         {
             if (GM.HasClue(c.id)) { GM.ShowDialog(c.title, c.text); return; }
             img.sprite = ProcArt.ClueIcon(c.id);
+            img.transform.GetChild(0).gameObject.SetActive(false);
             img.color = Color.white;
             img.rectTransform.sizeDelta = new Vector2(90f, 90f);
             img.rectTransform.localEulerAngles = Vector3.zero;
@@ -606,6 +616,7 @@ namespace KaraPati
                 bool found = GM.HasClue(c.id);
                 bool avail = ClueAvailable(c);
                 img.gameObject.SetActive(found || avail);
+                img.transform.GetChild(0).gameObject.SetActive(!found);
                 if (found)
                 {
                     img.sprite = ProcArt.ClueIcon(c.id);
@@ -1032,7 +1043,7 @@ namespace KaraPati
             {
                 var row = Row(0);
                 bool last = view == Story.Chapters.Length - 1;
-                string msg = last ? L.T("Hikâye tamamlandı! Cadı Hanım evinde.\nYeni maceralar yakında...") : L.T("Bölüm tamamlandı!\nSıradaki bölüm için > düğmesine bas.");
+                string msg = last ? L.T("Hikâye tamamlandı! Büyük fener yine yanıyor.\nYeni maceralar yakında...") : L.T("Bölüm tamamlandı!\nSıradaki bölüm için > düğmesine bas.");
                 var txt = UIKit.Txt("Done", row, msg, 34, UIKit.Cream);
                 UIKit.Stretch(txt.rectTransform, 20f, 20f);
                 return;
@@ -1141,7 +1152,7 @@ namespace KaraPati
             if (boils && t >= nextBlob)
             {
                 nextBlob = t + (lit ? Random.Range(0.08f, 0.18f) : Random.Range(0.25f, 0.45f));
-                var b = Spawn(Fx.Blob, ProcArt.RoundInk, Random.value < 0.5f ? new Color(1f, 0.55f, 0.82f) : new Color(0.92f, 0.62f, 1f));
+                var b = Spawn(Fx.Blob, ProcArt.Room("bubble"), Random.value < 0.5f ? new Color(1f, 0.55f, 0.82f) : new Color(0.92f, 0.62f, 1f));
                 b.life = Random.Range(0.45f, 0.8f);
                 b.x = Random.Range(-62f, 62f);
                 b.size = Random.Range(18f, 34f);
@@ -1151,7 +1162,7 @@ namespace KaraPati
             {
                 nextBubble = t + (lit ? Random.Range(0.1f, 0.22f) : Random.Range(0.3f, 0.55f));
                 bool star = lit && Random.value < 0.2f;
-                var b = Spawn(star ? Fx.Spark : Fx.Bubble, star ? ProcArt.Sparkle : ProcArt.RoundInk,
+                var b = Spawn(star ? Fx.Spark : Fx.Bubble, star ? ProcArt.Sparkle : ProcArt.Room("bubble"),
                     star ? new Color(1f, 0.9f, 0.5f) : Random.value < 0.5f ? new Color(1f, 0.62f, 0.86f) : new Color(0.86f, 0.7f, 1f));
                 b.life = Random.Range(1.4f, 2.3f);
                 b.rise = lit ? Random.Range(190f, 260f) : Random.Range(120f, 180f);
@@ -1176,7 +1187,7 @@ namespace KaraPati
                 float x0 = Random.Range(-40f, 40f);
                 for (int i = 0; i < n; i++)
                 {
-                    var b = Spawn(Fx.Drop, ProcArt.RoundInk, new Color(1f, 0.55f, 0.82f));
+                    var b = Spawn(Fx.Drop, ProcArt.Room("bubble"), new Color(1f, 0.55f, 0.82f));
                     b.life = 1.2f;
                     b.x = x0;
                     b.rise = Surface;
@@ -1250,12 +1261,15 @@ namespace KaraPati
             return b;
         }
 
+        /// <summary>Where her feet go: round the front of the hearth, never through the fire.</summary>
+        static float CatFloor(float x) => CatFloorY - 92f * Mathf.SmoothStep(0f, 1f, (310f - Mathf.Abs(x)) / 110f);
+
         void CatSit(float seconds)
         {
             catMode = CatMode.Sit;
             catUntil = Time.time + seconds;
             karaPati.sprite = ProcArt.SideCat(0, 4);
-            karaPati.rectTransform.anchoredPosition = new Vector2(catX, CatFloorY);
+            karaPati.rectTransform.anchoredPosition = new Vector2(catX, CatFloor(catX));
         }
 
         void CatSleep()
@@ -1286,7 +1300,7 @@ namespace KaraPati
                 {
                     catX += Mathf.Sign(catTargetX - catX) * step;
                     karaPati.sprite = ProcArt.SideCat(0, (int)(catWalkClock / 0.13f) % 4);
-                    rt.anchoredPosition = new Vector2(catX, CatFloorY + Mathf.Abs(Mathf.Sin(catWalkClock * 12f)) * 4f);
+                    rt.anchoredPosition = new Vector2(catX, CatFloor(catX) + Mathf.Abs(Mathf.Sin(catWalkClock * 12f)) * 4f);
                 }
             }
             else if (Time.time >= catUntil)
@@ -1304,6 +1318,8 @@ namespace KaraPati
                     catTargetX = catToBed ? BedX : Random.Range(-400f, 400f);
                     if (!catToBed && Mathf.Abs(catTargetX - catX) < 140f)
                         catTargetX = Mathf.Clamp(catX + (catX < 0f ? 1f : -1f) * Random.Range(160f, 360f), -400f, 400f);
+                    // she passes the fire but does not sit down in front of it
+                    if (!catToBed && Mathf.Abs(catTargetX) < 230f) catTargetX = catX < 0f ? 230f : -230f;
                     catFace = catTargetX >= catX ? 1 : -1;
                     catWalkClock = 0f;
                     catMode = CatMode.Walk;
@@ -1360,7 +1376,7 @@ namespace KaraPati
             {
                 var img = kv.Value;
                 if (!img || !img.gameObject.activeInHierarchy || GM == null || GM.HasClue(kv.Key)) continue;
-                float a = eye ? 0.75f + Mathf.Sin(t * 8f) * 0.25f : 0.18f + Mathf.Sin(t * 2.5f + img.rectTransform.anchoredPosition.x) * 0.1f;
+                float a = eye ? 0.75f + Mathf.Sin(t * 8f) * 0.25f : 0.72f + Mathf.Sin(t * 2.5f + img.rectTransform.anchoredPosition.x) * 0.14f;
                 img.color = new Color(1f, 0.95f, 0.7f, a);
                 float sc = eye ? 1.3f + Mathf.Sin(t * 8f) * 0.15f : 1f;
                 img.rectTransform.localScale = Vector3.one * sc;

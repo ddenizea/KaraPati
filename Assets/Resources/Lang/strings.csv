@@ -682,7 +682,6 @@ Parlayan yerlere dokun! ({0} ipucu),Tap the glowing spots! (clues: {0})
 Önce {0} bitmeli.,{0} has to be finished first.
 Bu sandığı zaten açtın.,You already opened this chest.
 Bu sandık için {0} görev daha yap. İçinde: {1},Do {0} more tasks for this chest. Inside: {1}
-Hikâye tamamlandı! Cadı Hanım evinde.\nYeni maceralar yakında...,The story is complete! Madam Witch is home.\nNew adventures soon...
 Bölüm tamamlandı!\nSıradaki bölüm için > düğmesine bas.,Chapter complete!\nPress > for the next chapter.
 Yap,Do
 Sırada,Next
@@ -924,7 +923,6 @@ Anahtarı kilitte döndür.,Turn the key in the lock.
 Dört muma da dokun.,Touch all four candles.
 Kavanozları raflara diz.,Put the jars on the shelves.
 "Kâğıtların üstünden geç, deste olsunlar.",Slide over the papers to stack them up.
-Zincirlere ikişer kez dokun.,Touch each chain twice.
 Dairenin çizgisini parmağınla izle.,Follow the line of the circle with your finger.
 Portrenin tozunu parmağınla sil.,Wipe the dust off the portrait.
 Üç cam parçasını aynaya yerleştir.,Fit the three pieces of glass into the mirror.
@@ -962,3 +960,127 @@ Pati izlerini tahta kadar izle.,Follow the paw prints to the throne.
 Yastığı yavaşça Gölge'nin önüne bırak.,Gently put the cushion in front of Shadow.
 "Yumağa dokun, Gölge yakalasın.",Touch the yarn and let Shadow catch it.
 Anahtarı kafesin kilidinde döndür.,Turn the key in the lock of the cage.
+Lambalar sönmüştü Feri. Ben seni hiç unutmadım.,"The lamps had gone out, Feri. I never forgot you."
+Feri Hanım,Miss Feri
+Yüz yıl boşuna küsmüşüz. Çay var mı?,A hundred years of sulking for nothing. Is there any tea?
+"Sabah sisini yine ben örerim canım, incecik.","I'll still knit the morning fog, dear, nice and thin."
+Dükkâna dönelim. {0} tek başına bütün hayaletlere yetişemez!,Let's go back to the shop. {0} can't serve all those ghosts alone!
+Vırak! Bu ses... Beni kurbağaya çeviren cadı bu!,Ribbit! That voice... This is the witch who turned me into a frog!
+"Ay, o sen miydin?","Oh dear, was that you?"
+"TEBRİKLER! Cadı Hanım eve döndü: +{0} altın, +{1} Pati Mührü","CONGRATULATIONS! Madam Witch is home: +{0} gold, +{1} Paw Seals"
+Bölüm 7: Sisli Liman,Chapter 7: Foggy Harbour
+"Dükkân açık, kediler evde... ama bu sis dağılmıyor. Yüz yıl önce de böyle başlamıştı.","The shop is open, the cats are home... but this fog won't lift. It began like this a hundred years ago too."
+Bu sisin kokusunu tanıyorum. Unutulduğunu sanan birinin kokusu bu.,I know the smell of this fog. It smells like someone who thinks they were forgotten.
+Liman tabelasını düzelt,Straighten the harbour sign
+Ok denizi gösteriyor. Fener Adası! Adını yüz yıldır duymadım.,The arrow points to the sea. Lighthouse Island! I haven't heard that name in a hundred years.
+İskele fenerlerini yak,Light the pier lanterns
+Bu sis ışıktan kaçmıyor canım. Işığa sokuluyor.,"This fog isn't running from the light, dear. It's snuggling up to it."
+Postanede kayıp mektupları bul,Find the lost letters at the post office
+Üç mektubu yanlış bacaya atmıştım. İşte onlar!,I dropped three letters down the wrong chimney. There they are!
+Mektupları sıraya diz,Put the letters in order
+'Işığını gördüm. Cevap bekledim. Demek beni unuttun. -F.' Kim bu F.?,'I saw your light. I waited for an answer. So you forgot me. -F.' Who is F.?
+Postane camının buğusunu sil,Wipe the post office window
+O karanlık kule... Feri'nin feneri. En eski dostum.,That dark tower... Feri's lighthouse. My oldest friend.
+Dolaşmış ağı çöz,Untangle the net
+"Sis Cadı Hanım'ı geri itiyor, bizi itmiyor. Biz gideriz.","The fog pushes Madam Witch back, but not us. We'll go."
+Tekneyi hazırla,Get the boat ready
+"Izgaradan iksirleri yolladım. Dükkân bende, gözünüz arkada kalmasın.","I sent the potions through the grate. I'll mind the shop, don't you worry."
+"İksirleri ızgaradan ben taşıdım, hiç dökmedim! Dükkâna biz hayaletler bakarız.",I carried the potions through the grate and didn't spill a drop! We ghosts will mind the shop.
+"Halatı çöz, denize açıl",Untie the rope and set sail
+Yüz yıl sonra yeniden denizdeyim. Ahoy!,At sea again after a hundred years. Ahoy!
+Bölüm 8: Gümüş Martı'nın İzinde,Chapter 8: Trail of the Silver Gull
+"Fener kapısı aralık. İçeriden ne ışık geliyor ne ses. Gölge, yanımda kal.","The lighthouse door is ajar. No light inside, and no sound. Shadow, stay close to me."
+Tekneyi kıyıya bağla,Tie the boat to the shore
+Bu gövdeyi nerede görsem tanırım... Gümüş Martı!,I'd know this hull anywhere... The Silver Gull!
+Yırtık yelkeni yama,Patch the torn sail
+Kartal'la ızgaradan yumak ve kumaş yolladım. Sağlam dikin.,I sent yarn and cloth through the grate with Eagle. Sew it tight.
+"Kumaşla yumağı Kartal'a ben verdim! Sağlam dikin, olur mu?","I gave the cloth and the yarn to Eagle! Sew it tight, okay?"
+Pusulayı ayarla,Set the compass
+İbre hep fenere dönüyor. Gemi de oraya gidiyormuş.,The needle always turns to the lighthouse. The ship was heading there too.
+Seyir defterini oku,Read the ship's log
+Son satırı ben yazmıştım: 'Fener söndü. Hiçbir şey göremiyoruz.',I wrote the last line: 'The lighthouse went dark. We can't see a thing.'
+Geminin dürbününü sil,Clean the ship's spyglass
+Fenerin penceresinde biri var. Bize bakıyor!,There's someone in the lighthouse window. They're looking at us!
+Düdükle tayfayı çağır,Whistle for the crew
+Tayfam! Yüz yıl beni burada mı beklediniz?,My crew! You waited here for me for a hundred years?
+Posta sandığını aç,Open the mail chest
+Cadı Hanım'ın mektubu. Yollamış... ama varmamış.,Madam Witch's letter. She did send it... but it never arrived.
+Taşları izleyip fenere geç,Follow the stones to the lighthouse
+İkisi de unutmamış. Bunu ona biz götüreceğiz.,Neither of them forgot. We'll bring her this letter.
+Bölüm 9: Yüz Yıllık Işık,Chapter 9: A Hundred-Year Light
+Işık sisi ikiye ayırdı. Cadı Hanım'ın teknesi yanaştı ve iki eski dost sarıldı. Gümüş Martı'nın tayfası da kaptanına kavuştu.,The light split the fog in two. Madam Witch's boat came in and two old friends hugged. The Silver Gull's crew has its captain back too.
+Kapıdaki yosunu sil,Clean the moss off the door
+"Altında bir yazı: 'Işığım, dostumun ışığı yandıkça yanar.'",There's writing under it: 'My light shines as long as my friend's does.'
+Merdivenin basamaklarını tak,Put the stair steps back
+Yukarıda biri ağlıyor. Sessiz ağlamayı bilirim.,Someone is crying up there. I know what quiet crying sounds like.
+Odanın perdesini aç,Open the curtain of the room
+Kapatın... O ışığa artık kimse bakmıyor ki.,Close it... Nobody looks at that light anymore.
+İki yarım fotoğrafı birleştir,Join the two halves of the photo
+Öteki yarısı... Bunu saklamış mı?,The other half... She kept it?
+Mektubu Feri Hanım'a ver,Give the letter to Miss Feri
+Ben de unutuldum sanmıştım. Meğer beni arıyorlarmış.,I thought I was forgotten too. But they were looking for me all along.
+Lambanın parçalarını bul,Find the parts of the lamp
+Hepsi duruyormuş. Demek içimden hiç vazgeçmemişim.,Everything is still here. So deep down I never gave up.
+Büyük feneri yak,Light the great lamp
+Dükkânın bütün ışıklarını yaktım. Oradan görünüyor mu?,I turned on every light in the shop. Can you see it from there?
+Dükkânın bütün ışıklarını biz yaktık! Oradan görünüyor mu?,We turned on every light in the shop! Can you see it from there?
+Işığı limana çevir,Turn the light to the harbour
+"Feri! Bekle, geliyorum!","Feri! Wait, I'm coming!"
+Eski Pul,Old Stamp
+Üzerinde bir deniz feneri var. Damgası tam yüz yıllık!,It shows a lighthouse. The postmark is a hundred years old!
+Üç Kişilik Fotoğraf,Photo of Three
+Profesör Uğultu ve iki genç öğrencisi. Biri Cadı Hanım... Ya sarı şapkalı olan?,Professor Howl and two young students. One is Madam Witch... But who has the yellow hat?
+Geri Dönen Harita,The Map That Turns Back
+Cadı Hanım adaya bir sürü yol çizmiş. Hepsi dönüp dolaşıp limanda bitiyor.,Madam Witch drew many routes to the island. They all loop back to the harbour.
+Tayfa Listesi,Crew List
+"Gümüş Martı'nın tayfası. Son satırda şu yazıyor: 'Yük: tek bir mektup, çok acele.'","The crew of the Silver Gull. The last line says: 'Cargo: one single letter, very urgent.'"
+Durmuş Saat,Stopped Clock
+Kuma gömülmüş bir cep saati. Kasabanın lambalarının söndüğü gece durmuş.,A pocket watch buried in the sand. It stopped the night the town lamps went out.
+Yarım Fotoğraf,Half a Photo
+Mektubun içinden çıktı: genç Cadı Hanım gülümsüyor. Öteki yarısı kimde acaba?,"It was inside the letter: young Madam Witch, smiling. Who has the other half?"
+Çentikli Duvar,Wall of Marks
+"Beklenen her gece için bir çizgi. Saymayı bıraktım, çok fazlalar.","One line for every night of waiting. I stopped counting, there are too many."
+Yollanmamış Mektup,The Unsent Letter
+'Belki de ışık kendi sönmüştür?' Feri Hanım bunu yazmış ama hiç yollamamış.,'Maybe the light went out by itself?' Miss Feri wrote this but never sent it.
+Küçük Kurbağa Tacı,Tiny Frog Crown
+Bir büyü kitabının arasında minicik bir taç. Bu bir kurbağaya tam olur!,A tiny crown between the pages of a spell book. It would fit a frog perfectly!
+"Tabelayı çevir, ok denizi göstersin.",Turn the sign so the arrow points to the sea.
+Üç iskele fenerine de dokun.,Touch all three pier lanterns.
+Kayıp üç mektubu bul!,Find the three lost letters!
+Ay mühürlü,Moon seal
+Çekmecede bir mektup! Mührü ay şeklinde.,A letter in the drawer! It has a moon seal.
+Kabuk mühürlü,Shell seal
+Paketin altına kaymış! Mührü deniz kabuğu.,It slipped behind the parcel! It has a seashell seal.
+İsli mektup,Sooty letter
+"Bu, bacadan şömineye düşmüş. Her yeri is!",This one fell down the chimney. It's all sooty!
+Üç mektubu panoya as.,Pin the three letters on the board.
+Buğulu camı parmağınla sil.,Wipe the misty window with your finger.
+"Işıklı yolu izle, düğümler çözülsün.",Follow the glowing path to undo the knots.
+"Sepeti, feneri ve yastığı tekneye koy.","Put the basket, lantern and cushion in the boat."
+"Halatı kazığa kadar götür, sıkıca bağla.",Bring the rope to the post and tie it tight.
+Mor kumaşı yelkenin deliğine yama.,Patch the hole in the sail with the purple cloth.
+Kırmızı ucu fenere doğru çevir.,Turn the red tip towards the lighthouse.
+"Deftere dokun, sayfaları çevir.",Touch the log to turn its pages.
+Dürbünün camını parmağınla sil.,Wipe the spyglass lens with your finger.
+Sandığın kilidine üç kez dokun.,Touch the chest's lock three times.
+"Taştan taşa zıpla, fenere var.",Hop from stone to stone to the lighthouse.
+Yosunu parmağınla sıyır.,Wipe off the moss with your finger.
+Perdeyi parmağınla yana çek.,Pull the curtain aside with your finger.
+Yarım fotoğrafı ötekinin yanına koy.,Put the half photo next to the other half.
+"Merceği, fitili ve yağı bul!","Find the lens, the wick and the oil!"
+Mercek,Lens
+Mercek! Işığı uzaklara bu taşır.,The lens! It carries the light far away.
+İpek fitil,Silk wick
+İpek fitil dikiş sepetinin yanındaymış.,The silk wick was next to the sewing basket.
+Yağ şişesi,Oil bottle
+Yağ da burada. Artık lamba yanabilir!,And here's the oil. Now the lamp can burn!
+"Lambaya üç kez dokun, ışık büyüsün.",Touch the lamp three times to grow the light.
+"Işığı sola, limana doğru çevir.","Turn the light left, towards the harbour."
+Deniz kocaman... Umarım içinde balık da vardır.,The sea is huge... I hope there are fish in it.
+Bu sis bıyıklarımı ıslatıyor.,This fog is making my whiskers wet.
+Kum patilerime yapıştı. Hep böyle mi olur?,Sand is stuck to my paws. Is it always like this?
+Bu gemi yüz yıldır burada. Tayfası nerede acaba?,This ship has been here a hundred years. Where is its crew?
+Yüz yıl yalnız beklemek... Ben beş dakika zor dayanırım.,Waiting alone for a hundred years... I can barely last five minutes.
+O lamba yansa bütün deniz aydınlanır.,"If that lamp were lit, the whole sea would shine."
+Hikâye tamamlandı! Büyük fener yine yanıyor.\nYeni maceralar yakında...,The story is complete! The great lamp shines again.\nNew adventures soon...
+"Zincirleri düşür, sonra kapağa dokun.","Drop the chains, then touch the lid."

@@ -120,6 +120,7 @@ namespace KaraPati
         public void CheckIntros()
         {
             if (OnBoard || OnTower || (Tut != null && Tut.Active)) return;
+            OpenChapter(0.8f);
             if (GameRoomUnlocked && FirstTime("intro_gameroom"))
                 ShowDialog(L.T("Kara Pati"), L.T("Oyun Odası açıldı! Fare Avı, Yumak Atma ve İksir Hafızası seni bekliyor. Her oyunu günde 2 kez bedava oynarsın, sonrası enerjiyle. Soldaki yeni düğmeye dokun!"));
             if (AnyFriendNew && FirstTime("intro_friendbook"))
@@ -273,7 +274,7 @@ namespace KaraPati
         Image dialogPortrait;
         Text dialogName, dialogText;
         Action dialogDone;
-        readonly Queue<(string speaker, string line, Action done)> dialogQueue = new Queue<(string, string, Action)>();
+        readonly Queue<(string speaker, string line, Action done, Sprite face)> dialogQueue = new Queue<(string, string, Action, Sprite)>();
 
         // sticker popup
         RectTransform stickerPop;
@@ -608,8 +609,8 @@ namespace KaraPati
             bolt.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(8f, 0f), new Vector2(70f, 70f));
             energyText = UIKit.Txt("Value", en.transform, "30/30", 38, UIKit.Cream, TextAnchor.MiddleLeft);
             energyText.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(82f, 10f), new Vector2(150f, 50f));
-            energyTimerText = UIKit.Txt("Timer", en.transform, "", 26, UIKit.Cream, TextAnchor.MiddleLeft);
-            energyTimerText.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(84f, -24f), new Vector2(150f, 30f));
+            energyTimerText = UIKit.Txt("Timer", en.transform, "", 28, UIKit.Cream, TextAnchor.MiddleLeft);
+            energyTimerText.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(84f, -25f), new Vector2(150f, 36f));
             var plus = UIKit.Btn("Buy", en.transform, "+", UIKit.Green, BuyEnergy, 48);
             ((RectTransform)plus.transform).Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f)).At(new Vector2(-10f, 0f), new Vector2(76f, 76f));
         }
@@ -1413,12 +1414,13 @@ namespace KaraPati
         public void OnAlbumClosed() { if (!OnBoard) home.Refresh(false); }
 
         // ------------------------------------------------------------------ dialog
-        public void ShowDialog(string speaker, string line, Action done = null)
+        /// <summary>face: whose picture to show when the name alone does not say it (the Master may have any name).</summary>
+        public void ShowDialog(string speaker, string line, Action done = null, Sprite face = null)
         {
-            if (dialogRoot.activeSelf) { dialogQueue.Enqueue((speaker, line, done)); return; }
+            if (dialogRoot.activeSelf) { dialogQueue.Enqueue((speaker, line, done, face)); return; }
             dialogName.text = speaker;
             dialogText.text = line;
-            dialogPortrait.sprite = Portrait(speaker);
+            dialogPortrait.sprite = face ? face : Portrait(speaker);
             dialogDone = done;
             dialogRoot.SetActive(true);
             dialogRoot.transform.SetAsLastSibling();
@@ -1438,7 +1440,7 @@ namespace KaraPati
             if (!dialogRoot.activeSelf && dialogQueue.Count > 0)
             {
                 var next = dialogQueue.Dequeue();
-                ShowDialog(next.speaker, next.line, next.done);
+                ShowDialog(next.speaker, next.line, next.done, next.face);
             }
         }
 
@@ -1446,6 +1448,7 @@ namespace KaraPati
         {
             if (speaker == L.T("Cadı Hanım")) return ProcArt.Witch;   // speakers arrive already translated
             if (speaker == L.T("Gölge")) return ProcArt.Golge(false);
+            if (speaker == L.T("Feri Hanım")) return ProcArt.Folk("feri_" + (I != null && Story.IsDone("f_mektup", I.TasksDone) ? "happy" : "sad"));
             if (speaker == L.T("Usta Kedi")) return ProcArt.SideCat(3, 4);
             if (I != null && I.Cats != null && I.Cats.HasAnyMaster && speaker == I.UstaDisplayName(I.Cats.MasterColor)) return ProcArt.SideCat(3, 4, I.Cats.MasterColor);
             var cust = Customers.ByName(speaker);
@@ -1471,6 +1474,7 @@ namespace KaraPati
             int chapter = Story.CurrentChapter(idx);
             wallet.SpendStamps(task.cost);
             TasksDone++;
+            StoryTalking = true;   // from here on, so that the refresh below starts no other talk
             Sfx.Play("stamp");
             Sfx.Play("ready", 1f, 0.6f);
             AddXp(Levels.TaskXp);
@@ -1479,49 +1483,75 @@ namespace KaraPati
             home.Refresh(true);
             Save();
             bool chapterDone = TasksDone == Story.ChapterStart(chapter) + Story.Chapters[chapter].tasks.Length;
-            StoryTalking = true;
-            StartCoroutine(After(0.7f, () =>
+            StartCoroutine(After(0.7f + task.beat, () =>
             {
-                if (!string.IsNullOrEmpty(task.lead)) ShowDialog(task.speaker, task.lead);
-                ShowDialog(task.speaker, task.line, () =>
+                string who = task.speaker, says = task.line;
+                Sprite face = null;
+                if (task.FromMaster)
                 {
-                    StoryTalking = false;
+                    // he stays in the shop and sends word; when there is none, or he is away exploring, Little Boo does
+                    bool minding = Cats.HasMaster;
+                    who = ShopKeeper;
+                    if (minding) face = ProcArt.SideCat(3, 4, Cats.MasterColor); else says = task.booLine;
+                }
+                if (!string.IsNullOrEmpty(task.lead)) ShowDialog(who, task.lead);
+                ShowDialog(who, says, () =>
+                {
+                    StoryTalking = chapterDone;   // the end of a chapter goes on talking
                     GiveRandomMissing(Stickers.Sets[2]);
                     if (task.id == "yatak") GiveSticker("c_karapati", false);
                     home.Refresh(false);
                     if (chapterDone)
                     {
-                        ShowDialog("Kara Pati", Story.Chapters[chapter].endLine, () =>
+                        ShowDialog(Story.Chapters[chapter].endSpeaker, Story.Chapters[chapter].endLine, () =>
                         {
                             AddXp(Levels.ChapterXp);
                             Toast(L.F("{0} bitti: +{1} XP!", Story.Chapters[chapter].name, Levels.ChapterXp), UIKit.Orange, 3.5f);
-                            if (chapter + 1 < Story.Chapters.Length)
-                            {
-                                home.ShowChapter(chapter + 1);
-                                home.PlayChapterIntro(chapter + 1);
-                            }
-                            else PlayFinale(0);
+                            PlayEpilogue(chapter, 0);
                         });
                     }
                     else if (Stamps < Story.TaskAt(TasksDone).cost && TasksDone <= 2) Toast(Story.FirstBoardHint, UIKit.Orange, 4.5f);
                     else if (HasNewClue()) Toast(L.T("Göz düğmesine bas: yeni bir ipucu belirdi!"), UIKit.Orange, 4f);
-                });
+                }, face);
             }));
         }
 
-        // the whole story is done: a short epilogue, then a big reward
-        void PlayFinale(int i)
+        /// <summary>Who minds the shop while Kara Pati is away.</summary>
+        string ShopKeeper => Cats.HasMaster ? UstaDisplayName(Cats.MasterColor) : L.T("Minik Boo");
+
+        // a part of the story is done (chapters 6 and 9): a short epilogue, then a big reward. Then the next chapter opens.
+        void PlayEpilogue(int chapter, int i)
         {
-            if (i < Story.Finale.Length)
+            var ch = Story.Chapters[chapter];
+            if (ch.epilogue != null)
             {
-                ShowDialog(Story.Finale[i][0], Story.Finale[i][1], () => PlayFinale(i + 1));
-                return;
+                if (i < ch.epilogue.Length)
+                {
+                    ShowDialog(ch.epilogue[i][0], ch.epilogue[i][1].Replace("{0}", ShopKeeper), () => PlayEpilogue(chapter, i + 1));
+                    return;
+                }
+                AddGold(Story.FinaleGold);
+                AddStamps(Story.FinaleStamps);
+                Save();
+                FX.Burst(Root, new Vector2(0f, 200f), UIKit.Orange, 30);
+                Toast(string.Format(ch.thanks, Story.FinaleGold, Story.FinaleStamps), UIKit.Orange, 6f);
             }
-            AddGold(Story.FinaleGold);
-            AddStamps(Story.FinaleStamps);
-            Save();
-            FX.Burst(Root, new Vector2(0f, 200f), UIKit.Orange, 30);
-            Toast(L.F("TEBRİKLER! Hikâyeyi bitirdin: +{0} altın, +{1} Pati Mührü", Story.FinaleGold, Story.FinaleStamps), UIKit.Orange, 6f);
+            StoryTalking = false;
+            if (chapter + 1 >= Story.Chapters.Length) { home.Refresh(false); return; }
+            home.ShowChapter(chapter + 1);
+            home.PlayChapterIntro(chapter + 1);
+            OpenChapter(2.6f);
+        }
+
+        /// <summary>The first words of a chapter, once. A player who finished the story before this chapter existed
+        /// hears them on the next start.</summary>
+        void OpenChapter(float wait)
+        {
+            int ch = Story.CurrentChapter(TasksDone);
+            var c = Story.Chapters[ch];
+            if (StoryTalking || string.IsNullOrEmpty(c.opening) || TasksDone != Story.ChapterStart(ch) || !FirstTime("open_" + c.id)) return;
+            StoryTalking = true;
+            StartCoroutine(After(wait, () => ShowDialog(c.openingSpeaker, c.opening, () => StoryTalking = false)));
         }
 
         bool HasNewClue()
@@ -1675,7 +1705,7 @@ namespace KaraPati
             var set = Stickers.SetOf(id);
             stickerPopText.text = L.T("<b>Yeni etiket!</b>") + "\n" + Stickers.Name(id) + (set != null ? "  <size=24>(" + set.name + ")</size>" : "");
             // on the table it lies on the info bar, clear of the customers, the board and the messages over the bar
-            stickerPop.anchoredPosition = new Vector2(0f, OnBoard ? -1922f : -140f);
+            stickerPop.anchoredPosition = new Vector2(0f, OnBoard ? -1922f : OnTower ? -140f : -Mathf.Min(2114f, Root.rect.height - 60f));
             stickerPop.SetAsLastSibling();
             if (stickerCo != null) StopCoroutine(stickerCo);
             stickerCo = StartCoroutine(StickerPopCo());
@@ -2192,7 +2222,7 @@ namespace KaraPati
         RectTransform toastRt;
         /// <summary>Place in Root just under the messages (the hands-on tasks open there).</summary>
         public int ToastIndex => toastRt.GetSiblingIndex();
-        const float HomeToastY = -1225f;   // over the title line of the task list
+        const float HomeToastY = -1935f;   // under the buttons, where nothing else is
 
         public void Toast(string msg, Color? color = null, float duration = 3f)
         {

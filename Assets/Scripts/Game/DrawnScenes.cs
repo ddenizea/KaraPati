@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace KaraPati
 {
     /// <summary>
-    /// Chapters 2-6 from drawn pictures: the "before" room with one soft-edged patch of the "after" room per story task.
+    /// Chapters 2-9 from drawn pictures: the "before" room with one soft-edged patch of the "after" room per story task.
     /// Tools/scene-cut/cut.js makes the pictures and Rooms/NAME_cuts.json, which says where every patch, target and
     /// glow goes. Build returns null when a scene has no pictures; the caller then uses the old code shapes.
     /// </summary>
@@ -16,7 +16,7 @@ namespace KaraPati
         [Serializable] class Spot { public string id; public float x, y, w, h; }
         [Serializable] class Cuts { public Cut[] patches; public Spot[] spots; }
 
-        static readonly string[] names = { "", "cellar", "garden", "town", "ktower", "realm" };
+        static readonly string[] names = { "", "cellar", "garden", "town", "ktower", "realm", "harbor", "wreck", "lighthouse" };
         static readonly Vector2 SceneSize = new Vector2(1020f, 940f);
 
         class Glow { public Image img; public float alpha, speed, phase; }
@@ -37,7 +37,7 @@ namespace KaraPati
             var cuts = JsonUtility.FromJson<Cuts>(text.text);
             foreach (var c in cuts.patches) if (!ProcArt.Room(name + "_" + c.id)) return null;
 
-            var cs = new ChapterScene { root = root };
+            var cs = new ChapterScene { root = root, drawn = true };
             var pulses = new List<Glow>();
             var fx = new Dictionary<string, RectTransform>();   // lights and small moving things that belong to a finished task
 
@@ -45,13 +45,18 @@ namespace KaraPati
             var patches = cs.patches;
             foreach (var c in cuts.patches)
                 patches[c.id] = P("Patch_" + c.id, root, ProcArt.Room(name + "_" + c.id), Color.white, new Vector2(c.x, c.y), new Vector2(c.w, c.h));
-            foreach (var c in cuts.patches)
+            // tasks that bring somebody or some light instead of a changed picture
+            var places = new List<Cut>(cuts.patches);
+            foreach (var task in Story.Chapters[chapter].tasks)
+                if (!patches.ContainsKey(task.id))
+                    foreach (var s in cuts.spots) if (s.id == task.id) places.Add(new Cut { id = s.id, tx = s.x, ty = s.y });
+            foreach (var c in places)
             {
                 var group = UIKit.Rect("Fx_" + c.id, root).At(Vector2.zero, SceneSize);
                 fx[c.id] = group;
                 // the game bursts stars at the target; the patch itself must not move, its edges would show
                 cs.targets[c.id] = UIKit.Rect("Target_" + c.id, root).At(new Vector2(c.tx, c.ty), new Vector2(10f, 10f));
-                var patch = patches[c.id];
+                patches.TryGetValue(c.id, out var patch);
                 bool known = false, shown = false;
                 cs.apply[c.id] = on =>
                 {
@@ -59,10 +64,25 @@ namespace KaraPati
                     bool fade = known && on && !cs.byHand && root.gameObject.activeInHierarchy;
                     known = true;
                     shown = on;
-                    patch.gameObject.SetActive(on);
                     group.gameObject.SetActive(on);
+                    if (!patch) return;
+                    patch.gameObject.SetActive(on);
                     patch.color = fade ? new Color(1f, 1f, 1f, 0f) : Color.white;
                     if (fade) Tween.Run(0.5f, t => { if (patch) patch.color = new Color(1f, 1f, 1f, t); });
+                };
+            }
+
+            // what else a finished task changes; "live": it was finished just now, the player is looking
+            void React(string task, Action<bool, bool> then)
+            {
+                bool known = false, shown = false;
+                cs.apply[task] += on =>
+                {
+                    if (known && on == shown) return;
+                    bool live = known && on && root.gameObject.activeInHierarchy;
+                    known = true;
+                    shown = on;
+                    then(on, live);
                 };
             }
 
@@ -72,6 +92,8 @@ namespace KaraPati
                 foreach (var s in Spots(spot))
                     pulses.Add(new Glow { img = P("Glow", fx[task], ProcArt.GlowSprite, c, new Vector2(s.x, s.y), new Vector2(s.w, s.h)), alpha = c.a, speed = speed, phase = pulses.Count * 1.7f });
             }
+            Spot One(string id) { foreach (var s in cuts.spots) if (s.id == id) return s; return null; }
+            Image cat = null;
             foreach (var g in cuts.spots) if (g.w <= 0f) Debug.LogWarning(name + "_cuts: spot without a size: " + g.id);
 
             Action<float> life = null;
@@ -84,19 +106,32 @@ namespace KaraPati
                     Pulse("zincir", "chest", new Color(1f, 0.85f, 0.4f, 0.16f), 1.6f);
                     Pulse("daire", "circle", new Color(0.75f, 0.45f, 1f, 0.3f), 1.8f);
                     Pulse("ayna", "mirror", new Color(0.8f, 0.6f, 1f, 0.1f), 1.3f);
+                    if (One("lock") != null)
+                    {
+                        var keyhole = P("Lock", root, ProcArt.Room("cellar_lock"), Color.white, At(One("lock")), Size(One("lock")));
+                        React("kapi", (on, live) => keyhole.gameObject.SetActive(!on));   // the door stands open, its lock is out of sight
+                    }
                     break;
                 case 2:
                     cs.dimColor = new Color(0.02f, 0.03f, 0.12f, 1f);
                     Pulse("b_fener", "lantern", new Color(1f, 0.85f, 0.4f, 0.34f), 2.2f);
                     Pulse("b_kadran", "dial", new Color(1f, 0.9f, 0.5f, 0.34f), 1.5f);
                     Pulse("b_kadran", "moon", new Color(1f, 0.95f, 0.7f, 0.22f), 0.9f);
+                    if (One("valve") != null)
+                    {
+                        // the tap on the basin: a plate, and the wheel on its middle
+                        Vector2 hub = At(One("valve"));
+                        float wheel = One("valve").w;
+                        P("Plate", root, ProcArt.Room("garden_valveplate"), Color.white, hub, new Vector2(wheel, wheel) * 1.15f);
+                        P("Valve", root, ProcArt.Room("garden_valve"), Color.white, hub, new Vector2(wheel, wheel));
+                    }
                     life = Fireflies(fx["b_fener"]) + Eyes(fx["b_fener"], Spots("eyes"));
                     break;
                 case 3:
                     cs.dimColor = new Color(0.06f, 0.03f, 0.1f, 1f);
                     Pulse("k_lamba", "lamp", new Color(1f, 0.8f, 0.4f, 0.34f), 1.7f);
                     Pulse("k_ev", "window", new Color(1f, 0.85f, 0.45f, 0.2f), 1.1f);
-                    Pulse("k_saat", "clock", new Color(1f, 0.95f, 0.7f, 0.18f), 1.3f);
+                    Pulse("k_saat", "clock", new Color(1f, 0.95f, 0.7f, 0.08f), 1.3f);
                     Pulse("k_can", "bell", new Color(1f, 0.85f, 0.4f, 0.4f), 2.4f);
                     life = Residents(root, Spots("ghost"));
                     break;
@@ -109,21 +144,118 @@ namespace KaraPati
                     Pulse("t_gecit", "portal", new Color(0.8f, 0.4f, 1f, 0.34f), 2.5f);
                     life = Bubbles(fx["t_kazan"], Spots("bubble"));
                     break;
-                default:
+                case 5:
                     cs.dimColor = new Color(0.08f, 0.02f, 0.12f, 1f);
                     Pulse("d_fener", "lamp", new Color(1f, 0.6f, 0.9f, 0.34f), 1.9f);
                     Pulse("d_ayna", "mirror", new Color(0.85f, 0.75f, 1f, 0.24f), 1.3f);
                     Pulse("d_yol", "paw", new Color(0.6f, 0.9f, 1f, 0.3f), 1.6f);
                     Pulse("d_eve", "ring", new Color(1f, 0.8f, 0.7f, 0.07f), 1.4f);
-                    life = Golge(cs, root, id => { foreach (var s in cuts.spots) if (s.id == id) return s; return null; });
+                    life = Golge(cs, root, One);
                     break;
+                case 6:
+                {
+                    cs.dimColor = new Color(0.03f, 0.02f, 0.12f, 1f);
+                    life = Fog(root, Spots("fog"), out _);
+                    Pulse("l_fener", "lantern", new Color(1f, 0.85f, 0.4f, 0.3f), 1.8f);
+                    Pulse("l_cam", "window", new Color(1f, 0.85f, 0.45f, 0.2f), 1.1f);
+                    var pus = Stand("Pus", root, ProcArt.Customer("pus", false), One("pus"));
+                    var golge = Stand("Golge", root, ProcArt.Golge(false), One("golge"));
+                    cat = Stand("KaraPati", root, ProcArt.SideCat(0, 4), One("cat"));
+                    life += Hover(pus, One("pus")) + Breathe(golge, 0f);
+                    var crew = new[] { pus, golge, cat };
+                    React("l_halat", (on, live) =>
+                    {
+                        foreach (var c in crew) c.gameObject.SetActive(!on);   // they are at sea
+                        if (live) SailAway(root);
+                    });
+                    break;
+                }
+                case 7:
+                {
+                    cs.dimColor = new Color(0.03f, 0.02f, 0.12f, 1f);
+                    life = Fog(root, Spots("fog"), out _);
+                    Pulse("y_sandik", "chest", new Color(1f, 0.85f, 0.4f, 0.1f), 1.5f);
+                    Pulse("y_taslar", "stone", new Color(0.55f, 0.95f, 1f, 0.24f), 1.7f);
+                    var pus = Stand("Pus", root, ProcArt.Customer("pus", false), One("pus"));
+                    var golge = Stand("Golge", root, ProcArt.Golge(false), One("golge"));
+                    cat = Stand("KaraPati", root, ProcArt.SideCat(0, 4), One("cat"));
+                    life += Hover(pus, One("pus")) + Breathe(golge, 0f);
+                    for (int i = 1; i <= 2; i++)
+                    {
+                        // the lost crew: there from the whistle on
+                        var sailor = Stand("Crew" + i, fx["y_duduk"], ProcArt.Folk("crew_" + i), One("crew_" + i));
+                        life += Breathe(sailor, i * 1.3f);
+                        float late = i * 0.35f;
+                        React("y_duduk", (on, live) =>
+                        {
+                            if (!live) return;
+                            sailor.color = Color.clear;
+                            Tween.Run(late, t => { }, () =>
+                            {
+                                if (!sailor) return;
+                                Sfx.Play("pop", 0.9f + late);
+                                FX.Burst(root, sailor.rectTransform.anchoredPosition + new Vector2(0f, 40f), new Color(0.85f, 0.92f, 1f), 9);
+                                Tween.Run(0.6f, t => { if (sailor) sailor.color = new Color(1f, 1f, 1f, t); });
+                            });
+                        });
+                    }
+                    React("y_duduk", (on, live) => { if (live) { Sfx.Play("ready", 1.7f, 0.8f); Tween.Punch(pus.transform, 0.12f, 0.4f); } });
+                    break;
+                }
+                case 8:
+                {
+                    cs.dimColor = new Color(0.03f, 0.02f, 0.1f, 1f);
+                    life = Fog(root, Spots("fog"), out var fog);
+                    Pulse("f_yak", "lamp", new Color(1f, 0.85f, 0.45f, 0.26f), 1.6f);
+                    var feri = Stand("Feri", root, ProcArt.Folk("feri_sad"), One("feri"));
+                    var golge = Stand("Golge", root, ProcArt.Golge(false), One("golge"));
+                    cat = Stand("KaraPati", root, ProcArt.SideCat(0, 4), One("cat"));
+                    life += Breathe(feri, 0.7f) + Breathe(golge, 0f);
+                    var kp = cat;
+                    React("f_basamak", (on, live) =>
+                    {
+                        // the stairs are whole: up they go
+                        Climb(kp, One(on ? "cat_up" : "cat"), live, 0.15f);
+                        Climb(golge, One(on ? "golge_up" : "golge"), live, 0.45f);
+                    });
+                    React("f_mektup", (on, live) =>
+                    {
+                        void Smile() { if (feri) feri.sprite = ProcArt.Folk(on ? "feri_happy" : "feri_sad"); }
+                        if (!live) { Smile(); return; }
+                        GiveLetter(root, kp.rectTransform.anchoredPosition + new Vector2(10f, 40f), cs.targets["f_mektup"], patches["f_mektup"], () =>
+                        {
+                            Smile();
+                            if (!feri) return;
+                            Tween.Punch(feri.transform, 0.1f, 0.35f);
+                            for (int i = 0; i < 3; i++) HomeScreen.Heart(root, feri.rectTransform.anchoredPosition + new Vector2(-45f + i * 45f, 110f));
+                        });
+                    });
+                    // the light over the sea; harbour and wreck lie to the left of the lighthouse
+                    var beam = Beam(fx["f_isik"], One("f_isik"));
+                    life += t => beam.color = new Color(1f, 1f, 1f, 0.48f + 0.05f * Mathf.Sin(t * 1.4f));
+                    var boat = UIKit.Rect("Visitor", fx["f_isik"]).At(Vector2.zero, SceneSize);
+                    foreach (var art in new[] { "harbor_boatrings", "harbor_boatempty" }) P("Boat", boat, ProcArt.Room(art), Color.white, At(One("boat")), Size(One("boat")));
+                    Stand("Witch", boat, ProcArt.Witch, One("witch"));   // she stands in it, behind its side
+                    P("BoatFront", boat, ProcArt.Room("harbor_boatfront"), Color.white, At(One("boat")), Size(One("boat")));
+                    float away = 0f;
+                    life += t => boat.anchoredPosition = new Vector2(-away, Mathf.Sin(t * 1.3f) * 2.5f);
+                    React("f_isik", (on, live) =>
+                    {
+                        away = 0f;
+                        void Clear(float k) { foreach (var f in fog) if (f) f.localScale = Vector3.one * k; }
+                        if (!live) { Clear(on ? 0f : 1f); return; }
+                        // the fog opens where the light falls, and then somebody comes rowing
+                        Tween.Run(1.6f, t => Clear(1f - Mathf.SmoothStep(0f, 1f, t)));
+                        away = 260f;
+                        Tween.Run(1f, t => { }, () => Tween.Run(2.4f, t => away = 260f * (1f - Tween.OutCubic(t))));
+                    });
+                    break;
+                }
             }
 
-            foreach (var s in Spots("cat"))
-            {
-                var cat = P("KaraPati", root, ProcArt.SideCat(0, 4), Color.white, new Vector2(s.x, s.y), new Vector2(s.w, s.h));
-                catHook(cat);
-            }
+            var home = One("cat");
+            if (!cat && home != null) cat = P("KaraPati", root, ProcArt.SideCat(0, 4), Color.white, At(home), Size(home));
+            if (cat) catHook(cat);
             // the pictures are night scenes already: only a light veil that lifts task by task
             cs.dimMax = 0.24f;
             cs.dimMin = 0f;
@@ -144,6 +276,128 @@ namespace KaraPati
             };
             return cs;
         }
+
+        static Vector2 At(Spot s) => new Vector2(s.x, s.y);
+        static Vector2 Size(Spot s) => new Vector2(s.w, s.h);
+
+        // ---------- the travellers of chapters 7-9 ----------
+        /// <summary>Somebody standing in the scene: the pivot is where the feet are.</summary>
+        static Image Stand(string name, Transform parent, Sprite s, Spot at)
+        {
+            var img = P(name, parent, s, Color.white, Vector2.zero, Size(at));
+            img.rectTransform.pivot = new Vector2(0.5f, 0f);
+            img.rectTransform.anchoredPosition = Feet(at);
+            return img;
+        }
+
+        static Vector2 Feet(Spot s) => new Vector2(s.x, s.y - s.h * 0.5f);
+
+        static Action<float> Breathe(Image who, float phase) => t =>
+            who.rectTransform.localScale = new Vector3(1f, 1f + Mathf.Sin(t * 1.5f + phase) * 0.012f, 1f);
+
+        static Action<float> Hover(Image who, Spot at) => t =>
+            who.rectTransform.anchoredPosition = Feet(at) + new Vector2(Mathf.Sin(t * 0.6f) * 7f, Mathf.Sin(t * 1.4f) * 6f);
+
+        /// <summary>Soft banks of fog that drift over the water.</summary>
+        static Action<float> Fog(RectTransform root, IEnumerable<Spot> spots, out List<RectTransform> banks)
+        {
+            var all = new List<RectTransform>();
+            var homes = new List<Vector2>();
+            foreach (var s in spots)
+            {
+                homes.Add(At(s));
+                all.Add(P("Fog", root, ProcArt.GlowSprite, new Color(0.8f, 0.72f, 0.95f, 0.34f), At(s), Size(s)).rectTransform);
+            }
+            banks = all;
+            return t => { for (int i = 0; i < all.Count; i++) all[i].anchoredPosition = homes[i] + new Vector2(Mathf.Sin(t * 0.25f + i * 1.9f) * 26f, Mathf.Sin(t * 0.4f + i) * 5f); };
+        }
+
+        static void Climb(Image who, Spot to, bool live, float wait)
+        {
+            var rt = who.rectTransform;
+            Vector2 a = rt.anchoredPosition, b = Feet(to);
+            if (!live) { rt.anchoredPosition = b; return; }
+            Tween.Run(wait, t => { }, () =>
+            {
+                if (rt) Sfx.Play("scurry", 1f, 0.5f);
+                // away through the hatch, and out of it one floor up
+                Tween.Run(0.25f, t => { if (who) who.color = new Color(1f, 1f, 1f, 1f - t); }, () =>
+                {
+                    if (!rt) return;
+                    rt.anchoredPosition = b;
+                    Tween.Run(0.25f, t => { if (who) who.color = new Color(1f, 1f, 1f, t); });
+                    Tween.Punch(rt, 0.1f, 0.3f);
+                });
+            });
+        }
+
+        /// <summary>The boat with the three friends leaves the harbour to the right, where the lighthouse is.</summary>
+        static void SailAway(RectTransform root)
+        {
+            // from back to front: rings on the water, the ghost over the far side, boat, cats, the near side of the boat
+            var size = new Vector2(342.3f, 141.8f);
+            var boat = UIKit.Rect("Sailing", root).At(new Vector2(288.7f, -266.5f), size);
+            void Layer(string art) => P(art, boat, ProcArt.Room(art), Color.white, Vector2.zero, size);
+            void Aboard(string name, Sprite s, float x, float y, float size)
+            {
+                var rt = P(name, boat, s, Color.white, Vector2.zero, new Vector2(size, size)).rectTransform;
+                rt.pivot = new Vector2(0.5f, 0f);
+                rt.anchoredPosition = new Vector2(x, y);
+            }
+            Layer("harbor_boatrings");
+            Aboard("Pus", ProcArt.Customer("pus", false), -45f, 34f, 78f);
+            Layer("harbor_boat");
+            Aboard("KaraPati", ProcArt.SideCat(0, 4), 30f, -10f, 78f);
+            Aboard("Golge", ProcArt.Golge(false), 95f, 4f, 104f);
+            Layer("harbor_boatfront");
+            var fade = boat.gameObject.AddComponent<CanvasGroup>();
+            Vector2 from = boat.anchoredPosition;
+            Sfx.Play("whoosh", 0.8f, 0.7f);
+            Tween.Run(4.2f, t =>
+            {
+                if (!boat) return;
+                float k = Mathf.Clamp01((t - 0.18f) / 0.82f);
+                boat.anchoredPosition = from + new Vector2(420f * k * k, Mathf.Sin(t * 14f) * 3f);
+                boat.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * 10f) * 1.2f);
+                fade.alpha = Mathf.Clamp01((1f - t) * 5f);
+            }, () => { if (boat) UnityEngine.Object.Destroy(boat.gameObject); });
+        }
+
+        /// <summary>The old letter goes from Kara Pati to the table; only when it lies there does the picture show it.</summary>
+        static void GiveLetter(RectTransform root, Vector2 from, Transform table, Image patch, Action then)
+        {
+            var img = P("Letter", root, ProcArt.Room("letter_witch"), Color.white, from, new Vector2(74f, 74f));
+            var rt = img.rectTransform;
+            Vector2 to = ((RectTransform)table).anchoredPosition;
+            patch.gameObject.SetActive(false);
+            Sfx.Play("page");
+            Tween.Run(0.8f, t =>
+            {
+                if (!rt) return;
+                rt.anchoredPosition = Vector2.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t)) + new Vector2(0f, Mathf.Sin(t * Mathf.PI) * 80f);
+                rt.localScale = Vector3.one * (0.6f + Mathf.Sin(t * Mathf.PI) * 0.7f);
+            }, () =>
+            {
+                if (rt) UnityEngine.Object.Destroy(rt.gameObject);
+                if (!patch) return;
+                patch.gameObject.SetActive(true);
+                patch.color = Color.white;
+                then();
+            });
+        }
+
+        public const float BeamAim = -170f;   // to the left and a little down, to the harbour
+        /// <summary>The ray of the big lamp; it starts in the lamp and turns around it.</summary>
+        public static Image Beam(Transform parent, Vector2 lamp)
+        {
+            var img = P("Beam", parent, ProcArt.Room("light_beam"), new Color(1f, 1f, 1f, 0.5f), lamp, new Vector2(660f, 261f));
+            img.rectTransform.pivot = new Vector2(0f, 0.5f);
+            img.rectTransform.anchoredPosition = lamp;
+            img.rectTransform.localEulerAngles = new Vector3(0f, 0f, BeamAim);
+            return img;
+        }
+
+        static Image Beam(Transform parent, Spot lamp) => Beam(parent, At(lamp));
 
         // ---------- small life ----------
         /// <summary>Gölge on his throne: worried at first, up on the cushion once he has it, asleep when the story ends.</summary>
@@ -173,12 +427,25 @@ namespace KaraPati
         {
             var flies = new RectTransform[10];
             for (int i = 0; i < flies.Length; i++)
-                flies[i] = P("Fly", parent, ProcArt.GlowSprite, new Color(0.9f, 1f, 0.5f, 0.95f), Vector2.zero, new Vector2(34f, 34f)).rectTransform;
+                flies[i] = Firefly(parent, Vector2.zero, 34f);
             return t =>
             {
+                // low over the hedge and the flowers, never up in the sky
                 for (int i = 0; i < flies.Length; i++)
-                    flies[i].anchoredPosition = new Vector2(-330f + i * 74f + Mathf.Sin(t * 0.8f + i) * 30f, -60f + (i * 5 % 7) * 40f + Mathf.Sin(t * 1.3f + i * 2f) * 20f);
+                {
+                    flies[i].anchoredPosition = new Vector2(-340f + i * 76f + Mathf.Sin(t * 0.8f + i) * 30f, -265f + (i * 5 % 7) * 26f + Mathf.Sin(t * 1.3f + i * 2f) * 16f);
+                    flies[i].localScale = new Vector3(Mathf.Cos(t * 0.8f + i) < 0f ? -1f : 1f, 1f, 1f);
+                }
             };
+        }
+
+        /// <summary>A little firefly looking to the right, with a soft light around its tail.</summary>
+        public static RectTransform Firefly(Transform parent, Vector2 at, float size)
+        {
+            var art = ProcArt.Room("firefly");
+            var rt = P("Fly", parent, art ? art : ProcArt.GlowSprite, art ? Color.white : new Color(0.9f, 1f, 0.5f, 0.95f), at, new Vector2(size, size)).rectTransform;
+            if (art) P("Tail", rt, ProcArt.GlowSprite, new Color(0.92f, 1f, 0.45f, 0.75f), new Vector2(-size * 0.28f, -size * 0.14f), new Vector2(size * 1.1f, size * 1.1f));
+            return rt;
         }
 
         static Action<float> Eyes(RectTransform parent, IEnumerable<Spot> spots)
@@ -218,7 +485,7 @@ namespace KaraPati
                 float w = s.w, h = s.h;
                 var dots = new Image[4];
                 for (int i = 0; i < dots.Length; i++)
-                    dots[i] = P("Bubble", parent, ProcArt.RoundInk, new Color(0.88f, 0.5f, 1f), home, new Vector2(10f + i * 3f, 10f + i * 3f));
+                    dots[i] = P("Bubble", parent, ProcArt.Room("bubble"), new Color(0.88f, 0.5f, 1f), home, new Vector2(16f + i * 4f, 16f + i * 4f));
                 all += t =>
                 {
                     for (int i = 0; i < dots.Length; i++)

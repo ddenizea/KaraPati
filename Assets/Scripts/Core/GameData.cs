@@ -326,22 +326,32 @@ namespace KaraPati
 
     public class StoryTask
     {
-        string title_, speaker_, line_, lead_;
+        string title_, speaker_, line_, lead_, booLine_;
         public string id;
         public string title { get => L.T(title_); set => title_ = value; }
         public string speaker { get => L.T(speaker_); set => speaker_ = value; }
         public string line { get => L.T(line_); set => line_ = value; }
         public string lead { get => L.T(lead_); set => lead_ = value; }   // said just before the line (empty: nothing)
+        /// <summary>The line comes from the player's own Master Cat (its name and colour). Without one, or while it is
+        /// away exploring, Little Boo brings the news in his own words: this text.</summary>
+        public string booLine { get => L.T(booLine_); set => booLine_ = value; }
+        public bool FromMaster => !string.IsNullOrEmpty(booLine_);
+        public float beat;      // seconds more before the talking starts, for a task that ends with something to watch
         public int cost;
         public TaskKind kind;   // what the finger does; the details are in TaskActions
     }
 
     public class Chapter
     {
-        string name_, endLine_;
+        string name_, endLine_, endSpeaker_ = L.N("Kara Pati"), opening_, openingSpeaker_, thanks_;
         public string id;
         public string name { get => L.T(name_); set => name_ = value; }
         public string endLine { get => L.T(endLine_); set => endLine_ = value; }
+        public string endSpeaker { get => L.T(endSpeaker_); set => endSpeaker_ = value; }
+        public string opening { get => L.T(opening_); set => opening_ = value; }   // said when the chapter opens (empty: nothing)
+        public string openingSpeaker { get => L.T(openingSpeaker_); set => openingSpeaker_ = value; }
+        public TrList[] epilogue;   // speaker and line ({0}: who minds the shop), after the end line; a big reward follows
+        public string thanks { get => L.T(thanks_); set => thanks_ = value; }      // the message with that reward: {0} gold, {1} seals
         public StoryTask[] tasks;
     }
 
@@ -361,8 +371,8 @@ namespace KaraPati
     {
         public static string IntroLine => L.T("Cadı ortadan kayboldu, dükkân da toz içinde kaldı. Hayaletlere iksir malzemesi verip Pati Mührü kazanalım, dükkânı adım adım toparlayalım. İlk iş: şu örümcek ağları!");
 
-        /// <summary>Epilogue after the very last chapter.</summary>
-        public static readonly TrList[] Finale =
+        /// <summary>Epilogue of chapter 6: the Witch and Shadow are home.</summary>
+        static readonly TrList[] HomeAgain =
         {
             new TrList(L.N("Cadı Hanım"), L.N("Dükkânım! Ne kadar güzel olmuş... Kara Pati, hayaletler, sizi çok özledim.")),
             new TrList(L.N("Gölge"), L.N("Ben de... Beni unuttun sandım. Yeni kedi gelince aynaya küstüm. Özür dilerim.")),
@@ -371,7 +381,18 @@ namespace KaraPati
             new TrList(L.N("Cadı Hanım"), L.N("O zaman Kara Pati'nin İksir Dükkânı yeniden açılıyor! Bu bir son değil, yeni bir başlangıç.")),
         };
 
-        public const int FinaleGold = 300, FinaleStamps = 10;
+        /// <summary>Epilogue of chapter 9: the light is back.</summary>
+        static readonly TrList[] LightAgain =
+        {
+            new TrList(L.N("Cadı Hanım"), L.N("Lambalar sönmüştü Feri. Ben seni hiç unutmadım.")),
+            new TrList(L.N("Feri Hanım"), L.N("Yüz yıl boşuna küsmüşüz. Çay var mı?")),
+            new TrList(L.N("Sis Teyze"), L.N("Sabah sisini yine ben örerim canım, incecik.")),
+            new TrList(L.N("Kara Pati"), L.N("Dükkâna dönelim. {0} tek başına bütün hayaletlere yetişemez!")),
+            new TrList(L.N("Kurbağa Prens"), L.N("Vırak! Bu ses... Beni kurbağaya çeviren cadı bu!")),
+            new TrList(L.N("Feri Hanım"), L.N("Ay, o sen miydin?")),
+        };
+
+        public const int FinaleGold = 300, FinaleStamps = 10;   // with every epilogue
 
         public static string FirstBoardHint => L.T("Mühür bitti! 'Dükkânı Aç'a bas, hayaletlerin siparişlerini hazırla.");
 
@@ -500,7 +521,8 @@ namespace KaraPati
             },
             new Chapter
             {
-                id = "diyar", name = L.N("Bölüm 6: Aynalar Diyarı"),
+                id = "diyar", name = L.N("Bölüm 6: Aynalar Diyarı"), epilogue = HomeAgain,
+                thanks = L.N("TEBRİKLER! Cadı Hanım eve döndü: +{0} altın, +{1} Pati Mührü"),
                 endLine = L.N("Kafes açıldı! Cadı hanım, Gölge ve Kara Pati birlikte geçitten süzüldü... ve dükkânın sıcak ışığına geri döndüler."),
                 tasks = new[]
                 {
@@ -522,15 +544,92 @@ namespace KaraPati
                         line = L.N("Ben de gelebilir miyim? Söz, artık aynalara saklanmak yok. Sadece... bir yastık lazım.") },
                 }
             },
+            new Chapter
+            {
+                id = "liman", name = L.N("Bölüm 7: Sisli Liman"),
+                openingSpeaker = L.N("Cadı Hanım"), opening = L.N("Dükkân açık, kediler evde... ama bu sis dağılmıyor. Yüz yıl önce de böyle başlamıştı."),
+                endSpeaker = L.N("Gölge"), endLine = L.N("Bu sisin kokusunu tanıyorum. Unutulduğunu sanan birinin kokusu bu."),
+                tasks = new[]
+                {
+                    new StoryTask { id = "l_tabela", kind = TaskKind.Turn, title = L.N("Liman tabelasını düzelt"), cost = 5, speaker = L.N("Kaptan Pus"),
+                        line = L.N("Ok denizi gösteriyor. Fener Adası! Adını yüz yıldır duymadım.") },
+                    new StoryTask { id = "l_fener", kind = TaskKind.Touch, title = L.N("İskele fenerlerini yak"), cost = 5, speaker = L.N("Sis Teyze"),
+                        line = L.N("Bu sis ışıktan kaçmıyor canım. Işığa sokuluyor.") },
+                    new StoryTask { id = "l_postane", kind = TaskKind.Find, title = L.N("Postanede kayıp mektupları bul"), cost = 6, speaker = L.N("Pilot Kartal"),
+                        line = L.N("Üç mektubu yanlış bacaya atmıştım. İşte onlar!") },
+                    new StoryTask { id = "l_mektup", kind = TaskKind.Place, title = L.N("Mektupları sıraya diz"), cost = 6, speaker = L.N("Kara Pati"),
+                        line = L.N("'Işığını gördüm. Cevap bekledim. Demek beni unuttun. -F.' Kim bu F.?") },
+                    new StoryTask { id = "l_cam", kind = TaskKind.Rub, title = L.N("Postane camının buğusunu sil"), cost = 6, speaker = L.N("Cadı Hanım"),
+                        line = L.N("O karanlık kule... Feri'nin feneri. En eski dostum.") },
+                    new StoryTask { id = "l_ag", kind = TaskKind.Trace, title = L.N("Dolaşmış ağı çöz"), cost = 7, speaker = L.N("Gölge"),
+                        line = L.N("Sis Cadı Hanım'ı geri itiyor, bizi itmiyor. Biz gideriz.") },
+                    new StoryTask { id = "l_tekne", kind = TaskKind.Place, title = L.N("Tekneyi hazırla"), cost = 7, speaker = L.N("Usta Kedi"),
+                        line = L.N("Izgaradan iksirleri yolladım. Dükkân bende, gözünüz arkada kalmasın."),
+                        booLine = L.N("İksirleri ızgaradan ben taşıdım, hiç dökmedim! Dükkâna biz hayaletler bakarız.") },
+                    new StoryTask { id = "l_halat", title = L.N("Halatı çöz, denize açıl"), cost = 8, beat = 1.8f, speaker = L.N("Kaptan Pus"),
+                        line = L.N("Yüz yıl sonra yeniden denizdeyim. Ahoy!") },
+                }
+            },
+            new Chapter
+            {
+                id = "gemi", name = L.N("Bölüm 8: Gümüş Martı'nın İzinde"),
+                endLine = L.N("Fener kapısı aralık. İçeriden ne ışık geliyor ne ses. Gölge, yanımda kal."),
+                tasks = new[]
+                {
+                    new StoryTask { id = "y_baglama", kind = TaskKind.Trace, title = L.N("Tekneyi kıyıya bağla"), cost = 5, speaker = L.N("Kaptan Pus"),
+                        line = L.N("Bu gövdeyi nerede görsem tanırım... Gümüş Martı!") },
+                    new StoryTask { id = "y_yelken", kind = TaskKind.Place, title = L.N("Yırtık yelkeni yama"), cost = 6, speaker = L.N("Usta Kedi"),
+                        line = L.N("Kartal'la ızgaradan yumak ve kumaş yolladım. Sağlam dikin."),
+                        booLine = L.N("Kumaşla yumağı Kartal'a ben verdim! Sağlam dikin, olur mu?") },
+                    new StoryTask { id = "y_pusula", kind = TaskKind.Turn, title = L.N("Pusulayı ayarla"), cost = 6, speaker = L.N("Kara Pati"),
+                        line = L.N("İbre hep fenere dönüyor. Gemi de oraya gidiyormuş.") },
+                    new StoryTask { id = "y_defter", kind = TaskKind.Touch, title = L.N("Seyir defterini oku"), cost = 7, speaker = L.N("Kaptan Pus"),
+                        line = L.N("Son satırı ben yazmıştım: 'Fener söndü. Hiçbir şey göremiyoruz.'") },
+                    new StoryTask { id = "y_durbun", kind = TaskKind.Rub, title = L.N("Geminin dürbününü sil"), cost = 7, speaker = L.N("Kara Pati"),
+                        line = L.N("Fenerin penceresinde biri var. Bize bakıyor!") },
+                    new StoryTask { id = "y_duduk", title = L.N("Düdükle tayfayı çağır"), cost = 7, beat = 1f, speaker = L.N("Kaptan Pus"),
+                        line = L.N("Tayfam! Yüz yıl beni burada mı beklediniz?") },
+                    new StoryTask { id = "y_sandik", kind = TaskKind.Touch, title = L.N("Posta sandığını aç"), cost = 8, speaker = L.N("Gölge"),
+                        line = L.N("Cadı Hanım'ın mektubu. Yollamış... ama varmamış.") },
+                    new StoryTask { id = "y_taslar", kind = TaskKind.Trace, title = L.N("Taşları izleyip fenere geç"), cost = 8, speaker = L.N("Kara Pati"),
+                        line = L.N("İkisi de unutmamış. Bunu ona biz götüreceğiz.") },
+                }
+            },
+            new Chapter
+            {
+                id = "fener", name = L.N("Bölüm 9: Yüz Yıllık Işık"), epilogue = LightAgain,
+                thanks = L.N("TEBRİKLER! Hikâyeyi bitirdin: +{0} altın, +{1} Pati Mührü"),
+                endLine = L.N("Işık sisi ikiye ayırdı. Cadı Hanım'ın teknesi yanaştı ve iki eski dost sarıldı. Gümüş Martı'nın tayfası da kaptanına kavuştu."),
+                tasks = new[]
+                {
+                    new StoryTask { id = "f_yosun", kind = TaskKind.Rub, title = L.N("Kapıdaki yosunu sil"), cost = 5, speaker = L.N("Kara Pati"),
+                        line = L.N("Altında bir yazı: 'Işığım, dostumun ışığı yandıkça yanar.'") },
+                    new StoryTask { id = "f_basamak", kind = TaskKind.Place, title = L.N("Merdivenin basamaklarını tak"), cost = 6, beat = 0.7f, speaker = L.N("Gölge"),
+                        line = L.N("Yukarıda biri ağlıyor. Sessiz ağlamayı bilirim.") },
+                    new StoryTask { id = "f_perde", kind = TaskKind.Trace, title = L.N("Odanın perdesini aç"), cost = 7, speaker = L.N("Feri Hanım"),
+                        line = L.N("Kapatın... O ışığa artık kimse bakmıyor ki.") },
+                    new StoryTask { id = "f_foto", kind = TaskKind.Place, title = L.N("İki yarım fotoğrafı birleştir"), cost = 7, speaker = L.N("Feri Hanım"),
+                        line = L.N("Öteki yarısı... Bunu saklamış mı?") },
+                    new StoryTask { id = "f_mektup", title = L.N("Mektubu Feri Hanım'a ver"), cost = 8, beat = 1f, speaker = L.N("Gölge"),
+                        line = L.N("Ben de unutuldum sanmıştım. Meğer beni arıyorlarmış.") },
+                    new StoryTask { id = "f_lamba", kind = TaskKind.Find, title = L.N("Lambanın parçalarını bul"), cost = 8, speaker = L.N("Feri Hanım"),
+                        line = L.N("Hepsi duruyormuş. Demek içimden hiç vazgeçmemişim.") },
+                    new StoryTask { id = "f_yak", kind = TaskKind.Touch, title = L.N("Büyük feneri yak"), cost = 8, speaker = L.N("Usta Kedi"),
+                        line = L.N("Dükkânın bütün ışıklarını yaktım. Oradan görünüyor mu?"),
+                        booLine = L.N("Dükkânın bütün ışıklarını biz yaktık! Oradan görünüyor mu?") },
+                    new StoryTask { id = "f_isik", kind = TaskKind.Turn, title = L.N("Işığı limana çevir"), cost = 9, beat = 2.2f, speaker = L.N("Cadı Hanım"),
+                        line = L.N("Feri! Bekle, geliyorum!") },
+                }
+            },
         };
 
         public static readonly Clue[] Clues =
         {
-            new Clue { id = "c1_not", chapter = 0, x = 400f, y = 60f, afterTasks = 3, title = L.N("Buruşuk Not"),
+            new Clue { id = "c1_not", chapter = 0, x = 410f, y = -396f, afterTasks = 3, title = L.N("Buruşuk Not"),
                 text = L.N("'Mahzenin anahtarı kedide.' Cadının el yazısı... ama çok aceleyle yazılmış.") },
             new Clue { id = "c1_iz", chapter = 0, x = 200f, y = -430f, afterTasks = 5, title = L.N("Dev Pati İzi"),
                 text = L.N("Bu iz kocaman! Bir kedinin ama dev gibi bir kedinin. Cadının başka bir yardımcısı mı vardı?") },
-            new Clue { id = "c1_gunluk", chapter = 0, x = 200f, y = -150f, afterTasks = 7, title = L.N("Günlük Sayfası"),
+            new Clue { id = "c1_gunluk", chapter = 0, x = 305f, y = -396f, afterTasks = 7, title = L.N("Günlük Sayfası"),
                 text = L.N("'Ayna çatladığı gece bir şeyler ters gitti. Kara Pati'yi korumalıyım, ne olursa olsun.'") },
             new Clue { id = "c2_supurge", chapter = 1, x = 415f, y = -288f, afterTasks = 10, title = L.N("Düşmüş Süpürge"),
                 text = L.N("Cadının süpürgesi yerde kalmış. Buradan aceleyle kaçmış olmalı... ya da biri onu çekmiş.") },
@@ -556,10 +655,28 @@ namespace KaraPati
                 text = L.N("'Gölge kaybolduğunda çok ağladım. Sonra Kara Pati geldi. Gölge bunu duyunca küstü sanırım...'") },
             new Clue { id = "c5_tasma", chapter = 4, x = 186f, y = -363f, afterTasks = 38, title = L.N("Kocaman Tasma"),
                 text = L.N("Yerde dev bir tasma. Üzerinde 'G.' harfi. Benim 'K.P.' tasmamın kocaman bir ikizi gibi.") },
-            new Clue { id = "c6_oyuncak", chapter = 5, x = 243f, y = -292f, afterTasks = 43, title = L.N("Eski Oyuncak Fare"),
+            new Clue { id = "c6_oyuncak", chapter = 5, x = 243f, y = -268f, afterTasks = 43, title = L.N("Eski Oyuncak Fare"),
                 text = L.N("Yıpranmış bir oyuncak fare. Gölge bunu yıllardır saklamış. Demek ki hep eve dönmek istemiş.") },
-            new Clue { id = "c6_mektup", chapter = 5, x = 42f, y = -327f, afterTasks = 46, title = L.N("Gölge'nin Mektubu"),
+            new Clue { id = "c6_mektup", chapter = 5, x = 98f, y = -311f, afterTasks = 46, title = L.N("Gölge'nin Mektubu"),
                 text = L.N("Pati izleriyle yazılmış: 'Beni unuttuklarını sandım. Belki... yeni kedi ile arkadaş olabiliriz?'") },
+            new Clue { id = "c7_pul", chapter = 6, x = 215f, y = -385f, afterTasks = 50, title = L.N("Eski Pul"),
+                text = L.N("Üzerinde bir deniz feneri var. Damgası tam yüz yıllık!") },
+            new Clue { id = "c7_foto", chapter = 6, x = -400f, y = -410f, afterTasks = 53, title = L.N("Üç Kişilik Fotoğraf"),
+                text = L.N("Profesör Uğultu ve iki genç öğrencisi. Biri Cadı Hanım... Ya sarı şapkalı olan?") },
+            new Clue { id = "c7_harita", chapter = 6, x = -60f, y = -400f, afterTasks = 54, title = L.N("Geri Dönen Harita"),
+                text = L.N("Cadı Hanım adaya bir sürü yol çizmiş. Hepsi dönüp dolaşıp limanda bitiyor.") },
+            new Clue { id = "c8_liste", chapter = 7, x = -440f, y = -262f, afterTasks = 57, title = L.N("Tayfa Listesi"),
+                text = L.N("Gümüş Martı'nın tayfası. Son satırda şu yazıyor: 'Yük: tek bir mektup, çok acele.'") },
+            new Clue { id = "c8_saat", chapter = 7, x = -120f, y = -425f, afterTasks = 60, title = L.N("Durmuş Saat"),
+                text = L.N("Kuma gömülmüş bir cep saati. Kasabanın lambalarının söndüğü gece durmuş.") },
+            new Clue { id = "c8_yarimfoto", chapter = 7, x = -338f, y = -45f, afterTasks = 63, title = L.N("Yarım Fotoğraf"),
+                text = L.N("Mektubun içinden çıktı: genç Cadı Hanım gülümsüyor. Öteki yarısı kimde acaba?") },
+            new Clue { id = "c9_duvar", chapter = 8, x = 25f, y = -165f, afterTasks = 66, title = L.N("Çentikli Duvar"),
+                text = L.N("Beklenen her gece için bir çizgi. Saymayı bıraktım, çok fazlalar.") },
+            new Clue { id = "c9_mektup", chapter = 8, x = -165f, y = 226f, afterTasks = 67, title = L.N("Yollanmamış Mektup"),
+                text = L.N("'Belki de ışık kendi sönmüştür?' Feri Hanım bunu yazmış ama hiç yollamamış.") },
+            new Clue { id = "c9_tac", chapter = 8, x = 195f, y = 222f, afterTasks = 71, title = L.N("Küçük Kurbağa Tacı"),
+                text = L.N("Bir büyü kitabının arasında minicik bir taç. Bu bir kurbağaya tam olur!") },
         };
 
         public static int TotalTasks

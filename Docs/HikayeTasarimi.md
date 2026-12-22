@@ -1,6 +1,6 @@
 # Hikâye Tasarımı: Elinle Onar ve Bölüm 7-9
 
-Durum: Bölüm 1-6'nın görevleri oyunda ve elle oynanıyor; Deniz Bölüm 1'i oynadı ve beğendi. Bölüm 2-6 yalnızca otomatik testten geçti. Bölüm 7-9 henüz tasarım; onların süreleri ve mühür sayıları başlangıç değeridir.
+Durum: Dokuz bölümün 72 görevi oyunda ve elle oynanıyor; Deniz Bölüm 1'i oynadı ve beğendi. Bölüm 2-9 yalnızca otomatik testten geçti. Bölüm 7-9'un mühür sayıları başlangıç değeridir, denge denemesi bekliyor.
 
 **Amaç:** Hikâyede oyuncu düğmeye basıp izlemesin; işi sahnede kendi parmağıyla yapsın.
 
@@ -16,7 +16,7 @@ Durum: Bölüm 1-6'nın görevleri oyunda ve elle oynanıyor; Deniz Bölüm 1'i 
 | Resmi | Yalnızca kendi çizimleri (`karapati_*`) | Oyuncunun seçtiği renkteki usta çizimi |
 
 - Biri ötekinin yerine konuşmaz, resmi kullanılmaz. Siyah renkli Usta Kedi de Kara Pati değildir.
-- **Gölge üçüncü kedidir:** Cadı Hanım'ın ilk kedisi; iri, koyu mor-siyah, pelerinsiz ve şapkasız. Görünüşü Bölüm 6'nın yeni çizimindeki gibidir. Konuşma resmi için kendi çizimi (`Cats/golge_sit`) bulunmazsa oyun hâlâ Kara Pati'nin resmini gösteriyor; bu boşluk kapanmalı.
+- **Gölge üçüncü kedidir:** Cadı Hanım'ın ilk kedisi; iri, koyu mor-siyah, pelerinsiz ve şapkasız. Görünüşü Bölüm 6'nın yeni çizimindeki gibidir. Konuşma resmi kendi çizimidir (`Cats/golge_sit`).
 
 ## 1. Mekanikler
 
@@ -95,9 +95,9 @@ Bölüm 1 beğenilmeden ötekilere geçilmez.
 | --- | --- | --- | --- |
 | 2 | Mahzen kapısını aç | Çevir | Tasmadaki anahtarı kilitte döndür |
 | 2 | Mumları yak | Dokun | 4 mum |
-| 2 | Kavanoz rafını düzelt | Yerleştir | 3 kavanoz; her birinin yanındaki de arkasından zıplar, rafta 6 kavanoz olur |
+| 2 | Kavanoz rafını düzelt | Yerleştir | 3 kavanoz; ilki eline alınınca eğri raflar düzelir, her birinin yanındaki de arkasından zıplar, rafta 6 kavanoz olur |
 | 2 | Çalışma masasını topla | Çiz | Masadaki kâğıtların üstünden geç, arkandan deste olur |
-| 2 | Zincirli sandığı aç | Dokun | 2 zincir, ikişer dokunuş |
+| 2 | Zincirli sandığı aç | Dokun | Her dokunuşta bir zincir düşer, üçüncüsü kapağı açar |
 | 2 | Büyü dairesini temizle | Çiz | Dairenin çizgisini izle, ardından parlar |
 | 2 | Tozlu portreyi sil | Sil | Tozun altından resim çıkar |
 | 2 | Sihirli aynayı onar | Yerleştir | 3 cam parçası |
@@ -136,7 +136,7 @@ Bölüm 1 beğenilmeden ötekilere geçilmez.
 
 Bölüm 2-6'nın sahneleri artık "önce" ve "sonra" çiziminden kesilen parçalarla kuruluyor. Mekanik bu parçayı açar: Sil ve Çiz parmağın geçtiği yeri, Dokun dokunulan yeri gösterir; Yerleştir ve Çevir bitince parçanın tamamı belirir.
 
-Çeşmedeki "Bul" sahnesi oyundaki resimlerle kuruldu (şişe, tüy, yumak). Bölüm 2, 3, 5 ve 6'da hiç "Bul" yoktur.
+Çeşmedeki "Bul" sahnesinde havuz ve notlu şişe kendi çizimleriyle, öteki eşyalar oyundaki resimlerle duruyor; hepsi havuzun çukurunda, direğin iki yanında. Bölüm 2, 3, 5 ve 6'da hiç "Bul" yoktur.
 
 ## 3. Sezon 1'in devamı: Bölüm 7-9
 
@@ -302,14 +302,14 @@ Bölüm 1 çekmecesi ve Bölüm 4 çeşme havuzu ilk denemede eldeki resimlerle 
 
 Yarım kalan iş kaydedilmez, kayıt biçimine yeni alan gerekmez.
 
-### Bölüm 7-9 eklenirken
+### Bölüm 7-9 eklenirken (yapıldı)
 
 - Yeni görevler yalnızca sona eklenir; kayıt, biten görev sayısını tutuyor. 48 görevi bitirmiş oyuncu Bölüm 7'nin başından sürer.
-- `PlayFinale` bugün yalnızca son bölümden sonra çalışıyor. Bölüm 6'nın kapanışı kendi yerinde kalmalı, sonra Bölüm 7 açılmalı; Bölüm 9'un ayrı kapanışı olmalı.
-- `DrawnScenes.names` yalnızca Bölüm 6'ya kadar dolu; yeni bölümde dizi sınırı aşılır. Üç yeni ad, ışık ayarı ve kesim dosyası (`Tools/scene-cut`) eklenmeden bölüm açılmasın.
-- `sceneNames`, `ProcArt.ClueIcon` ve süs yerleri genişler. Cadı Dosyası'nda 9 sekme dar kalır; sekmede yalnızca numara yazsın.
-- `ProcArt.Golge`: çizim yoksa Kara Pati'ye dönüyor; `Cats/golge_sit` ve `golge_sleep` eklensin. `GameManager.Portrait` içine Feri Hanım eklensin.
-- Usta Kedi konuşmaları sabit adla yazılmasın. Veride özel bir işaret dursun; gösterirken `UstaDisplayName` ve `MasterColor` kullanılsın, Usta Kedi yoksa veya keşifteyse Minik Boo'nun yedek cümlesi gelsin.
+- Kapanış konuşmaları bölümün verisinde durur (`Chapter.epilogue`, `thanks`); `PlayEpilogue` onları oynatır, sonra yeni bölümü açar. Bölümün ilk sözü (`Chapter.opening`) bir kez duyulur ve `open_<bölüm>` ipucuyla hatırlanır. Eski kapanışı görmüş 48 görevlik kayıt onu yeniden görmez, yalnızca Bölüm 7'nin ilk sözünü duyar.
+- Sahneler `DrawnScenes` içinde `harbor`, `wreck`, `lighthouse` adıyla kurulur; kesim dosyaları `Tools/scene-cut` altında. Resmi değişmeyen görevlerin (düdük, ışığı çevirme) yeri kesim dosyasındaki `spots` listesinden gelir.
+- Cadı Dosyası'nın 9 sekmesi iki sıra oldu, Bölümler sayfası kayıyor.
+- Feri Hanım'ın konuşma resmi mektubu alana kadar üzgün, sonra güler yüzlü.
+- Usta Kedi'nin sözü olan görevde `booLine` doludur: ad ve renk `UstaDisplayName` ile `MasterColor`'dan gelir, Usta Kedi yoksa veya keşifteyse Minik Boo kendi cümlesini söyler.
 - Yeni metinler `L.N` ile yazılır, `Lang/strings.csv` dosyasına Türkçe ve İngilizce eklenir.
 
 ### İş sırası
@@ -319,8 +319,8 @@ Yarım kalan iş kaydedilmez, kayıt biçimine yeni alan gerekmez.
 3. **Karar noktası:** Kullanıcı Bölüm 1'i dener. Beğenilmezse burada durulur.
 4. Bölüm 2-6'ya yayma (yapıldı, Deniz henüz denemedi).
 5. Gölge'nin kendi konuşma resmi.
-6. Bölüm 7: önce çizimler, sonra sahne, metin ve kayıt denemesi.
-7. Bölüm 8 ve 9 aynı sırayla.
+6. Bölüm 7: önce çizimler, sonra sahne, metin ve kayıt denemesi (yapıldı).
+7. Bölüm 8 ve 9 aynı sırayla (yapıldı).
 
 **Denenecekler:** yarıda çıkma, çift dokunma, tam yeten mühür, atla, eski kayıt (48 görev), Usta Kedisi olmayan, siyah Usta Kedili ve Ustası keşifte olan oyuncu, İngilizce metin taşması.
 

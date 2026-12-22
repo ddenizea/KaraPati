@@ -7,7 +7,8 @@ namespace KaraPati
     public class ChapterPanel : MonoBehaviour
     {
         GameManager GM => GameManager.I;
-        RectTransform panel, list;
+        const float RowH = 238f;
+        RectTransform panel, list, view;
 
         public bool IsOpen => gameObject.activeSelf;
 
@@ -22,6 +23,9 @@ namespace KaraPati
                 case 2: return ProcArt.Scarecrow;
                 case 3: return ProcArt.Ghost(5);
                 case 4: return ProcArt.GhostCat;
+                case 6: return ProcArt.Customer("pus", false);
+                case 7: return ProcArt.Folk("crew_1");
+                case 8: return ProcArt.Folk("feri_sad");
                 default: tint = ProcArt.HasGolge ? Color.white : new Color(0.62f, 0.5f, 0.82f); return ProcArt.Golge(false);
             }
         }
@@ -49,8 +53,21 @@ namespace KaraPati
             var close = UIKit.Btn("Close", panel, "X", new Color(0.75f, 0.3f, 0.35f), Close, 44);
             ((RectTransform)close.transform).Anchor(new Vector2(1f, 1f), new Vector2(1f, 1f)).At(new Vector2(-24f, -24f), new Vector2(90f, 90f));
 
-            list = UIKit.Rect("List", panel);
-            UIKit.Stretch(list, 30f, 30f, 130f, 30f);
+            // the chapters scroll: there are more than fit on one page
+            view = UIKit.Rect("View", panel);
+            UIKit.Stretch(view, 30f, 30f, 130f, 30f);
+            view.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.001f);   // catches drags between cards
+            view.gameObject.AddComponent<RectMask2D>();
+            var sr = view.gameObject.AddComponent<ScrollRect>();
+            sr.horizontal = false;
+            sr.vertical = true;
+            sr.movementType = ScrollRect.MovementType.Elastic;
+            sr.scrollSensitivity = 30f;
+            list = UIKit.Rect("List", view);
+            list.anchorMin = new Vector2(0f, 1f);
+            list.anchorMax = new Vector2(1f, 1f);
+            list.pivot = new Vector2(0.5f, 1f);
+            sr.content = list;
             gameObject.SetActive(false);
         }
 
@@ -60,6 +77,10 @@ namespace KaraPati
             gameObject.SetActive(true);
             transform.SetAsLastSibling();
             Fill();
+            // the chapter in progress is in sight, with the finished ones above it
+            float high = Story.Chapters.Length * RowH, page = 1600f - 160f;
+            list.sizeDelta = new Vector2(0f, high);
+            list.anchoredPosition = new Vector2(0f, Mathf.Clamp((Story.CurrentChapter(GM.TasksDone) + 1.5f) * RowH - page, 0f, Mathf.Max(0f, high - page)));
             Tween.Pop(panel, 0.3f);
         }
 
@@ -87,7 +108,7 @@ namespace KaraPati
                 rt.anchorMin = new Vector2(0f, 1f);
                 rt.anchorMax = new Vector2(1f, 1f);
                 rt.pivot = new Vector2(0.5f, 1f);
-                rt.anchoredPosition = new Vector2(0f, -ch * 238f);
+                rt.anchoredPosition = new Vector2(0f, -ch * RowH);
                 rt.sizeDelta = new Vector2(0f, 222f);
                 card.raycastTarget = true;
                 var btn = card.gameObject.AddComponent<Button>();
@@ -111,7 +132,11 @@ namespace KaraPati
                 // title + status
                 var name = UIKit.Txt("Name", rt, locked ? L.F("{0}. Bölüm: ???", ch + 1) : chapter.name, 36, ink, TextAnchor.MiddleLeft, false);
                 name.fontStyle = FontStyle.Bold;
-                name.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(214f, -22f), new Vector2(560f, 50f));
+                name.resizeTextForBestFit = true;   // a long name shrinks, the status stands beside it
+                name.resizeTextMinSize = 24;
+                name.resizeTextMaxSize = 36;
+                name.verticalOverflow = VerticalWrapMode.Truncate;   // without a limit it would take a second line instead
+                name.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(214f, -22f), new Vector2(500f, 50f));
                 name.rectTransform.pivot = new Vector2(0f, 1f);
                 name.rectTransform.anchoredPosition = new Vector2(214f, -22f);
 

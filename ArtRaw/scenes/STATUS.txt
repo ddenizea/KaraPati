@@ -103,3 +103,42 @@ Photo halves: parts/photo_left.png and photo_right.png come from ONE drawing cut
 Clue icons (256x256): c7_pul, c7_foto, c7_harita, c8_liste, c8_saat, c8_yarimfoto, c9_duvar, c9_mektup, c9_tac.
 Boat cushion: props/master_cushion.png. Golge: golge_sit.png, golge_sleep.png.
 LIGHTHOUSE: ch9 is the reference (teal/cream stripes, teal dome, glass lamp room, stone arch door). The tower in ch8 and the silhouette in ch7 were redrawn to match and placed into chN_before.png only inside the tower area; originals: raw79/kp_s8_b3.png, kp_s7_b3.png, new drawings: raw79/kp_s8_t1.png, kp_s7_t1.png. Stamp c7_pul, the toy in find/post_office.png and the third bottle of parts/potion_basket.png (now green) are recoloured; originals: raw79/c7_pul_red.png, kp_f_post2.png, potion_basket_pink.png.
+
+--- Bolum 2-5 el isi parcalari (props\) ---
+Hepsi bitti: firefly 160x160, garden_valve 208x208 (cark, merkez tuval ortasi), garden_valve_pipe 177x208,
+chest_closed 334x286, chest_chain 334x124, note_bottle, cellar_lock 81x110, town_clock_big 700x700,
+town_hand_minute_big 98x361, town_hand_hour_big 118x238, ktower_map_big + ktower_mapblank_big 700x757, town_basin_big 1020x940.
+Ibreler: pim eski town_hand ile ayni oranda (alttan 1/6 yukseklik), yukari bakar, 700'luk kadrana 1:1.
+Cark boru flansinin ortasina: boru resminde merkez x 0.50, y yaklasik 0.43. Sahnede (ch3, 1254) cark merkezi yaklasik 676,749.
+Kilit plakasi (ch2, 1254): merkez yaklasik 369,550, genislik 30. Sandik: merkez x 355, alt y 915, genislik 182.
+Harita: iki dosyanin cercevesi ayni, eski 670x725 resimle ayni oran.
+Unity'de denenmedi.
+
+==================== DUZELTMELER (UI incelemesi) ====================
+Eski sahneler ve kesitler: v2\ (degismeden). Yeni dosyalar ayni adla: chN_before/after/mid/sail ve cut\. ch5 degismedi.
+Koordinatlar 1254'luk sahne pikseli. BEFORE + kesitler = AFTER; kutularin disinda 0 fark (ch2,3,4,6,7,8,9).
+BEFORE degisen: ch2 (raf arkasi tugla), ch3 (cicek kasasi alt cizgisi), ch4 (dere kenari taslari), ch9 (merdiven diregi). BEFORE ayni: ch6, ch7, ch8.
+Yeni kesit kutulari:
+  ch2 kavanoz 808,293,1041,528 | ch4 k_kopru 172,806,413,947 | ch6 d_kopru 380,643,634,761
+  ch7 l_mektup 655,584,749,657 | l_tekne 807,879,1074,949 (yalniz esyalar) | l_halat 541,879,1125,1040
+  ch8 y_baglama 625,905,894,1082
+  ch9 f_basamak 658,886,808,974 | f_foto 665,555,706,630 | f_mektup 722,631,768,672
+  ch3 kutulari ayni; b_cicek, b_bal, b_fener icerigi degisti.
+Parcalar (props\, merkez / sahnedeki boyut):
+  town_plank1 283,891 58x74 | 2 333,894 58x79 | 3 383,916 58x87
+  realm_crystal1 483,681 49x83 | 2 524,681 49x83 | 3 565,689 49x91
+  realm_cushion 901,800 183x74
+  garden_hat 208x155, sahnede genislik 104, tam sapka (kenari kapali)
+  lighthouse_photo 685,592 51x85
+  lighthouse_step (ucu icin tek resim) 695,958 | 733,928 | 770,897; gorunen boyut 74x21
+  harbor_letter1-3 188x155; merkez 677,602 | 727,602 | 702,641; mektup genisligi 45
+  harbor_boat, harbor_boatempty, harbor_boatfront, harbor_boatrings: hepsi 396x164, ayni tuval, sol ust kose 726,868.
+     Sira: rings, boat, kediler, front. Kara Pati: fenerle minder arasi x 924-993. Golge: minder, merkez x 1034, alt y 945.
+  cellar_shelf_wall 266x215 sol ust kose 800,330 | cellar_shelf_top merkez 926,388 234x79 | cellar_shelf_bottom 925,486 232x88 (aglar uzerinde)
+  cellar_shelf_done: duz raflar ve kavanozlar, saydam
+  wreck_compass_case 774x840, kadran merkezi 392,500 | wreck_compass_needle 105x363, ortasindan doner
+  wreck_view 960x960 yuvarlak (Feri galeride) | wreck_view_empty kare, Feri'siz
+  garden_valve_plate 208x208: borunun yerine. ch3'te merkez 677,758, genislik 46, cark 40.
+  bubble 96x96 gri-beyaz, yari saydam
+ONERI (sahibi Ege Oral, oyundaki dosyalara dokunulmadi): w_kure_oneri, shop_shelf_oneri, shop_rug_oneri, shop_counter_oneri.
+Unity'de denenmedi.

@@ -16,6 +16,7 @@ namespace KaraPati
         public readonly Dictionary<string, Transform> targets = new Dictionary<string, Transform>();
         public readonly Dictionary<string, Sprite> icons = new Dictionary<string, Sprite>();
         public readonly Dictionary<string, Image> patches = new Dictionary<string, Image>();   // drawn scenes: the finished picture of each task
+        public bool drawn;   // built from the drawn pictures (DrawnScenes)
         public Image golge;
         public bool byHand;   // the player has just uncovered the patch: it is simply there, without a fade
         public Action<float> tick;
@@ -67,8 +68,8 @@ namespace KaraPati
                 case 2: Garden(cs, catHook); break;
                 case 3: Town(cs, catHook); break;
                 case 4: Tower(cs, catHook); break;
-                default: Realm(cs, catHook); break;
-            }
+                case 5: Realm(cs, catHook); break;
+            }   // chapters 7-9 only exist drawn; without their pictures there is an empty night, and the buttons still do the tasks
             cs.dim = P("Dim", root, ProcArt.Rounded, cs.dimColor, Vector2.zero, SceneSize, true);
             return cs;
         }
@@ -91,6 +92,19 @@ namespace KaraPati
             cs.icons["d_kopru"] = ProcArt.Classic(Chains.Kristal, 3); cs.icons["d_fener"] = ProcArt.Lantern(true); cs.icons["d_ayna"] = ProcArt.Mirror(true);
             cs.icons["d_yol"] = ProcArt.PawPrint; cs.icons["d_yastik"] = ProcArt.Golge(true); cs.icons["d_yumak"] = ProcArt.Classic(Chains.Ag, 3);
             cs.icons["d_kafes"] = ProcArt.Cage; cs.icons["d_eve"] = ProcArt.Witch;
+            Sprite R(string id) => ProcArt.Room(id);
+            // chapter 7
+            cs.icons["l_tabela"] = R("harbor_sign"); cs.icons["l_fener"] = ProcArt.Lantern(true); cs.icons["l_postane"] = R("find_letter_shell");
+            cs.icons["l_mektup"] = R("find_letter_moon"); cs.icons["l_cam"] = R("shop_window"); cs.icons["l_ag"] = R("harbor_l_ag");
+            cs.icons["l_tekne"] = R("harbor_boat"); cs.icons["l_halat"] = ProcArt.Customer("pus", false);
+            // chapter 8
+            cs.icons["y_baglama"] = R("harbor_boat"); cs.icons["y_yelken"] = R("wreck_patch"); cs.icons["y_pusula"] = R("wreck_compass");
+            cs.icons["y_defter"] = ProcArt.ClueIcon("c8_liste"); cs.icons["y_durbun"] = R("wreck_y_durbun"); cs.icons["y_duduk"] = ProcArt.Folk("crew_1");
+            cs.icons["y_sandik"] = R("wreck_chest"); cs.icons["y_taslar"] = ProcArt.PawPrint;
+            // chapter 9
+            cs.icons["f_yosun"] = ProcArt.Lock; cs.icons["f_basamak"] = ProcArt.Stairs; cs.icons["f_perde"] = ProcArt.Moon;
+            cs.icons["f_foto"] = ProcArt.ClueIcon("c8_yarimfoto"); cs.icons["f_mektup"] = R("letter_witch"); cs.icons["f_lamba"] = R("find_lens");
+            cs.icons["f_yak"] = ProcArt.Flame; cs.icons["f_isik"] = ProcArt.ClueIcon("c7_pul");
         }
 
         static void Cat(ChapterScene cs, Action<Image> hook, Vector2 pos)

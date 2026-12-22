@@ -138,7 +138,7 @@ namespace KaraPati
                 case "c5_tasma": return LoadArtCached("Icons/collar_big", "icon_collar_big") ?? Coin;
                 case "c6_oyuncak": return Mouse(false);
                 case "c6_mektup": return WitchItem("w_mektup");
-                default: return PawPrint;
+                default: return LoadArtCached("Icons/" + id, "icon_" + id) ?? PawPrint;   // chapters 7-9 have their own drawings
             }
         }
 

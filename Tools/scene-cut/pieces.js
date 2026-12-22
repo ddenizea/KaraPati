@@ -4,6 +4,7 @@
 const fs = require('fs'), path = require('path');
 const { PNG } = require(path.join(process.env.USERPROFILE, 'kk-tools-backup/kk-slicer/node_modules/pngjs'));
 const ROOMS = path.join(__dirname, '../../Assets/Resources/Rooms/'), ICONS = path.join(__dirname, '../../Assets/Resources/Icons/');
+const smooth = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 const load = f => PNG.sync.read(fs.readFileSync(f)), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const blank = (w, h) => new PNG({ width: w, height: h });
 const save = (name, p) => fs.writeFileSync(ROOMS + name + '.png', PNG.sync.write(p));
@@ -78,9 +79,7 @@ const round = (o, r) => { for (let y = 0; y < o.height; y++) for (let x = 0; x <
 
 // ---------------------------------------------------------------- cellar
 {
-  const B = room('cellar', 'kavanoz', 0), A = room('cellar', 'kavanoz', 1);
-  const jars = { jar1: [702, 155, 751, 216], jar2: [751, 155, 802, 216], jar3: [802, 155, 854, 216], jar4: [696, 262, 755, 324], jar5: [755, 262, 811, 324], jar6: [811, 262, 866, 324] };
-  const al = {}; for (const k in jars) al[k] = changed(B, A, jars[k], 34);
+  const A = room('cellar', 'kavanoz', 1);
   const flask = x => [{ r: [x - 14, 158.5, x + 13.5, 176] }, { r: [x - 16, 171, x + 16, 180] }, { e: [x, 198.5, 24.5, 18.5] }, { r: [x - 10, 178, x + 10, 190] }];
   piece('cellar_jar1', A, (x, y) => cover(flask(727.8), x, y));
   piece('cellar_jar3', A, (x, y) => cover(flask(827), x, y));
@@ -88,14 +87,6 @@ const round = (o, r) => { for (let y = 0; y < o.height; y++) for (let x = 0; x <
   piece('cellar_jar2', A, (x, y) => cover(flask(777.5), x, y));
   piece('cellar_jar4', A, (x, y) => cover([{ r: [709, 264, 740, 279] }, { r: [713, 275, 736.5, 296] }, { e: [725.2, 307.5, 27.5, 17.5] }], x, y));
   piece('cellar_jar6', A, (x, y) => cover([{ r: [816, 272, 853.5, 287] }, { r: [813, 284, 857, 293] }, { e: [835.3, 307.5, 27, 17.5] }], x, y));
-  // the shelves straight but still empty: where a jar stood the old wall is seen again
-  const E = room('cellar', 'kavanoz', 1), any = (x, y) => Math.max(...Object.values(al).map(f => f(x, y)));
-  const old = [[684, 230, 880, 208, 892, 214, 890, 262, 684, 280], { r: [800, 240, 850, 276] }, [684, 318, 878, 291, 892, 298, 890, 350, 684, 350]];
-  const box = [690, 150, 870, 325], q0 = (245 * 1020 + 780) * 4, wall = [0, 1, 2].map(c => A.data[q0 + c]);
-  for (let y = box[1]; y < box[3]; y++) for (let x = box[0]; x < box[2]; x++) { let jar = 0; for (let b = -4; b <= 4; b += 2) for (let a = -4; a <= 4; a += 2) if (y < 218 && y + b < 218 || y > 230) jar = Math.max(jar, any(x + a, y + b)); if (!jar || y > 213 && y < 230 || y > 320) continue;
-    const i = (y * 1020 + x) * 4; for (let c = 0; c < 3; c++) E.data[i + c] = cover(old, x, y) > 0 ? wall[c] : B.data[i + c]; }
-  const p = cuts('cellar').find(q => q.id === 'kavanoz'), cut = load(ROOMS + 'cellar_kavanoz.png'), px = Math.round(p.x + 510 - p.w / 2), py = Math.round(470 - p.y - p.h / 2);
-  piece('cellar_shelves', E, (x, y) => x < px || y < py || x >= px + p.w || y >= py + p.h ? 0 : cut.data[((y - py) * cut.width + x - px) * 4 + 3] / 255);
 }
 {
   const A = room('cellar', 'ayna', 1), glass = { e: [422, 290, 40, 59] };
@@ -104,55 +95,17 @@ const round = (o, r) => { for (let y = 0; y < o.height; y++) for (let x = 0; x <
   piece('cellar_shard2', A, both([441, 225, 480, 225, 480, 360, 400, 360, 407, 328, 405, 311, 433, 285, 424, 268, 433, 253, 436, 238]), [370, 220, 480, 360]);
   piece('cellar_shard3', A, both([370, 322, 394, 308, 405, 311, 407, 328, 400, 360, 370, 360]), [370, 220, 480, 360]);
 }
-{
-  const B = room('cellar', 'zincir', 0);
-  piece('cellar_chest', B, (x, y) => cover([[185, 590, 192, 581, 205, 577, 225, 577, 240, 578, 305, 574, 318, 575, 330, 580, 340, 590, 347, 610, 349, 625, 347, 640, 345, 662, 347, 680, 346, 692, 342, 699, 330, 706, 225, 712, 217, 709, 194, 692, 188, 684, 187, 645, 184, 630]], x, y));
-}
-// ---------------------------------------------------------------- garden
-{
-  const A = room('garden', 'b_korkuluk', 1);
-  piece('garden_hat', A, (x, y) => cover([[388, 402, 393, 395, 407, 387, 417, 384, 427, 386, 440, 400, 454, 412, 470, 414, 484, 420, 487, 427, 483, 433, 469, 438, 464, 433, 461, 426, 445, 425, 429, 431, 414, 438, 405, 445, 402, 452, 394, 452, 388, 448, 389, 442, 395, 434, 404, 427, 407, 422, 408, 407, 397, 407]], x, y));
-}
 // ---------------------------------------------------------------- town
-{
-  const A = room('town', 'k_kopru', 1), deck = [150, 694, 170, 682, 185, 674, 200, 667.5, 222, 664, 236, 665, 248, 667.5, 262, 671, 276, 677, 288, 684, 299, 692, 299, 737, 288, 730, 268, 722, 248, 716.5, 226, 715, 200, 717, 180, 724, 164, 731, 150, 738];
-  [[153, 201], [201, 250], [250, 298]].forEach(([a, b], i) => piece('town_plank' + (i + 1), A, (x, y) => Math.min(cover([deck], x, y), x >= a && x < b ? 1 : 0)));
-}
 {
   const A = room('town', 'k_tezgah', 1);
   piece('town_awning', A, (x, y) => cover([[763, 555, 900, 555, 935.5, 596, 939, 607, 934, 625, 920, 629, 905, 625, 876, 629, 853, 624, 830, 629, 808, 624, 788, 629, 765, 624, 745, 629, 728, 622, 724, 609, 728, 596]], x, y));
   piece('town_cloth', A, (x, y) => cover([[765, 694, 901, 694, 901, 736, 893, 735, 885, 738, 872, 740.5, 860, 738, 850, 734, 842, 738, 830, 741, 818, 738, 809, 734, 803, 737, 789, 740.5, 777, 738, 765, 735]], x, y));
   piece('town_pumpkin', A, (x, y) => cover([{ e: [778, 673.5, 28, 20.5] }, [771, 658, 772, 645, 776, 641, 785, 641, 788, 645, 787, 660]], x, y));
 }
-{ // the clock face close up: the hands are taken off with the face's own right-hand side turned round
-  const A = room('town', 'k_saat', 1), cx = 513.2, cy = 331.8, F = blank(1020, 940); A.data.copy(F.data);
-  const at = (x, y, c) => { const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b, q = (X, Y) => A.data[(Y * 1020 + X) * 4 + c]; return (q(a, b) * (1 - u) + q(a + 1, b) * u) * (1 - v) + (q(a, b + 1) * (1 - u) + q(a + 1, b + 1) * u) * v; };
-  const hand = [[cx - 9, 282, cx + 9, 282, cx + 9, 325, cx + 8, 340, cx - 8, 340, cx - 9, 325]];
-  for (let y = 270; y < 345; y++) for (let x = 495; x < 530; x++) { const k = cover(hand, x, y); if (!k) continue; const dx = x + .5 - cx, dy = y + .5 - cy; const r = Math.hypot(dx, dy); let X = cx - dy, Y = cy + dx; if (r < 12) { X = cx + 24; Y = cy + 14; } for (let c = 0; c < 3; c++) F.data[(y * 1020 + x) * 4 + c] = at(X - .5, Y - .5, c) * k + F.data[(y * 1020 + x) * 4 + c] * (1 - k); }
-  const crop = [cx - 53, cy - 53, 106, 106]; save('town_clock', round(big(F, crop, 460, 460), 224));
-  const h = big(A, crop, 460, 460), f = big(F, crop, 460, 460), o = blank(84, 240);   // the pin sits 42 from the left, 200 from the top
-  for (let y = 0; y < 240; y++) for (let x = 0; x < 84; x++) { const i = ((y + 30) * 460 + x + 188) * 4, j = (y * 84 + x) * 4; const d = f.data[i] + f.data[i + 1] - h.data[i] - h.data[i + 1]; for (let c = 0; c < 3; c++) o.data[j + c] = Math.min(h.data[i + c], [66, 22, 22][c]); o.data[j + 3] = y < 14 ? 0 : clamp((d - 60) / 200, 0, 1) * 255; }
-  save('town_hand', o);
-}
-{ // the drained basin, seen a little more from above: only the rows of the hollow are stretched
-  const B = room('town', 'k_cesme', 0), x0 = 399, w = 226, W = 1020, rate = y => 4.5 + 10.5 * Math.exp(-(((y - 661) / 9) ** 2)), rows = [];
-  let v = 586; while (v < 757) { rows.push(v - .5); v += 1 / rate(v); }
-  const o = big(B, [x0, 0, w, 1], W, rows.length, j => rows[j]); save('town_basin', o); console.log('town_basin', W, rows.length);
-}
 // ---------------------------------------------------------------- tower
 {
   const A = room('ktower', 't_merdiven', 1);
   [[239, 511.5, 293.5, 535], [266, 541.5, 319.5, 565.5], [290.5, 571, 346.5, 595], [317, 602, 375, 627]].forEach((r, i) => { const c = 5, [a, b, d, e] = r; piece('ktower_step' + (i + 1), A, (x, y) => cover([[a + c, b, d - c, b, d, b + c, d, e - c, d - c, e, a + c, e, a, e - c, a, b + c]], x, y)); });
-}
-{ // the star map close up, with and without the cat
-  const A = room('ktower', 't_harita', 1), crop = [264, 238, 134, 145], M = big(A, crop, 670, 725), E = blank(670, 725); M.data.copy(E.data);
-  const gold = new Uint8Array(670 * 725);
-  const sky = [140, 114, 522, 114, 550, 140, 550, 570, 522, 594, 145, 594, 112, 568, 112, 140], rim = [52, 28, 620, 28, 636, 50, 636, 660, 620, 682, 50, 682, 32, 660, 32, 50];
-  for (let y = 80; y < 650; y++) for (let x = 75; x < 595; x++) { const i = (y * 670 + x) * 4; if (inside(sky, x, y) > 12 && M.data[i] + M.data[i + 1] > 150) for (let b = -7; b <= 7; b++) for (let a = -7; a <= 7; a++) if (inside(sky, x + a, y + b) > 4) gold[(y + b) * 670 + x + a] = 1; }
-  const near = (x, y) => { let s = [0, 0, 0], n = 0; for (let r = 4; r < 60 && n < 40; r += 4) for (let a = 0; a < 16; a++) { const X = Math.round(x + Math.cos(a * .393) * r), Y = Math.round(y + Math.sin(a * .393) * r); if (inside(sky, X, Y) < 6 || gold[Y * 670 + X]) continue; const i = (Y * 670 + X) * 4; for (let c = 0; c < 3; c++) s[c] += M.data[i + c]; n++; } return s.map(v => v / n); };
-  for (let y = 80; y < 650; y++) for (let x = 75; x < 595; x++) if (gold[y * 670 + x]) { const s = near(x, y); for (let c = 0; c < 3; c++) E.data[(y * 670 + x) * 4 + c] = s[c]; }
-  for (const m of [M, E]) for (let y = 0; y < 725; y++) for (let x = 0; x < 670; x++) m.data[(y * 670 + x) * 4 + 3] = cover([rim], x, y) * 255;
-  save('ktower_map', M); save('ktower_mapblank', E);
 }
 { // what the telescope shows: the moon, and in it the cage with the witch
   const G = load(ROOMS + 'garden_bg.png'), R = load(ROOMS + 'realm_bg.png'), N = 480, o = blank(N, N), sky = (100 * 1020 + 400) * 4;
@@ -166,18 +119,97 @@ const round = (o, r) => { for (let y = 0; y < o.height; y++) for (let x = 0; x <
 }
 // ---------------------------------------------------------------- realm
 {
-  const A = room('realm', 'd_kopru', 1), arch = [340, 503, 353, 498.5, 366, 495, 378, 491.5, 392, 489.5, 408, 488.5, 424, 489.5, 440, 492, 452, 495, 466, 499, 478, 504, 478, 567, 466, 561.5, 452, 557.5, 440, 555.5, 424, 553, 408, 552.5, 392, 553, 378, 555.5, 366, 558.5, 353, 563, 340, 568];
-  [[351, 391], [391, 431], [431, 471]].forEach(([a, b], i) => piece('realm_crystal' + (i + 1), A, (x, y) => Math.min(cover([arch], x, y), x >= a && x < b ? 1 : 0)));
-}
-{
   const A = room('realm', 'd_ayna', 1), cutOf = (g, p) => (x, y) => Math.min(cover([{ e: [g[0], g[1], g[2] - 2, g[3] - 3] }], x, y), cover([p], x, y));
   piece('realm_shard1', A, cutOf([267, 120, 37, 53], [274, 81, 288, 60, 320, 60, 320, 180, 272, 180, 269, 157, 262, 139, 274, 111, 284, 103, 283, 93]), [200, 30, 330, 200]);
   piece('realm_shard2', A, cutOf([233, 343, 32, 43], [214, 312, 260, 280, 262, 330, 247, 342, 240, 355, 226, 353, 225, 336, 216, 329]), [180, 290, 280, 400]);
   piece('realm_shard3', A, cutOf([767, 183, 37, 53], [741, 145, 752, 172, 767, 177, 778, 204, 790, 197, 806, 184, 820, 120, 740, 110]), [700, 100, 830, 260]);
 }
 {
-  const B = room('realm', 'd_yastik', 0), A = room('realm', 'd_yastik', 1); piece('realm_cushion', A, changed(B, A, [682, 590, 848, 654], 40), [682, 590, 848, 654]);
-}
-{
   const B = room('realm', 'd_yumak', 0), A = room('realm', 'd_yumak', 1); piece('realm_yarn', A, changed(B, A, [565, 710, 680, 790], 62), [565, 710, 680, 790]);
+}
+// ================================================================ chapters 7-9
+// smaller, every new pixel the mean of what lies under it (colour times alpha, so clear pixels add no dark rim)
+function fit(s, W, H, crop = [0, 0, s.width, s.height]) {
+  const o = blank(W, H), kx = crop[2] / W, ky = crop[3] / H, N = Math.max(2, Math.ceil(Math.max(kx, ky) * 2));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const v = [0, 0, 0]; let al = 0;
+    for (let b = 0; b < N; b++) for (let a = 0; a < N; a++) {
+      const X = Math.floor(crop[0] + (x + (a + .5) / N) * kx), Y = Math.floor(crop[1] + (y + (b + .5) / N) * ky); if (X < 0 || Y < 0 || X >= s.width || Y >= s.height) continue;
+      const i = (Y * s.width + X) * 4, q = s.data[i + 3] / 255; al += q; for (let c = 0; c < 3; c++) v[c] += s.data[i + c] * q;
+    }
+    const j = (y * W + x) * 4; if (al > 0) for (let c = 0; c < 3; c++) o.data[j + c] = Math.round(v[c] / al); o.data[j + 3] = Math.round(al / (N * N) * 255);
+  }
+  return o;
+}
+const RAW = path.join(__dirname, '../../ArtRaw/scenes/'), FOLK = path.join(__dirname, '../../Assets/Resources/Customers/');
+const put = (dir, name, p) => fs.writeFileSync(dir + name + '.png', PNG.sync.write(p));
+const tall = (s, h) => fit(s, Math.round(s.width * h / s.height), h), wide = (s, w) => fit(s, w, Math.round(s.height * w / s.width));
+// points read off a picture enlarged z times whose corner is (x0, y0)
+const at = (x0, y0, z, p) => p.map((v, i) => v / z + (i % 2 ? y0 : x0));
+// ---------------------------------------------------------------- harbour
+{
+  const B = room('harbor', 'l_tabela', 0), A = room('harbor', 'l_tabela', 1);
+  const arrow = at(100, 370, 4, [88, 190, 104, 168, 374, 167, 377, 146, 400, 136, 418, 145, 552, 262, 562, 280, 552, 300, 422, 417, 398, 428, 374, 413, 371, 404, 104, 404, 88, 382]);
+  const old = at(100, 370, 4, [78, 232, 138, 136, 170, 122, 264, 122, 304, 158, 444, 296, 468, 330, 456, 534, 430, 548, 256, 498, 186, 414, 84, 282]);
+  piece('harbor_sign', A, (x, y) => cover([arrow], x, y));
+  // the post without a board: from whichever picture shows it there, the rest runs on from above and below
+  const P = blank(1020, 940), free = new Uint8Array(1020 * 940), box = [112, 390, 250, 515];
+  for (let y = 380; y < 525; y++) for (let x = 105; x < 260; x++) {
+    const i = (y * 1020 + x) * 4, s = inside(old, x + .5, y + .5) < -2 ? B : inside(arrow, x + .5, y + .5) < -2 ? A : null; if (!s) continue;
+    free[y * 1020 + x] = 1; for (let c = 0; c < 4; c++) P.data[i + c] = s.data[i + c];
+  }
+  for (let x = 105; x < 260; x++) for (let y = 381; y < 524; y++) {
+    if (free[y * 1020 + x]) continue; let a = y, b = y; while (!free[a * 1020 + x]) a--; while (!free[b * 1020 + x]) b++;
+    for (let c = 0; c < 4; c++) P.data[(y * 1020 + x) * 4 + c] = P.data[(a * 1020 + x) * 4 + c] + (P.data[(b * 1020 + x) * 4 + c] - P.data[(a * 1020 + x) * 4 + c]) * (y - a) / (b - a);
+  }
+  piece('harbor_post', P, (x, y) => clamp(inside({ r: box }, x + .5, y + .5) / 4, 0, 1), box);
+}
+{ // the things for the boat: basket and lantern are drawings of their own, the cushion is in the artist's cut
+  const C = load(RAW + 'cut/ch7_l_tekne.png'), k = 1020 / 1180;
+  put(ROOMS, 'harbor_basket', wide(load(RAW + 'parts/potion_basket.png'), 136)); put(ROOMS, 'harbor_lantern', wide(load(RAW + 'parts/hand_lantern.png'), 64));
+  for (const [n, x0, x1] of [['basket', 800, 886], ['lantern', 886, 940], ['cushion', 980, 1080]]) {
+    let a = 1e9, b = -1, c = 1e9, d = -1;
+    for (let y = 860; y < 960; y++) for (let x = x0; x < x1; x++) if (C.data[(y * C.width + x) * 4 + 3] > 8) { a = Math.min(a, x); b = Math.max(b, x + 1); c = Math.min(c, y); d = Math.max(d, y + 1); }
+    if (n === 'cushion') put(ROOMS, 'harbor_cushion', fit(C, b - a, d - c, [a, c, b - a, d - c]));
+    console.log(`harbor_${n}: ${((a + b) / 2 * k - 510).toFixed(1)}, ${(470 - ((c + d) / 2 - 98) * k).toFixed(1)}  size ${((b - a) * k).toFixed(1)}, ${((d - c) * k).toFixed(1)}`);
+  }
+}
+// ---------------------------------------------------------------- wreck
+{
+  piece('wreck_patch', room('wreck', 'y_yelken', 1), (x, y) => cover([at(860, 600, 4, [66, 245, 68, 230, 90, 226, 86, 205, 94, 188, 130, 170, 128, 145, 139, 130, 157, 130, 168, 146, 172, 160, 224, 140, 226, 110, 235, 96, 250, 94, 264, 108, 266, 122, 300, 116, 320, 129, 338, 139, 346, 158, 332, 176, 344, 224, 362, 231, 366, 250, 353, 264, 340, 264, 332, 290, 328, 331, 303, 336, 290, 320, 240, 336, 236, 365, 218, 372, 203, 361, 194, 348, 144, 362, 142, 381, 124, 388, 111, 377, 103, 348, 87, 337, 82, 322, 96, 306, 90, 271])], x, y));
+}
+piece('wreck_page', room('wreck', 'y_defter', 1), (x, y) => cover([at(220, 330, 4, [250, 178, 300, 148, 390, 140, 420, 160, 512, 318, 430, 312, 330, 336])], x, y));
+piece('wreck_chest', room('wreck', 'y_sandik', 0), (x, y) => cover([at(480, 395, 4, [32, 130, 45, 90, 75, 58, 120, 46, 490, 34, 545, 60, 590, 110, 606, 150, 612, 180, 608, 470, 590, 478, 230, 500, 172, 508, 34, 412])], x, y));
+// light has no edge: the ray gets soft sides and loses itself towards its end
+function faded(p) {
+  for (let x = 0; x < p.width; x++) {
+    let a = -1, b = -1; for (let y = 0; y < p.height; y++) if (p.data[(y * p.width + x) * 4 + 3] > 100) { if (a < 0) a = y; b = y + 1; } if (a < 0) continue;
+    const far = 1 - smooth((x / p.width - .35) / .65);
+    for (let y = 0; y < p.height; y++) { const side = 1 - Math.abs((y + .5 - (a + b) / 2) / ((b - a) / 2)); p.data[(y * p.width + x) * 4 + 3] *= far * smooth(side / .4); }
+  }
+  return p;
+}
+// ---------------------------------------------------------------- the two rooms to search, the people, the clues
+{
+  const k = 1020 / 1254, top = 90, crop = [0, top, 1254, 940 / k], R = f => load(RAW + 'find/' + f + '.png');
+  put(ROOMS, 'post_office', fit(R('post_office'), 1020, 940, crop)); put(ROOMS, 'feri_room', fit(R('feri_room'), 1020, 940, crop));
+  const all = () => 1;
+  for (const f of ['drawer', 'parcel']) { const p = fit(R('post_' + f + '_front'), 1020, 940, crop); piece('post_' + f, p, (x, y) => p.data[(y * 1020 + x) * 4 + 3] > 4 ? 1 : 0); }
+  for (const [f, x, y, w] of [['letter_moon', 590, 940, 190], ['letter_shell', 1015, 772, 170], ['letter_soot', 215, 1150, 180], ['lens', 592, 332, 110], ['wick', 725, 752, 110], ['oil', 655, 1200, 120]]) {
+    const s = R(f), h = w * s.height / s.width; put(ROOMS, 'find_' + f, wide(s, 168)); console.log(`find_${f}: ${(x * k - 510).toFixed(1)}, ${(470 - (y - top - h / 2) * k).toFixed(1)}  size ${(w * k).toFixed(1)}, ${(h * k).toFixed(1)}`);
+  }
+  for (const f of ['feri_sad', 'feri_happy', 'crew_1', 'crew_2']) put(FOLK, f, tall(load(RAW + 'char/' + f + '.png'), 256));
+  put(ROOMS, 'light_beam', faded(fit(load(RAW + 'parts/light_beam.png'), 1020, 404))); put(ROOMS, 'letter_witch', wide(load(RAW + 'parts/letter_star.png'), 256));
+  for (const f of fs.readdirSync(RAW + 'clue')) fs.copyFileSync(RAW + 'clue/' + f, ICONS + f);
+}
+// ---------------------------------------------------------------- small drawings of chapters 2-5 (ArtRaw/scenes/props), as they are or a bit smaller
+{
+  const PROPS = RAW + 'props/', take = f => load(PROPS + f + '.png');
+  for (const [name, file] of [['firefly'], ['garden_valve'], ['cellar_chestclosed', 'chest_closed'], ['cellar_chain', 'chest_chain'], ['note_bottle'], ['cellar_lock'],
+    ['town_clock', 'town_clock_big'], ['town_hour', 'town_hand_hour_big'], ['town_minute', 'town_hand_minute_big'], ['town_basin', 'town_basin_big'],
+    ['garden_valveplate', 'garden_valve_plate'], ['garden_hat'], ['bubble'], ['cellar_shelfwall', 'cellar_shelf_wall'], ['cellar_shelftop', 'cellar_shelf_top'], ['cellar_shelfbottom', 'cellar_shelf_bottom'],
+    ['town_plank1'], ['town_plank2'], ['town_plank3'], ['realm_crystal1'], ['realm_crystal2'], ['realm_crystal3'], ['realm_cushion'], ['harbor_letter1'], ['harbor_letter2'], ['harbor_letter3'],
+    ['harbor_boat'], ['harbor_boatempty'], ['harbor_boatfront'], ['harbor_boatrings'], ['lighthouse_step'], ['lighthouse_photo'], ['wreck_needle', 'wreck_compass_needle']]) save(name, take(file || name));
+  save('wreck_compass', fit(take('wreck_compass_case'), 516, 560)); save('wreck_view', round(fit(take('wreck_view'), 480, 480), 238)); save('wreck_viewempty', round(fit(take('wreck_view_empty'), 480, 480), 238));
+  for (const n of ['ktower_map', 'ktower_mapblank']) save(n, fit(take(n + '_big'), 700, 756));   // sides that can be divided by four compress well
 }

@@ -62,7 +62,7 @@ namespace KaraPati
             if (action) return;
             var task = idx == GM.TasksDone && idx < Story.TotalTasks ? Story.TaskAt(idx) : null;
             // without the drawn pictures there is nothing to work on: the button alone does it
-            bool drawn = view == 0 ? shopArt : extra[view] != null && task != null && extra[view].patches.ContainsKey(task.id);
+            bool drawn = view == 0 ? shopArt : extra[view] != null && task != null && extra[view].drawn && extra[view].targets.ContainsKey(task.id);
             var def = task != null && task.kind != TaskKind.Tap && drawn ? TaskActions.Get(task.id) : null;
             if (def == null || GM.Stamps < task.cost) { GM.DoTask(idx); return; }   // DoTask also says how many seals are missing
             if (GM.StoryTalking) return;   // let the last task finish speaking
@@ -272,14 +272,14 @@ namespace KaraPati
                     Tween.Run(0.15f + i * 0.08f, t => { }, () => { if (!img) return; Tween.Pop(img.transform, 0.3f); Sfx.Play("pop", 1f + n * 0.06f, 0.6f); });
                 }
                 // and a crumpled note slips out from behind
-                var note = Part("Note", s.play, ProcArt.ClueIcon("c1_not"), Color.clear, new Vector2(400f, 150f), new Vector2(80f, 80f));
+                var note = Part("Note", s.play, ProcArt.ClueIcon("c1_not"), Color.clear, new Vector2(330f, 100f), new Vector2(80f, 80f));
                 note.transform.SetAsFirstSibling();
                 Tween.Run(1f, t =>
                 {
                     if (!note) return;
                     float k = Mathf.Clamp01((t - 0.35f) / 0.65f);
                     note.color = new Color(1f, 1f, 1f, k > 0f ? 1f : 0f);
-                    note.rectTransform.anchoredPosition = new Vector2(400f + Mathf.Sin(k * 9f) * 16f, Mathf.Lerp(120f, -20f, k * k));
+                    note.rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(330f, 410f, k) + Mathf.Sin(k * 9f) * 16f, Mathf.Lerp(100f, -396f, k * k));
                     note.rectTransform.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(k * 9f) * 18f);
                 });
             };
@@ -412,7 +412,7 @@ namespace KaraPati
             };
         }
 
-        static void Heart(RectTransform layer, Vector2 at)
+        public static void Heart(RectTransform layer, Vector2 at)
         {
             var img = UIKit.ImgArt("Heart", layer, ProcArt.Heart, Color.white);
             var rt = img.rectTransform;

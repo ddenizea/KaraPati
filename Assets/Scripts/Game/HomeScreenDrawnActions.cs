@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace KaraPati
 {
     /// <summary>
-    /// The hands-on tasks of chapters 2-6. Every task has its finished picture (the patch of DrawnScenes); the action
+    /// The hands-on tasks of chapters 2-9. Every task has its finished picture (the patch of DrawnScenes); the action
     /// brings it out: under the finger (rub, trace), around a touched place, or as a whole at the end.
     /// Loose pieces and close-ups are cut from our own scene pictures by Tools/scene-cut/pieces.js.
     /// </summary>
@@ -13,7 +13,7 @@ namespace KaraPati
         void SetDrawnStage(string id, TaskActionDef def, ActionStage s)
         {
             var cs = extra[view];
-            var patch = cs.patches[id];
+            if (!cs.patches.TryGetValue(id, out var patch)) { StageLight(s, def); return; }   // no picture changes, only the light turns
 
             // right above the still hidden patch, so later things (cat, lights, veil) stay in front of it
             var rt = UIKit.Rect("Reveal", patch.transform.parent);
@@ -30,7 +30,7 @@ namespace KaraPati
                 s.onStep = (i, n) =>
                 {
                     Vector2 mid = def.openAt != null ? def.openAt[i] : def.spots[i];
-                    Tween.Run(0.35f, t => { if (reveal) reveal.Open(mid, def.open * t); });
+                    Tween.Run(0.35f, t => { if (reveal) reveal.Open(mid, def.open * t, def.soft); });
                 };
             if (def.pieces != null)
             {
@@ -42,13 +42,13 @@ namespace KaraPati
 
             switch (id)
             {
-                case "kapi": case "d_kafes": StageKey(s, def); break;
+                case "kapi": case "d_kafes": StageKey(s, def, patch); break;
                 case "kavanoz": StageJars(s, patch); break;
                 case "zincir": StageChains(s, def); break;
                 case "b_cesme": StageValve(s, def, patch); break;
                 case "b_fener": StageFireflies(s, def); break;
                 case "b_kadran": StageDial(s, def); break;
-                case "k_cesme": StageFountain(s); break;
+                case "k_cesme": StageSearch(s, "bubble"); break;
                 case "k_ev": s.onStep = (i, n) => Shine(s.play, def.spots[i], 260f, new Color(1f, 0.85f, 0.45f)); break;
                 case "k_saat": StageClock(s, patch); break;
                 case "t_kitap": StageBooks(s, def); break;
@@ -60,6 +60,16 @@ namespace KaraPati
                 case "d_ayna": StageShards(s, def); break;
                 case "d_yastik": StageCushion(s); break;
                 case "d_yumak": StageYarn(s, def); break;
+                case "l_tabela": StageSign(s, def, patch); break;
+                case "l_tekne": StageLoad(s, def); break;
+                case "l_postane": StageSearch(s, "stamp"); break;
+                case "y_pusula": StageCompass(s, def, patch); break;
+                case "y_defter": StageLog(s); break;
+                case "y_durbun": StageSpyglass(s, def); break;
+                case "y_sandik": StagePostChest(s, def); break;
+                case "f_foto": StagePhoto(s); break;
+                case "f_lamba": StageSearch(s, "ready"); break;
+                case "f_yak": StageLamp(s, def); break;
             }
         }
 
@@ -98,6 +108,16 @@ namespace KaraPati
             return rt;
         }
 
+        /// <summary>The brass ring around a round view of 480.</summary>
+        static void LensRim(RectTransform view)
+        {
+            var ink = new Color(0.2f, 0.07f, 0.06f);
+            Part("RimOut", view, ProcArt.Circle, ink, Vector2.zero, new Vector2(582f, 582f));
+            Part("Rim", view, ProcArt.Circle, new Color(0.93f, 0.62f, 0.2f), Vector2.zero, new Vector2(564f, 564f));
+            Part("RimLight", view, ProcArt.Circle, new Color(1f, 0.8f, 0.42f), Vector2.zero, new Vector2(534f, 534f));
+            Part("RimIn", view, ProcArt.Circle, ink, Vector2.zero, new Vector2(498f, 498f));
+        }
+
         static void CloseUpBack(RectTransform rt, Vector2 place, Image dark)
         {
             Tween.Run(0.35f, t =>
@@ -111,31 +131,55 @@ namespace KaraPati
         }
 
         // ------------------------------------------------------------------ chapter 2
-        void StageKey(ActionStage s, TaskActionDef def)
+        void StageKey(ActionStage s, TaskActionDef def, Image patch)
         {
-            var key = Part("Key", s.play, ProcArt.Room("drawer_key"), Color.white, def.spots[0], new Vector2(96f, 96f));
+            var hole = patch.transform.parent.Find("Lock");   // the cellar door has its own little lock
+            var plate = hole ? Keep(hole).GetComponent<Image>() : null;
+            var key = Part("Key", s.play, ProcArt.Room("drawer_key"), Color.white, def.spots[0], new Vector2(84f, 84f));
+            key.rectTransform.pivot = new Vector2(0.2f, 0.2f);   // its bit sits in the lock, the rest turns around that
+            key.rectTransform.anchoredPosition = def.spots[0];
             Tween.Pop(key.transform, 0.3f);
             float turned = 0f;
             s.onTurn = d => { turned += d; if (key) key.rectTransform.localEulerAngles = new Vector3(0f, 0f, turned); };
             var open = s.onDone;
+            bool cage = !hole;
             s.outro = 1f;
             s.onDone = () =>
             {
                 Sfx.Play("stamp", 1.2f);
+                if (cage) Shine(s.play, patch.rectTransform.anchoredPosition, 900f, new Color(1f, 0.93f, 1f), 1f);   // the spell breaks
                 Tween.Run(0.25f, t => { if (key) key.color = new Color(1f, 1f, 1f, 1f - t); });
-                Wait(0.2f, open);
+                Wait(0.2f, () => { open(); if (plate) FadeOut(plate, 0.3f); });
             };
         }
 
         void StageJars(ActionStage s, Image patch)
         {
-            // the crooked shelves are knocked straight first, still empty
-            var layer = Part("Shelves", patch.transform.parent, ProcArt.Room("cellar_shelves"), Color.clear, new Vector2(276f, 209.5f), new Vector2(214f, 217f));
-            layer.transform.SetSiblingIndex(patch.transform.GetSiblingIndex() + 1);
-            Tween.Run(0.3f, t => { if (layer) layer.color = new Color(1f, 1f, 1f, t); });
-            FX.Burst(s.play, new Vector2(276f, 200f), new Color(0.9f, 0.82f, 0.72f), 8);
-            var tidy = leave;
-            leave = () => { tidy(); if (layer) Destroy(layer.gameObject); };
+            // the boards hang crooked; as soon as a jar is picked up they swing level (the first one laid here ends up on top)
+            var top = Under(patch, "cellar_shelftop", new Vector2(276.2f, 228.1f), new Vector2(211.2f, 71.3f)).rectTransform;
+            var low = Under(patch, "cellar_shelfbottom", new Vector2(275.3f, 139.6f), new Vector2(209.4f, 79.4f)).rectTransform;
+            Under(patch, "cellar_shelfwall", new Vector2(282.5f, 183.4f), new Vector2(240.1f, 194.1f));
+            bool level = false;
+            s.onGrab = () =>
+            {
+                if (level) return;
+                level = true;
+                Sfx.Play("stamp", 0.9f);
+                Level(top, new Vector2(268f, 236.9f), -5.8f);
+                Level(low, new Vector2(268.1f, 129.2f), -7.9f);
+                FX.Burst(s.play, new Vector2(276f, 200f), new Color(0.9f, 0.82f, 0.72f), 8);
+            };
+            static void Level(RectTransform rt, Vector2 to, float turn)
+            {
+                Vector2 from = rt.anchoredPosition;
+                Tween.Run(0.35f, t =>
+                {
+                    if (!rt) return;
+                    float e = Tween.OutBack(t);
+                    rt.anchoredPosition = Vector2.LerpUnclamped(from, to, e);
+                    rt.localEulerAngles = new Vector3(0f, 0f, turn * e);
+                });
+            }
 
             // every jar has a friend standing next to it, which jumps up after it: six jars on the floor, six on the shelves
             string[] friends = { "cellar_jar2", "cellar_jar6", "cellar_jar4" };
@@ -176,57 +220,88 @@ namespace KaraPati
 
         void StageChains(ActionStage s, TaskActionDef def)
         {
-            var chest = Part("Chest", s.play, ProcArt.Room("cellar_chest"), Color.white, new Vector2(-243.5f, -173f), new Vector2(167f, 140f));
+            // the chest without its chains is a drawing of its own; a puff hides the moment they change places
+            var chest = Part("Chest", s.play, ProcArt.Room("cellar_chestclosed"), Color.clear, new Vector2(-239.2f, -177.4f), new Vector2(164f, 140.5f));
+            var chain = Part("Chain", s.play, ProcArt.Room("cellar_chain"), Color.clear, new Vector2(-239f, -172f), new Vector2(184f, 68f));
+            chain.rectTransform.localEulerAngles = new Vector3(0f, 0f, 34f);
             var open = s.onDone;
             s.outro = 1f;
-            s.onStep = (i, n) =>
+            void Shake(float side)
             {
-                Sfx.Play("stamp", 0.9f + n * 0.25f, 0.5f);
                 var rt = chest.rectTransform;
                 Tween.Run(0.35f, t =>
                 {
                     if (!rt) return;
                     float k = Mathf.Sin(t * Mathf.PI);   // only ever bigger than the picture under it
                     rt.localScale = Vector3.one * (1f + 0.07f * k);
-                    rt.localEulerAngles = new Vector3(0f, 0f, (i == 0 ? 1f : -1f) * Mathf.Sin(t * Mathf.PI * 3f) * 1.6f * k);
+                    rt.localEulerAngles = new Vector3(0f, 0f, side * Mathf.Sin(t * Mathf.PI * 3f) * 1.6f * k);
                 }, null, Tween.Key(rt, "s"));
-                if (n >= 2) DropLinks(s.play, def.spots[i], i == 0 ? -1f : 1f);
+            }
+            s.onStep = (i, n) =>
+            {
+                Sfx.Play("stamp", 0.9f + i * 0.25f, 0.5f);
+                if (i == 0)
+                {
+                    Puff(s.play, chest.rectTransform.anchoredPosition);
+                    Wait(0.12f, () => { if (chest) { chest.color = Color.white; chain.color = Color.white; Shake(1f); DropChain(s.play, -34f, -1f); } });
+                }
+                else if (i == 1)
+                {
+                    Shake(-1f);
+                    chain.gameObject.SetActive(false);
+                    DropChain(s.play, 34f, 1f);
+                }
+                else Shake(1f);
             };
             s.onDone = () => Wait(0.35f, () =>
             {
                 Sfx.Play("whoosh", 1.2f);
+                Puff(s.play, new Vector2(-240f, -165f));
                 Tween.Run(0.25f, t => { if (chest) chest.color = new Color(1f, 1f, 1f, 1f - t); });
                 Shine(s.play, new Vector2(-243f, -150f), 360f, new Color(1f, 0.85f, 0.45f));
                 open();
             });
         }
 
-        static void DropLinks(RectTransform layer, Vector2 at, float side)
+        /// <summary>A little cloud of dust that covers something for a moment.</summary>
+        static void Puff(RectTransform layer, Vector2 at)
         {
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < 9; i++)
             {
-                var img = Part("Links", layer, ProcArt.Chain, Color.white, at, new Vector2(70f, 70f));
-                var rt = img.rectTransform;
-                var a = at + new Vector2(0f, 40f - i * 60f);
-                float spin = side * (140f + i * 90f), far = side * (70f + i * 40f);
-                Tween.Run(0.7f, t =>
+                float a = i * 0.7f;
+                Vector2 from = at + (i == 0 ? Vector2.zero : new Vector2(Mathf.Cos(a) * 62f, Mathf.Sin(a) * 46f));
+                Vector2 to = at + (from - at) * 1.5f;
+                var img = Part("Puff", layer, ProcArt.GlowSprite, Color.clear, from, new Vector2(150f, 150f));
+                Tween.Run(0.6f, t =>
                 {
-                    if (!rt) return;
-                    rt.anchoredPosition = a + new Vector2(far * t, 110f * t - 300f * t * t);
-                    rt.localEulerAngles = new Vector3(0f, 0f, spin * t);
-                    img.color = new Color(1f, 1f, 1f, Mathf.Clamp01((1f - t) * 3f));
-                }, () => { if (rt) Destroy(rt.gameObject); });
+                    if (!img) return;
+                    img.rectTransform.anchoredPosition = Vector2.Lerp(from, to, t);
+                    img.color = new Color(0.93f, 0.87f, 0.95f, t < 0.15f ? t / 0.15f : 1f - (t - 0.15f) / 0.85f);
+                }, () => { if (img) Destroy(img.gameObject); });
             }
+        }
+
+        static void DropChain(RectTransform layer, float turn, float side)
+        {
+            var img = Part("Chain", layer, ProcArt.Room("cellar_chain"), Color.white, new Vector2(-239f, -172f), new Vector2(184f, 68f));
+            var rt = img.rectTransform;
+            var a = rt.anchoredPosition;
+            Tween.Run(0.7f, t =>
+            {
+                if (!rt) return;
+                rt.anchoredPosition = a + new Vector2(side * 90f * t, 70f * t - 210f * t * t);
+                rt.localEulerAngles = new Vector3(0f, 0f, turn - side * 60f * t);
+                img.color = new Color(1f, 1f, 1f, Mathf.Clamp01((1f - t) * 3f));
+            }, () => { if (rt) Destroy(rt.gameObject); });
         }
 
         // ------------------------------------------------------------------ chapter 3
         void StageValve(ActionStage s, TaskActionDef def, Image patch)
         {
-            // the gear stands in for a drawn valve wheel
-            var valve = Part("Valve", s.play, ProcArt.Room("garden_valve") ?? ProcArt.Gear, Color.white, def.spots[0], new Vector2(104f, 104f));
-            Tween.Pop(valve.transform, 0.3f);
+            var there = patch.transform.parent.Find("Valve");
+            var valve = there ? Keep(there) : Part("Valve", s.play, ProcArt.Gear, Color.white, def.spots[0], new Vector2(64f, 64f)).rectTransform;
             float turned = 0f;
-            s.onTurn = d => { turned += d; if (valve) valve.rectTransform.localEulerAngles = new Vector3(0f, 0f, turned); };
+            s.onTurn = d => { turned += d; if (valve) valve.localEulerAngles = new Vector3(0f, 0f, turned); };
             s.outro = 1.2f;
             Vector2 mid = patch.rectTransform.anchoredPosition, half = patch.rectTransform.sizeDelta * 0.5f;
             var reveal = s.reveal;
@@ -234,7 +309,8 @@ namespace KaraPati
             {
                 // the water runs from the top bowl down
                 Sfx.Play("bubble", 0.9f);
-                Tween.Run(0.25f, t => { if (valve) valve.transform.localScale = Vector3.one * (1f - t); });
+                float a = turned, b = Mathf.Round(turned / 360f) * 360f;   // home again, as the scene shows it
+                Tween.Run(0.3f, t => { if (valve) valve.localEulerAngles = new Vector3(0f, 0f, Mathf.Lerp(a, b, t)); });
                 Tween.Run(0.9f, t => { if (reveal) reveal.Open(mid + new Vector2(0f, half.y * (1f - t)), new Vector2(half.x + 20f, (half.y + 20f) * t)); });
             };
         }
@@ -245,13 +321,19 @@ namespace KaraPati
             var yellow = new Color(0.95f, 1f, 0.5f);
             for (int i = 0; i < flies.Length; i++)
             {
-                flies[i] = Part("Firefly", s.play, ProcArt.GlowSprite, yellow, def.spots[i], new Vector2(96f, 96f)).rectTransform;
-                Part("Heart", flies[i], ProcArt.GlowSprite, Color.white, Vector2.zero, new Vector2(44f, 44f));
+                flies[i] = DrawnScenes.Firefly(s.play, def.spots[i], 76f);
                 var rt = flies[i];
                 var home = def.spots[i];
                 float phase = i * 1.7f;
                 // they dance on the spot until they are called
-                Tween.Run(600f, t => { if (rt) rt.anchoredPosition = home + new Vector2(Mathf.Sin(t * 1500f + phase) * 14f, Mathf.Sin(t * 1150f + phase) * 12f); }, null, Tween.Key(rt, "m"));
+                Tween.Run(600f, t => { if (rt) Fly(rt, home + new Vector2(Mathf.Sin(t * 900f + phase) * 24f, Mathf.Sin(t * 1350f + phase) * 14f)); }, null, Tween.Key(rt, "m"));
+            }
+            // it looks where it flies
+            static void Fly(RectTransform rt, Vector2 to)
+            {
+                float dx = to.x - rt.anchoredPosition.x;
+                if (Mathf.Abs(dx) > 0.05f) rt.localScale = new Vector3(dx < 0f ? -1f : 1f, 1f, 1f);
+                rt.anchoredPosition = to;
             }
             var tidy = leave;
             leave = () => { tidy(); foreach (var f in flies) if (f) Tween.Stop(Tween.Key(f, "m")); };
@@ -261,6 +343,7 @@ namespace KaraPati
             s.onStep = (i, n) =>
             {
                 var rt = flies[i];
+                rt.localScale = new Vector3(def.openAt[i].x < rt.anchoredPosition.x ? -1f : 1f, 1f, 1f);
                 Hop(rt, rt.anchoredPosition, def.openAt[i] - new Vector2(0f, 6f), 60f, 0.5f, () =>
                 {
                     if (!action) return;
@@ -306,7 +389,8 @@ namespace KaraPati
         }
 
         // ------------------------------------------------------------------ chapter 4
-        void StageFountain(ActionStage s)
+        /// <summary>A place searched from close up: it closes again, and the scene shows what the finds were good for.</summary>
+        void StageSearch(ActionStage s, string sound)
         {
             var find = (FindAction)action;
             var all = s.onDone;
@@ -315,7 +399,7 @@ namespace KaraPati
             {
                 if (action != find) return;
                 find.Close();
-                Wait(0.3f, () => { if (action != find) return; Sfx.Play("bubble", 0.9f); all(); });
+                Wait(0.3f, () => { if (action != find) return; Sfx.Play(sound, 0.9f); all(); });
             });
         }
 
@@ -324,14 +408,14 @@ namespace KaraPati
             Vector2 place = patch.rectTransform.anchoredPosition;
             var view = CloseUp(s, place, out var dark);
             Part("Face", view, ProcArt.Room("town_clock"), Color.white, Vector2.zero, new Vector2(500f, 500f));
-            RectTransform Hand(string name, float wide, float tall)
+            RectTransform Hand(string name, string art, float wide, float tall)
             {
-                var h = Part(name, view, ProcArt.Room("town_hand"), Color.white, Vector2.zero, new Vector2(wide, tall)).rectTransform;
+                var h = Part(name, view, ProcArt.Room(art), Color.white, Vector2.zero, new Vector2(wide, tall)).rectTransform;
                 h.pivot = new Vector2(0.5f, 40f / 240f);   // the pin
                 h.anchoredPosition = Vector2.zero;
                 return h;
             }
-            RectTransform hour = Hand("Hour", 84f, 170f), minute = Hand("Minute", 70f, 258f);
+            RectTransform hour = Hand("Hour", "town_hour", 84f, 170f), minute = Hand("Minute", "town_minute", 70f, 258f);
             void Show(float k)   // from twenty past eight, as the broken clock stood, to twelve
             {
                 if (!hour) return;
@@ -398,6 +482,7 @@ namespace KaraPati
             Vector2 place = new Vector2(134f, -32f);   // the front lens
             var view = CloseUp(s, place, out var dark);
             var size = new Vector2(480f, 480f);
+            LensRim(view);
             Part("Blur", view, ProcArt.Room("ktower_viewblur"), Color.white, Vector2.zero, size);
             var sharp = Part("Sharp", view, ProcArt.Room("ktower_view"), Color.clear, Vector2.zero, size);
             s.onProgress = k => { if (sharp) sharp.color = new Color(1f, 1f, 1f, k * k); };
@@ -449,7 +534,7 @@ namespace KaraPati
                     Tween.Run(0.2f, t => { if (rt) rt.localEulerAngles = new Vector3(0f, 0f, -115f * t); }, () =>
                     {
                         if (!rt) return;
-                        var drop = Part("Drop", s.play, ProcArt.RoundInk, new Color(0.8f, 0.45f, 1f), mouth, new Vector2(30f, 30f));
+                        var drop = Part("Drop", s.play, ProcArt.Room("bubble"), new Color(0.8f, 0.45f, 1f), mouth, new Vector2(34f, 34f));
                         var d = drop.rectTransform;
                         Vector2 a = above + new Vector2(50f, -26f);
                         Tween.Run(0.25f, t => { if (d) d.anchoredPosition = Vector2.Lerp(a, mouth, t * t); }, () =>
@@ -474,19 +559,22 @@ namespace KaraPati
         void StageGate(ActionStage s, TaskActionDef def)
         {
             var open = s.onDone;
-            s.outro = 1.3f;
+            s.outro = 1.6f;
             s.onDone = () =>
             {
                 // her paw seals it
                 open();
                 Vector2 mid = new Vector2(0f, -290f);
-                var paw = Part("Seal", s.play, ProcArt.PawPrint, new Color(1f, 0.8f, 1f), mid, new Vector2(110f, 90f));
+                var paw = Part("Seal", s.play, ProcArt.PawPrint, new Color(1f, 0.88f, 1f), mid, new Vector2(170f, 139f));
+                var line = paw.gameObject.AddComponent<Outline>();
+                line.effectColor = new Color(0.3f, 0.06f, 0.42f, 0.95f);
+                line.effectDistance = new Vector2(5f, -5f);
                 Tween.Run(0.3f, t => { if (paw) paw.transform.localScale = Vector3.one * Mathf.Lerp(2.4f, 1f, t * t); }, () =>
                 {
                     if (!paw) return;
                     Sfx.Play("stamp", 0.8f);
                     Shine(s.play, mid, 520f, new Color(0.85f, 0.5f, 1f));
-                    Tween.Run(0.8f, t => { if (paw) paw.color = new Color(1f, 0.8f, 1f, Mathf.Clamp01(2f - 2f * t)); });
+                    Tween.Run(1f, t => { if (paw) paw.color = new Color(1f, 0.88f, 1f, Mathf.Clamp01(3f - 3f * t)); });
                 });
             };
         }
@@ -494,12 +582,20 @@ namespace KaraPati
         // ------------------------------------------------------------------ chapter 6
         void StageShards(ActionStage s, TaskActionDef def)
         {
+            // glass on a pale ground: a dark line around every piece
+            foreach (var shard in s.pieces)
+            {
+                var line = shard.gameObject.AddComponent<Outline>();
+                line.effectColor = new Color(0.27f, 0.07f, 0.35f, 0.9f);
+                line.effectDistance = new Vector2(3.5f, 3.5f);
+            }
             var open = s.onStep;
             s.onStep = (i, n) =>
             {
                 // the piece melts into its mirror, and the whole glass is well again
                 open(i, n);
                 var p = s.pieces[i];
+                Destroy(p.GetComponent<Outline>());
                 Shine(s.play, def.openAt[i], 260f, new Color(0.95f, 0.85f, 1f));
                 Wait(0.3f, () => Tween.Run(0.25f, t => { if (p) p.color = new Color(1f, 1f, 1f, 1f - t); }));
             };
@@ -526,9 +622,9 @@ namespace KaraPati
                         golge.color = ChapterScenes.GolgeTint(true);
                         Tween.Punch(g, 0.07f, 0.3f);
                         Sfx.Play("meow", 0.6f, 0.5f);
-                        for (int i = 0; i < 2; i++) Heart(s.play, a + new Vector2(-50f + i * 100f, 150f));
+                        for (int i = 0; i < 2; i++) Heart(s.play, a + new Vector2(-50f + i * 100f, 250f));
                     });
-                    Hop(piece, piece.anchoredPosition, new Vector2(254f, -155.5f), 0f, 0.25f, () => { open(); Tween.Run(0.2f, t => { if (piece) piece.GetComponent<Image>().color = new Color(1f, 1f, 1f, 1f - t); }); });
+                    Hop(piece, piece.anchoredPosition, new Vector2(252.6f, -158f), 0f, 0.25f, () => { open(); Tween.Run(0.2f, t => { if (piece) piece.GetComponent<Image>().color = new Color(1f, 1f, 1f, 1f - t); }); });
                 });
             };
         }
