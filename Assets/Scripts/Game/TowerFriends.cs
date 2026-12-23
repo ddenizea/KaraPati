@@ -7,7 +7,8 @@ namespace KaraPati
     /// <summary>
     /// Best friends ("Can Dostu") visiting the Witch's Tower: up to 3 a day, a different mix each day, each on one of
     /// the open floors, drifting slowly from side to side. Tap one, or the little gift box it has put on the floor, to
-    /// get its daily gift.
+    /// get its daily gift. While only Kara Pati's own room is open there is a place for one: the next one comes when the
+    /// player comes back to the tower after taking the gift.
     /// </summary>
     public class TowerFriends : MonoBehaviour
     {
@@ -27,6 +28,7 @@ namespace KaraPati
         TowerScreen tower;
         readonly List<Visitor> visitors = new List<Visitor>();
         string shownKey = "";
+        CustomerDef alone;   // who has the one place in Kara Pati's room during this visit to the tower
 
         public void Init(TowerScreen t) { tower = t; }
 
@@ -36,6 +38,11 @@ namespace KaraPati
             if (!tower || GM == null) return;
             var guests = GM.TowerFriendsOn ? GM.BestFriendsToday(MaxVisitors) : new List<CustomerDef>();   // visits can be turned off in the decor sheet
             int open = Mathf.Max(1, GM.TowerFloorsOpen);
+            if (open == 1 && guests.Count > 1)
+            {
+                if (alone == null || !guests.Contains(alone)) alone = guests.Find(GM.FriendGiftReady) ?? guests[0];
+                guests = new List<CustomerDef> { alone };
+            }
             string key = DailyRewards.Today + "|" + open;
             foreach (var c in guests) key += "|" + c.id;
             if (key != shownKey)
@@ -45,6 +52,8 @@ namespace KaraPati
             }
             foreach (var v in visitors) v.gift.gameObject.SetActive(GM.FriendGiftReady(v.c));
         }
+
+        void OnDisable() => alone = null;
 
         void Rebuild(List<CustomerDef> guests, int open)
         {

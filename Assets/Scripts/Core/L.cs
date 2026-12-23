@@ -30,7 +30,7 @@ namespace KaraPati
         static void Ensure()
         {
             if (map != null) return;
-            lang = PlayerPrefs.GetString(PrefKey, "");
+            lang = Prefs.GetString(PrefKey, "");
             if (System.Array.IndexOf(Codes, lang) < 0)
                 lang = Application.systemLanguage == SystemLanguage.Turkish ? "tr" : "en";   // first start: the phone's language
             Load();
@@ -85,8 +85,8 @@ namespace KaraPati
         public static void SetLanguage(string code)
         {
             if (System.Array.IndexOf(Codes, code) < 0) return;
-            PlayerPrefs.SetString(PrefKey, code);
-            PlayerPrefs.Save();
+            Prefs.SetString(PrefKey, code);
+            Prefs.Save();
             map = null;
             Ensure();
         }

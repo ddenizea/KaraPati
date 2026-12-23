@@ -2712,8 +2712,8 @@ namespace KaraPati
             s.miniDay = miniDay;
             s.miniUsed = new List<int>(miniUsed);
             s.miniBest = new List<int>(miniBest);
-            PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(s));
-            PlayerPrefs.Save();
+            Prefs.SetString(SaveKey, JsonUtility.ToJson(s));
+            Prefs.Save();
         }
 
         static bool IsValidSave(string json, out SaveData s)
@@ -2727,11 +2727,11 @@ namespace KaraPati
 
         void Load()
         {
-            string json = PlayerPrefs.GetString(SaveKey, "");
+            string json = Prefs.GetString(SaveKey, "");
             // a broken or empty main save falls back to the backup copy before starting over
             if (!IsValidSave(json, out var check))
             {
-                string backup = PlayerPrefs.GetString(BackupKey, "");
+                string backup = Prefs.GetString(BackupKey, "");
                 if (IsValidSave(backup, out _))
                 {
                     Debug.LogWarning("KaraPati: ana kayıt bozuk, yedek kayıttan yükleniyor.");
@@ -2744,8 +2744,8 @@ namespace KaraPati
                 var s = JsonUtility.FromJson<SaveData>(json);
                 if (s == null || s.cells == null || s.cells.Count == 0) { NewGame(); return; }
                 // this one is good: keep a copy
-                PlayerPrefs.SetString(BackupKey, json);
-                PlayerPrefs.Save();
+                Prefs.SetString(BackupKey, json);
+                Prefs.Save();
                 Served = s.served;
                 KittenHintShown = s.kittenHint;
                 TasksDone = Mathf.Clamp(s.tasksDone, 0, Story.TotalTasks);

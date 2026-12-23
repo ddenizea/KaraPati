@@ -82,6 +82,8 @@ Assets/
     Audio/   generated WAV files
     Fonts/   Sour Gummy, Nunito, Baloo 2 (SIL Open Font License)
     Lang/    strings.csv, one column per language
+  Tests/Editor/      the tests (see below)
+Docs/                story notes and the balance sheet (DengeSayilari.md)
 ArtRaw/              the original drawing sheets
 Tools/
   make_sounds.py     sound and music generator
@@ -99,6 +101,22 @@ Tools/
 3. Press Play. Use a portrait Game view (for example 1080×1920).
 4. To build for a phone, use **KaraPati → Android APK Oluştur**.
 5. To try it in a phone browser, copy the project and run **KaraPati → Web Sürümü Oluştur** in the copy.
+
+## Tests
+
+**Window → General → Test Runner → EditMode → Run All** plays the real game: old saves are loaded, the 96 tasks are done one
+after the other, the Night Basket and the bowls meet a moved clock, and every balance number is compared with
+`Docs/DengeSayilari.md`. A run takes about six minutes. `AllTasksByFinger` does every task with a simulated finger (about
+ten minutes) and runs only when it is selected itself.
+
+The same from a command line, with the editor closed:
+
+```
+Unity.exe -batchmode -projectPath . -runTests -testPlatform EditMode -testResults results.xml -logFile test.log
+```
+
+The tests never touch your own save. While they run, `Core/Prefs.cs` gives every PlayerPrefs key another name; after a crash
+that switch is gone and there is nothing to restore. The tests are editor code, so none of this is in a build.
 
 ## Development
 

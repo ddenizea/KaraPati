@@ -221,10 +221,18 @@ namespace KaraPati.EditorTools
             Debug.Log("KaraPati: çizim önizlemesi kaydedildi -> Library/KaraPatiPreview.png");
         }
 
+        /// <summary>This menu works on the player's own save, under its real name: never while something plays or the tests run.</summary>
+        static bool SaveBusy()
+        {
+            if (Application.isPlaying) { Debug.LogWarning("KaraPati: önce Play modundan çık."); return true; }
+            if (Prefs.Testing) { Debug.LogWarning("KaraPati: testler çalışıyor, bitince tekrar dene."); return true; }
+            return false;
+        }
+
         [MenuItem("KaraPati/Kayıt/Kaydı Dosyaya Yedekle")]
         static void BackupSaveToFile()
         {
-            if (Application.isPlaying) { Debug.LogWarning("KaraPati: önce Play modundan çık."); return; }
+            if (SaveBusy()) return;
             string json = PlayerPrefs.GetString(SaveKey, "");
             if (string.IsNullOrEmpty(json)) { Debug.LogWarning("KaraPati: yedeklenecek kayıt yok."); return; }
             Directory.CreateDirectory("UserSettings");
@@ -235,7 +243,7 @@ namespace KaraPati.EditorTools
         [MenuItem("KaraPati/Kayıt/Yedekten Geri Yükle")]
         static void RestoreSaveFromFile()
         {
-            if (Application.isPlaying) { Debug.LogWarning("KaraPati: önce Play modundan çık."); return; }
+            if (SaveBusy()) return;
             if (!File.Exists(BackupFile)) { Debug.LogWarning("KaraPati: yedek dosyası yok."); return; }
             string json = File.ReadAllText(BackupFile);
             PlayerPrefs.SetString(SaveKey, json);
@@ -317,6 +325,7 @@ namespace KaraPati.EditorTools
         [MenuItem("KaraPati/Kayıtlı Oyunu Sil")]
         static void ClearSave()
         {
+            if (SaveBusy()) return;
             PlayerPrefs.DeleteKey(SaveKey);
             PlayerPrefs.DeleteKey(BackupKey);   // otherwise the game would load the automatic backup copy
             PlayerPrefs.Save();

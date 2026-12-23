@@ -44,9 +44,9 @@ namespace KaraPati
         void Setup()
         {
             // first start after the update: carry over the old single setting
-            int old = Mathf.Clamp(PlayerPrefs.GetInt(PrefKey, 0), 0, 2);
-            MusicOn = PlayerPrefs.GetInt(MusicKey, old == 0 ? 1 : 0) == 1;
-            EffectsOn = PlayerPrefs.GetInt(EffectsKey, old < 2 ? 1 : 0) == 1;
+            int old = Mathf.Clamp(Prefs.GetInt(PrefKey, 0), 0, 2);
+            MusicOn = Prefs.GetInt(MusicKey, old == 0 ? 1 : 0) == 1;
+            EffectsOn = Prefs.GetInt(EffectsKey, old < 2 ? 1 : 0) == 1;
             foreach (var c in Resources.LoadAll<AudioClip>("Audio")) clips[c.name] = c;
             voices = new AudioSource[Voices];
             for (int i = 0; i < Voices; i++)
@@ -92,8 +92,8 @@ namespace KaraPati
         public static void SetMusic(bool on)
         {
             MusicOn = on;
-            PlayerPrefs.SetInt(MusicKey, on ? 1 : 0);
-            PlayerPrefs.Save();
+            Prefs.SetInt(MusicKey, on ? 1 : 0);
+            Prefs.Save();
             if (inst) inst.ApplyMusic();
             Play("click");
         }
@@ -101,8 +101,8 @@ namespace KaraPati
         public static void SetEffects(bool on)
         {
             EffectsOn = on;
-            PlayerPrefs.SetInt(EffectsKey, on ? 1 : 0);
-            PlayerPrefs.Save();
+            Prefs.SetInt(EffectsKey, on ? 1 : 0);
+            Prefs.Save();
             Play("click");   // heard only when they were just switched on
         }
 

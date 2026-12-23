@@ -21,7 +21,7 @@ namespace KaraPati
         {
             get
             {
-                if (!loaded) { current = (Id)Mathf.Clamp(PlayerPrefs.GetInt(PrefKey, (int)Id.Krem), 0, 3); loaded = true; }
+                if (!loaded) { current = (Id)Mathf.Clamp(Prefs.GetInt(PrefKey, (int)Id.Krem), 0, 3); loaded = true; }
                 return current;
             }
         }
@@ -30,8 +30,8 @@ namespace KaraPati
         {
             current = id;
             loaded = true;
-            PlayerPrefs.SetInt(PrefKey, (int)id);
-            PlayerPrefs.Save();
+            Prefs.SetInt(PrefKey, (int)id);
+            Prefs.Save();
         }
 
         /// <summary>The themes a player can pick in the settings: two light ones, two dark ones.</summary>
