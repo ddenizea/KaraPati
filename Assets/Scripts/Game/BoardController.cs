@@ -25,6 +25,9 @@ namespace KaraPati
         readonly ItemView[,] views = new ItemView[Cols, Rows];
 
         RectTransform grid, itemsLayer, catsLayer, fxLayer;
+        /// <summary>The light under the things, and the sparkles over everything (see <see cref="Feel"/>).</summary>
+        public FeelFx Glow { get; private set; }
+        public FeelFx Sparks { get; private set; }
         Image selector;
         public Vector2Int Selected { get; private set; } = new Vector2Int(-1, -1);
         public bool Ready { get; private set; }
@@ -65,9 +68,11 @@ namespace KaraPati
             selector.rectTransform.sizeDelta = new Vector2(CS + 2f, CS + 2f);
             selector.gameObject.SetActive(false);
 
+            Glow = FeelFx.Make("Glow", grid);
             itemsLayer = UIKit.Rect("Items", grid).At(Vector2.zero, grid.sizeDelta);
             catsLayer = UIKit.Rect("Cats", grid).At(Vector2.zero, grid.sizeDelta);
             fxLayer = UIKit.Rect("FX", grid).At(Vector2.zero, grid.sizeDelta);
+            Sparks = FeelFx.Make("Sparks", fxLayer);
             Ready = true;
         }
 
@@ -378,16 +383,16 @@ namespace KaraPati
             data[c.x, c.y] = null; views[c.x, c.y] = null;
             if (Selected == c) Select(new Vector2Int(-1, -1));
             if (!v) return;
-            v.Retire(0.45f);
+            v.Retire(Feel.GiveFly);
             var rt = v.rt;
             rt.SetParent(GM.Root, true);
             Vector3 from = rt.position;
-            Tween.Run(0.45f, t =>
+            Tween.Run(Feel.GiveFly, t =>
             {
                 if (!rt) return;
-                float e = Tween.OutCubic(t);
-                rt.position = Vector3.Lerp(from, worldTarget, e) + Vector3.up * Mathf.Sin(t * Mathf.PI) * 80f * GM.Root.lossyScale.y;
-                rt.localScale = Vector3.one * Mathf.Lerp(1f, 0.35f, e);
+                float e = t * t * (3f - 2f * t);
+                rt.position = Vector3.Lerp(from, worldTarget, e) + Vector3.up * Mathf.Sin(t * Mathf.PI) * Feel.GiveArc * GM.Root.lossyScale.y;
+                rt.localScale = Vector3.one * Mathf.Lerp(1f, Feel.GiveShrink, e * e);   // small only when it is nearly there: one sees what is given
             }, () => { if (rt) Destroy(rt.gameObject); });
         }
 
@@ -442,7 +447,7 @@ namespace KaraPati
         /// <summary>It cannot stay where it was dropped.</summary>
         void SlideBack(ItemView v, Vector2Int home)
         {
-            Tween.Move(v.rt, CellPos(home), 0.15f);
+            Tween.Move(v.rt, CellPos(home), Feel.SlideBack);
             Feel.NotHere(v.rt);
         }
 
@@ -457,9 +462,14 @@ namespace KaraPati
             }
             if (a != null && !a.Locked && GM.WishDrop(from, screen)) return;
             bool movable = a != null && (!a.Locked || CanMoveBubble(a));
-            if (!movable || !ScreenToCell(screen, out var to) || to == from)
+            if (!movable || !ScreenToCell(screen, out var to))
             {
-                Tween.Move(v.rt, CellPos(from), 0.15f);
+                SlideBack(v, from);
+                return;
+            }
+            if (to == from)
+            {
+                Tween.Move(v.rt, CellPos(from), Feel.SlideBack);   // put down where it was: nothing to answer
                 return;
             }
             if (a.bubble)
@@ -581,7 +591,7 @@ namespace KaraPati
             if (tv) Destroy(tv.gameObject);
             var nd = new ItemData(carried.chain, carried.level + 1) { own = carried.own + t.own };
             Set(to, nd);
-            Feel.Merged(this, to, nd);
+            Feel.Merged(this, to, nd, true);
             GM.AddStat("merge");
             GM.OnBoardChanged();
             return true;
@@ -605,15 +615,33 @@ namespace KaraPati
             return true;
         }
 
+        /// <summary>The dropped one is no thing any more, only a picture that slips into its twin.</summary>
+        static void SlipInto(ItemView v, Vector2Int to)
+        {
+            if (!v) return;
+            if (Motion.Calm) { Destroy(v.gameObject); return; }
+            v.Retire(Feel.MergeMeet);
+            var rt = v.rt;
+            rt.SetAsLastSibling();
+            Vector2 a = rt.anchoredPosition, b = CellPos(to);
+            Tween.Run(Feel.MergeMeet, t =>
+            {
+                if (!rt) return;
+                rt.anchoredPosition = Vector2.Lerp(a, b, t);
+                rt.localScale = Vector3.one * Mathf.Lerp(1f, 0.7f, t);
+                v.Alpha = 1f - t * t;
+            }, () => { if (rt) Destroy(rt.gameObject); }, Tween.Key(rt, "m"));
+        }
+
         void Merge(Vector2Int from, Vector2Int to)
         {
             var a = data[from.x, from.y];
             var fv = views[from.x, from.y];
             data[from.x, from.y] = null; views[from.x, from.y] = null;
-            if (fv) Destroy(fv.gameObject);
 
             var nd = new ItemData(a.chain, a.level + 1) { own = a.own + data[to.x, to.y].own };
             Set(to, nd);
+            SlipInto(fv, to);
             Feel.Merged(this, to, nd);
             Select(to);
             TrySpawnBubble(to, nd);

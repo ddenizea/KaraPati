@@ -94,7 +94,9 @@ namespace KaraPati.Tests
             yield return Finger.Move(Finger.Middle(GM.Board.ViewRect(job.to)), 6);
             Check(!PawShown, "the paw is in the way while the player drags");
             yield return Finger.Up();
-            Check(GM.Board.Cells(d => d.chain == Chains.Mantar && d.level == 3).Count == 1, "the shown merge did not work");
+            // one merge in ten also gives a ghost bubble with the same thing in it: that one does not count
+            var made = GM.Board.Get(job.to);
+            Check(made != null && !made.bubble && made.chain == Chains.Mantar && made.level == 3 && GM.Board.Cells(d => d.chain == Chains.Mantar && !d.bubble).Count == 1, "the shown merge did not work");
             yield return HintOver();
 
             // what an order waits for (green tick) is never offered: not alone and not as one of two
@@ -460,8 +462,8 @@ namespace KaraPati.Tests
             yield return Finger.Drag(GM.Board.ViewRect(from), GM.Board.ViewRect(to));
             Check(GM.Board.Get(to)?.level == 3, "the merge");
             int sparks = GM.Board.FxLayer.GetComponentsInChildren<Image>().Count(i => i.name == "Spark");
-            Check(sparks == 4 || sparks == 8, "sparkles: " + sparks);   // eight when a ghost bubble came out of it
-            var made = GM.Board.ViewRect(to);
+            Check(GM.Board.Sparks.Busy == 3 && (sparks == 0 || sparks == 4), "sparkles: " + GM.Board.Sparks.Busy + " and " + sparks);   // four more when a ghost bubble came out of it
+            var made = GM.Board.ViewAt(to).Icon;
             for (float t = 0f; t < 0.4f; t += Time.deltaTime) { Check(made.localScale.x > 0.85f && made.localScale.x < 1.06f, "it springs: " + made.localScale.x); yield return null; }
 
             Add(Chains.Ot, 6);

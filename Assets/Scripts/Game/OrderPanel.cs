@@ -784,6 +784,7 @@ namespace KaraPati
                 SetPose(j, card.offset > 0.5f ? Pose.Walk : Pose.Idle);
                 if (card.pose == Pose.Walk) card.deskGroup.alpha = 0f;   // someone else's panel now
                 if (card.pose == Pose.Idle) card.offset = 0f;
+                card.root.anchoredPosition = card.back.anchoredPosition = new Vector2(BaseX(j) + card.offset, 0f);   // at once: they stood at their new places for one picture
             }
             Refresh();
             if (from.Count == SlotCount) return;
@@ -875,10 +876,10 @@ namespace KaraPati
             foreach (var c in cells) GM.Board.FlyAway(c, target);
             GM.Tut?.Notify("deliver");
 
-            int reward = Reward(o), extra = GM.FiveBonus;
-            Feel.Served(card.ghost.rectTransform, Hard(o));
+            int reward = Reward(o), extra = GM.FiveBonus, seals = StampReward(o) + extra;
+            Feel.Served(card.ghost.rectTransform, Hard(o), reward, seals);
             GM.AddGold(reward);
-            GM.AddStamps(StampReward(o) + extra, true);
+            GM.AddStamps(seals, true);
             if (extra > 0)
             {
                 GM.CountFive();

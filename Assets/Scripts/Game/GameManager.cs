@@ -272,7 +272,7 @@ namespace KaraPati
         GameObject eventBadge;
         float eventTick;
         Text goldText, stampText, energyText, energyTimerText, toastText, infoTitle, infoDesc;
-        RectTransform goldIcon, stampIcon;
+        RectTransform goldIcon, stampIcon, energyIcon;
         CanvasGroup toastGroup;
         Button actionBtn;
         bool dirty;
@@ -319,6 +319,7 @@ namespace KaraPati
 #endif
             Sfx.Init();
             Motion.Load();
+            Vibration.Load();
             SetupCamera();
             EnsureEventSystem();
             BuildUI();
@@ -507,6 +508,7 @@ namespace KaraPati
 
             // --- shared overlays
             BuildTopBar(UIKit.Section(Root, "TopBar", 12f, 115f));
+            BuildPurse();
 
             var toastArea = UIKit.Section(Root, "Toast", 545f, 70f);
             toastRt = toastArea;
@@ -675,7 +677,8 @@ namespace KaraPati
 
             var en = Pill(bar, "Energy", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-30f, 0f), 330f);
             var bolt = UIKit.Img("Bolt", en.transform, ProcArt.Bolt, Color.white);
-            bolt.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(8f, 0f), new Vector2(70f, 70f));
+            energyIcon = bolt.rectTransform;
+            energyIcon.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(8f, 0f), new Vector2(70f, 70f));
             energyText = UIKit.Txt("Value", en.transform, "30/30", 38, UIKit.Cream, TextAnchor.MiddleLeft);
             energyText.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(82f, 14f), new Vector2(170f, 50f));
             energyTimerText = UIKit.Txt("Timer", en.transform, "", 33, UIKit.Cream, TextAnchor.MiddleLeft);
@@ -2443,7 +2446,7 @@ namespace KaraPati
         {
             wallet.AddGold(amount);
             RefreshHud();
-            if (goldIcon) Tween.Punch(goldIcon, 0.25f, 0.3f);
+            if (goldComing == 0) Feel.Counted(goldIcon);   // else it answers when the coins get there
             MarkDirty();
         }
 
@@ -2452,7 +2455,7 @@ namespace KaraPati
             if (!wallet.SpendGold(amount))
             {
                 Toast(L.F("{0} altın gerekiyor.", amount), new Color(1f, 0.6f, 0.5f));
-                Feel.NotAllowed();
+                Feel.Missing(goldIcon);
                 return false;
             }
             RefreshHud();
@@ -2465,7 +2468,7 @@ namespace KaraPati
             wallet.AddStamps(amount);
             if (!earned) AddStat("free_seal", amount);
             RefreshHud();
-            if (stampIcon) Tween.Punch(stampIcon, 0.3f, 0.35f);
+            if (sealsComing == 0) Feel.Counted(stampIcon);
             MarkDirty();
             if (!OnBoard && home) home.Refresh(false);
         }
@@ -2508,7 +2511,7 @@ namespace KaraPati
             if (!wallet.SpendEnergy(amount))
             {
                 Toast(L.T("Enerjin bitti! Biraz bekle ya da altınla al (+)."), new Color(1f, 0.6f, 0.5f));
-                Feel.NotAllowed();
+                Feel.Missing(energyIcon);
                 return false;
             }
             RefreshHud();
@@ -2527,7 +2530,7 @@ namespace KaraPati
         void NoGoldForEnergy()
         {
             Toast(L.F("{0} enerji için {1} altın gerekiyor.", EnergyPackAmount, EnergyPackCost), new Color(1f, 0.6f, 0.5f));
-            Feel.NotAllowed();
+            Feel.Missing(goldIcon);
         }
 
         void BuyEnergy()
@@ -2554,8 +2557,8 @@ namespace KaraPati
 
         public void RefreshHud()
         {
-            goldText.text = Gold.ToString();
-            stampText.text = Stamps.ToString();
+            goldText.text = ShownGold.ToString();
+            stampText.text = ShownStamps.ToString();
             energyText.text = Energy + "/" + MaxEnergy;
             levelText.text = Level.ToString();
             levelRing.fillAmount = Mathf.Clamp01(Xp / (float)Levels.XpToNext(Level));

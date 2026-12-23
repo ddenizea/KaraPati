@@ -14,6 +14,9 @@ namespace KaraPati
         public bool IsDragging { get; private set; }
         public bool IsPressed { get; private set; }
         public bool IsHeld => IsDragging || IsPressed;
+        /// <summary>The picture alone: it can swell and turn without changing where the thing can be touched.</summary>
+        public RectTransform Icon => icon.rectTransform;
+        public float Alpha { set => cg.alpha = value; }
 
         Image icon, cooldown, napCat, badge, needed, bubble, bubbleRing, potExtra, doorCat, tripChest;
         Text badgeText, zzz, potTimer;

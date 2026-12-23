@@ -157,7 +157,7 @@ namespace KaraPati
         {
             if (!wishBadge.Over(screen)) return false;
             if (GiveWish(c)) return true;
-            Tween.Move(Board.ViewAt(c).rt, BoardController.CellPos(c), 0.15f);
+            Tween.Move(Board.ViewAt(c).rt, BoardController.CellPos(c), Feel.SlideBack);
             Feel.NotHere(Board.ViewRect(c));
             Toast(Board.Get(c).chain == WishChain ? L.T("Bu bir hediye. Dilek için sepetten kendin çıkardıkların sayılır.") : L.T("Dileğe bu değil, resimdeki malzemeden lazım."));
             return true;
