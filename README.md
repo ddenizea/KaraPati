@@ -32,6 +32,8 @@ synthesized by a Python script.
 - **Merge board.** 7×9 grid with drag-and-drop merging, generators (cauldron and
   chest) that can be upgraded to level 5 for better drop chances, a storage box
   and an item info screen that shows the full level chain and where each item comes from.
+- **Kara Pati at the counter.** She watches the customers, is glad with you, dozes off when nothing happens,
+  and shows the next useful job when you tap her (`CounterCat.cs`, `NextJob.cs`).
 - **Alchemy pot.** Drop two ingredients into the pot to brew one of six potion
   recipes. Brewing runs on a real-time timer and continues while the app is closed.
 - **Ghost orders.** Ghost customers ask for specific items and potions and pay out
@@ -52,6 +54,7 @@ synthesized by a Python script.
 - **Onboarding.** A four-step first-run tutorial with a pointing paw.
 - **Sound.** Eight-voice SFX pool with per-sound volume and slight pitch variation,
   plus a looping music-box waltz. Three sound modes: all on, music off, silent.
+- **Reduce motion.** A setting that stops shaking, springing and swaying; everything that carries information stays.
 - **Save safety.** Saves are JSON in PlayerPrefs with an automatic backup slot and
   validation, and the game refuses to overwrite a save with an empty board.
 
@@ -63,11 +66,11 @@ synthesized by a Python script.
 | Art | Drawings are loaded from `Assets/Resources`. Where one is missing, `ProcArt*.cs` rasterizes SDF shapes (circles, ellipses, rounded boxes, rings, polygons, line segments) into a sprite instead. The adaptive app icon is generated the same way. |
 | Audio | `Tools/make_sounds.py` synthesizes every WAV (envelopes, FM bells, noise bursts, a 16-bar waltz). |
 | Time | Brewing, energy and the cat's bowls store UTC ticks, so progress continues offline. |
-| Animation | A small custom tween runner (`Tween.cs`) drives screen cross-fades, pops and the chapter curtain. |
+| Animation | A small custom tween runner (`Tween.cs`) drives screen cross-fades, pops and the chapter curtain. `Feel.cs` is the one place for how merging, serving, a fulfilled wish and a refusal feel. |
 | Input | Ornaments in the tower implement the drag handlers themselves, so dragging an ornament wins over scrolling the tower. |
 | Tooling | An editor menu (`KaraPatiSetup.cs`) builds the Android APK (adaptive icons, IL2CPP ARM64) and adds debug cheats for testing. |
 
-About 23,900 lines of C# across 59 scripts.
+About 26,100 lines of C# across 74 scripts.
 
 ## Project structure
 
@@ -106,7 +109,7 @@ Tools/
 
 **Window → General → Test Runner → EditMode → Run All** plays the real game: old saves are loaded, the 96 tasks are done one
 after the other, the Night Basket and the bowls meet a moved clock, and every balance number is compared with
-`Docs/DengeSayilari.md`. A run takes about six minutes. `AllTasksByFinger` does every task with a simulated finger (about
+`Docs/DengeSayilari.md`. A run takes about eight minutes. `AllTasksByFinger` does every task with a simulated finger (about
 ten minutes) and runs only when it is selected itself.
 
 The same from a command line, with the editor closed:

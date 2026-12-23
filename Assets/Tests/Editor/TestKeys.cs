@@ -18,7 +18,7 @@ namespace KaraPati.Tests
         static readonly string[] Names =
         {
             "karapati_save_v1", "karapati_save_v1_backup", "karapati_lang", "karapati_theme",
-            "karapati_sound_mode", "karapati_music_on", "karapati_effects_on",
+            "karapati_sound_mode", "karapati_music_on", "karapati_effects_on", "karapati_calm_motion",
         };
 
         class Runs : ScriptableObject, ICallbacks

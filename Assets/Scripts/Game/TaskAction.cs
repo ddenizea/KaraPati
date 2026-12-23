@@ -1100,7 +1100,7 @@ namespace KaraPati
             var rt = n.img.rectTransform;
             float turn = n.item.turn;
             Sfx.Play("paw", 1.2f);
-            Tween.Run(0.9f, t => { if (rt) rt.localEulerAngles = new Vector3(0f, 0f, turn + Mathf.Sin(t * Mathf.PI * 6f) * 16f * (1f - t)); }, null, Tween.Key(rt, "r"));
+            Tween.Run(0.9f, t => { if (rt) rt.localEulerAngles = new Vector3(0f, 0f, turn + Mathf.Sin(t * Mathf.PI * 6f) * 16f * (1f - t) * Motion.Sway); }, null, Tween.Key(rt, "r"));
         }
 
         protected override void Down(Vector2 p)

@@ -139,7 +139,7 @@ namespace KaraPati
                     if (!rt) return;
                     float k = Mathf.Sin(t * Mathf.PI);   // only ever bigger than the picture under it
                     rt.localScale = Vector3.one * (1f + 0.07f * k);
-                    rt.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * Mathf.PI * 3f) * 2f * k);
+                    rt.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * Mathf.PI * 3f) * 2f * k * Motion.Sway);
                 }, null, Tween.Key(rt, "s"));
             };
             var open = s.onDone;
@@ -163,7 +163,7 @@ namespace KaraPati
                         if (!letter) return;
                         letter.anchoredPosition = Vector2.Lerp(from, to, Tween.OutCubic(t));
                         letter.localScale = Vector3.one * Mathf.LerpUnclamped(0.2f, 1f, Tween.OutBack(t));
-                        letter.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * Mathf.PI * 2f) * 7f);
+                        letter.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * Mathf.PI * 2f) * 7f * Motion.Sway);
                     });
                 });
             });

@@ -157,6 +157,39 @@ namespace KaraPati
             return false;
         }
 
+        /// <summary>Free for a suggestion: no order waits for it and it is not kept for something else.</summary>
+        bool Spare(Vector2Int c, HashSet<Vector2Int> kept)
+        {
+            var d = data[c.x, c.y];
+            return d != null && !d.Locked && Chains.IsIngredient(d.chain) && !IsNeeded(c) && !kept.Contains(c) && !IsDragging(c);
+        }
+
+        public bool FindSpare(string chain, int level, HashSet<Vector2Int> kept, out Vector2Int cell)
+        {
+            foreach (var c in AllCells())
+                if (Spare(c, kept) && data[c.x, c.y].chain == chain && data[c.x, c.y].level == level) { cell = c; return true; }
+            cell = new Vector2Int(-1, -1);
+            return false;
+        }
+
+        /// <summary>The highest pair of this kind (null: of any kind) up to this level that may be merged.</summary>
+        public bool FindSparePair(string chain, int maxLevel, HashSet<Vector2Int> kept, out Vector2Int a, out Vector2Int b)
+        {
+            a = b = new Vector2Int(-1, -1);
+            var seen = new Dictionary<(string, int), Vector2Int>();
+            int best = 0;
+            foreach (var c in AllCells())
+            {
+                if (!Spare(c, kept)) continue;
+                var d = data[c.x, c.y];
+                if ((chain != null && d.chain != chain) || d.level > maxLevel || d.level >= Chains.MaxLevel(d.chain) || d.level <= best) continue;
+                if (!seen.TryGetValue((d.chain, d.level), out var other)) { seen[(d.chain, d.level)] = c; continue; }
+                a = c; b = other;
+                best = d.level;
+            }
+            return best > 0;
+        }
+
         /// <summary>An ingredient on the table that the pot would accept right now.</summary>
         public bool FindPotIngredient(ItemData pot, out Vector2Int cell)
         {
@@ -182,8 +215,7 @@ namespace KaraPati
         {
             get
             {
-                foreach (var v in itemsLayer.GetComponentsInChildren<ItemView>())
-                    if (v.IsHeld) return true;
+                foreach (var v in views) if (v && v.IsHeld) return true;   // asked often: makes no garbage
                 return GM.Cats != null && GM.Cats.AnyHeld;
             }
         }
@@ -407,13 +439,20 @@ namespace KaraPati
         public static bool CanMoveBubble(ItemData d) => d != null && d.bubble && !d.nap && !d.reserved;
 
         // ---------------------------------------------------------------- input
+        /// <summary>It cannot stay where it was dropped.</summary>
+        void SlideBack(ItemView v, Vector2Int home)
+        {
+            Tween.Move(v.rt, CellPos(home), 0.15f);
+            Feel.NotHere(v.rt);
+        }
+
         public void OnItemDropped(ItemView v, Vector2 screen)
         {
             var from = v.cell;
             var a = data[from.x, from.y];
             if (a != null && !a.Locked && GM.IsOverStorage(screen))
             {
-                if (!GM.TryStore(from)) Tween.Move(v.rt, CellPos(from), 0.15f);
+                if (!GM.TryStore(from)) SlideBack(v, from);
                 return;
             }
             if (a != null && !a.Locked && GM.WishDrop(from, screen)) return;
@@ -433,7 +472,7 @@ namespace KaraPati
                     Select(to);
                     GM.OnBoardChanged();
                 }
-                else Tween.Move(v.rt, CellPos(from), 0.15f);
+                else SlideBack(v, from);
                 return;
             }
             // the counter: only the pot takes things (ingredients), nothing is put down there
@@ -441,7 +480,7 @@ namespace KaraPati
             {
                 var tb = data[to.x, to.y];
                 if (tb != null && Chains.IsStation(tb.chain) && Chains.IsIngredient(a.chain) && !tb.nap) { DropIntoPot(from, to); return; }
-                Tween.Move(v.rt, CellPos(from), 0.15f);
+                SlideBack(v, from);
                 if (tb == null) GM.Toast(L.T("Tezgaha eşya konmaz. Kazana malzeme atabilirsin."));
                 return;
             }
@@ -461,12 +500,12 @@ namespace KaraPati
             }
             if (Chains.IsStation(b.chain) || Chains.IsHouse(b.chain) || Chains.IsStation(a.chain) || Chains.IsHouse(a.chain))
             {
-                Tween.Move(v.rt, CellPos(from), 0.15f);   // the pot and the house stay where they are
+                SlideBack(v, from);   // the pot and the house stay where they are
                 return;
             }
             if (b.Locked)
             {
-                Tween.Move(v.rt, CellPos(from), 0.15f);
+                SlideBack(v, from);
                 GM.Toast(b.reserved ? L.T("Minik Çırak bunu kazana taşıyacak.") : b.bubble ? L.T("Önce baloncuğu aç! (Seçip alttaki düğmeye bas.)") : L.T("Orada bir yavru uyuyor! Önce dokunup okşa."));
                 return;
             }
@@ -541,9 +580,8 @@ namespace KaraPati
             data[to.x, to.y] = null; views[to.x, to.y] = null;
             if (tv) Destroy(tv.gameObject);
             var nd = new ItemData(carried.chain, carried.level + 1) { own = carried.own + t.own };
-            Set(to, nd, true);
-            Sfx.Play("pop", 0.85f + 0.1f * nd.level);
-            FX.Burst(fxLayer, CellPos(to), ProcArt.ChainColor(nd.chain), nd.level >= 4 ? 12 : 7);
+            Set(to, nd);
+            Feel.Merged(this, to, nd);
             GM.AddStat("merge");
             GM.OnBoardChanged();
             return true;
@@ -575,9 +613,8 @@ namespace KaraPati
             if (fv) Destroy(fv.gameObject);
 
             var nd = new ItemData(a.chain, a.level + 1) { own = a.own + data[to.x, to.y].own };
-            Set(to, nd, true);
-            Sfx.Play("pop", 0.85f + 0.1f * nd.level);   // higher merges sound brighter
-            FX.Burst(fxLayer, CellPos(to), ProcArt.ChainColor(nd.chain), nd.level >= 4 ? 12 : 7);
+            Set(to, nd);
+            Feel.Merged(this, to, nd);
             Select(to);
             TrySpawnBubble(to, nd);
             GM.AddStat("merge");
@@ -629,13 +666,13 @@ namespace KaraPati
             int done = GM.TasksDone;
             if (!GM.PotLit)
             {
-                Tween.Move(v.rt, CellPos(from), 0.15f);
+                SlideBack(v, from);
                 GM.PotIsCold();
                 return;
             }
             if (pot.brew > 0)
             {
-                Tween.Move(v.rt, CellPos(from), 0.15f);
+                SlideBack(v, from);
                 GM.Toast(pot.BrewReady ? L.T("İksir hazır! Önce kazana dokunup al.") : L.T("Kazan kaynıyor, biraz bekle."));
                 return;
             }
@@ -643,7 +680,7 @@ namespace KaraPati
             {
                 if (!Recipes.AnyUses(a.chain, a.level, done))
                 {
-                    Tween.Move(v.rt, CellPos(from), 0.15f);
+                    SlideBack(v, from);
                     GM.Toast(L.F("{0} hiçbir tarifte yok. Kazanı seçip 'Tarifler'e bak.", a.Name));
                     return;
                 }
@@ -666,7 +703,7 @@ namespace KaraPati
                 var r = Recipes.Match(mc, ml, a.chain, a.level, done);
                 if (r == null)
                 {
-                    Tween.Move(v.rt, CellPos(from), 0.15f);
+                    SlideBack(v, from);
                     GM.Toast(L.F("Bu ikisi karışmaz! {0} için başka bir eş lazım.", Chains.Name(mc, ml)));
                     return;
                 }
@@ -984,8 +1021,13 @@ namespace KaraPati
     /// <summary>Little particle bursts made of sparkle images.</summary>
     public static class FX
     {
+        const int CalmCount = 4;
+        const float CalmWay = 0.45f;
+
         public static void Burst(RectTransform layer, Vector2 pos, Color color, int count = 7)
         {
+            bool calm = Motion.Calm;   // a few that glow near the place and do not whirl
+            if (calm) count = Mathf.Min(count, CalmCount);
             for (int i = 0; i < count; i++)
             {
                 var img = UIKit.Img("Spark", layer, ProcArt.Sparkle, color);
@@ -994,14 +1036,14 @@ namespace KaraPati
                 rt.At(pos, new Vector2(size, size));
                 float ang = (i / (float)count) * Mathf.PI * 2f + Random.value * 0.5f;
                 var dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
-                float dist = Random.Range(70f, 120f);
+                float dist = Random.Range(70f, 120f) * (calm ? CalmWay : 1f);
                 Tween.Run(Random.Range(0.4f, 0.6f), t =>
                 {
                     if (!rt) return;
                     float e = Tween.OutCubic(t);
                     rt.anchoredPosition = pos + dir * dist * e;
                     rt.localScale = Vector3.one * (1f - t * 0.7f);
-                    rt.localEulerAngles = new Vector3(0, 0, t * 180f);
+                    if (!calm) rt.localEulerAngles = new Vector3(0, 0, t * 180f);
                     var c = color; c.a = 1f - t; img.color = c;
                 }, () => { if (rt) Object.Destroy(rt.gameObject); });
             }

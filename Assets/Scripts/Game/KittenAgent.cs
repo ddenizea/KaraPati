@@ -429,7 +429,7 @@ namespace KaraPati
                 : state == State.Stirring ? Mathf.Abs(Mathf.Sin(animT * 3.5f)) * 3f : 0f;
             body.rectTransform.anchoredPosition = new Vector2(0f, bob);
             body.rectTransform.localScale = new Vector3(facing, 1f, 1f);
-            body.rectTransform.localEulerAngles = state == State.Dragged ? new Vector3(0f, 0f, Mathf.Sin(animT * 10f) * 8f) : Vector3.zero;
+            body.rectTransform.localEulerAngles = state == State.Dragged ? new Vector3(0f, 0f, Mathf.Sin(animT * 10f) * 8f * Motion.Sway) : Vector3.zero;
         }
 
         // ------------------------------------------------------------ input

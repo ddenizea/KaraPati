@@ -82,7 +82,7 @@ namespace KaraPati
         {
             var mini = Mini();
             if (!mini) { GM.Toast(L.T("Önce Usta bir yavruyu Minik Çırak olarak eğitmeli.")); return; }
-            if (BrewBusy) { GM.Toast(BrewBusyReason()); Sfx.Play("error"); return; }
+            if (BrewBusy) { GM.Toast(BrewBusyReason()); Feel.NotAllowed(); return; }
             var p = new MiniPlan { star = mini.star };
             if (!AddBrew(p, r)) return;
             StartPlan(mini, p, L.T("Hemen!"));
@@ -94,13 +94,13 @@ namespace KaraPati
         {
             var mini = Mini();
             if (!mini || !mini.star || o == null) return;
-            if (MiniBusy) { GM.Toast(BrewBusyReason()); Sfx.Play("error"); return; }
+            if (MiniBusy) { GM.Toast(BrewBusyReason()); Feel.NotAllowed(); return; }
             bool hasIngredient = false;
             foreach (var q in o.reqs) if (Chains.IsIngredient(q.chain)) hasIngredient = true;
             if (potion != null && PotBusy)
             {
                 // the pot is in use: the ingredients now, the potion once the pot is free
-                if (!hasIngredient) { GM.Toast(BrewBusyReason()); Sfx.Play("error"); return; }
+                if (!hasIngredient) { GM.Toast(BrewBusyReason()); Feel.NotAllowed(); return; }
                 potion = null;
             }
             var p = new MiniPlan { star = true, order = true };
@@ -149,7 +149,7 @@ namespace KaraPati
                 {
                     mini.ShowWant(missing, 3f);
                     Tween.Punch(mini.rt, 0.15f, 0.3f);
-                    Sfx.Play("error");
+                    Feel.NotAllowed();
                     GM.Toast(L.F("Masada eksik: {0}", string.Join(", ", names)), new Color(1f, 0.7f, 0.6f));
                     return;
                 }

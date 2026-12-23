@@ -1446,7 +1446,7 @@ namespace KaraPati
             for (int g = 0; g < gifts.Length; g++)
                 if (gifts[g] && giftGlows[g].gameObject.activeSelf)
                 {
-                    gifts[g].rectTransform.localScale = Vector3.one * (1f + Mathf.Abs(Mathf.Sin(t * 4f + g)) * 0.18f);
+                    gifts[g].rectTransform.localScale = Vector3.one * (1f + Mathf.Abs(Mathf.Sin(t * 4f + g)) * 0.18f * Motion.Sway);
                     giftGlows[g].rectTransform.localEulerAngles = new Vector3(0f, 0f, t * 40f);
                 }
 

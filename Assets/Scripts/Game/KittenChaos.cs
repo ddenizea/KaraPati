@@ -559,7 +559,7 @@ namespace KaraPati
             toyT += dt;
             // a little hop and roll, then a tap from the paw
             float cyc = Mathf.Repeat(toyT, 1.6f);
-            float hop = cyc < 0.6f ? Mathf.Sin(cyc / 0.6f * Mathf.PI) * 26f : 0f;
+            float hop = cyc < 0.6f ? Mathf.Sin(cyc / 0.6f * Mathf.PI) * 26f * Motion.Sway : 0f;
             brt.anchoredPosition = BoardController.ToyPos + new Vector2(Mathf.Sin(toyT * 2.2f) * 10f, hop);
             brt.localEulerAngles = new Vector3(0f, 0f, -toyT * 160f);
             if (cyc < dt)

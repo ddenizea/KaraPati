@@ -76,6 +76,8 @@ namespace KaraPati
 
         GameManager GM => GameManager.I;
         RectTransform area;
+        /// <summary>She sits on the counter between the first two customers.</summary>
+        public CounterCat KaraPati { get; private set; }
         bool flowing;    // the serve -> leave -> walk up coroutine is running
         bool fading;     // served cards are fading out: no new deliveries until the queue is rebuilt
 
@@ -126,6 +128,7 @@ namespace KaraPati
                 counter.preserveAspect = false;
                 counter.rectTransform.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f)).At(Vector2.zero, CounterSize);
             }
+            KaraPati = CounterCat.Make(this, area);   // on the counter: before the customers, behind the bubbles and buttons
             for (int i = 0; i < SlotCount; i++)
             {
                 int slot = i;
@@ -323,7 +326,7 @@ namespace KaraPati
         {
             if (!b.gameObject.activeSelf) return;
             bool down = press.Down && b.interactable;
-            b.transform.localScale = Vector3.one * (down ? 0.93f : breathe ? 1f + Mathf.Sin(t * 6f) * 0.025f : 1f);
+            b.transform.localScale = Vector3.one * (down ? 0.93f : breathe ? 1f + Mathf.Sin(t * 6f) * 0.025f * Motion.Sway : 1f);
             ((RectTransform)b.transform).anchoredPosition = new Vector2(0f, down ? PanelY - 4f : PanelY);
         }
 
@@ -366,9 +369,9 @@ namespace KaraPati
                 Walk(i);
                 AnimateCustomer(i, t);
                 var f = cards[i]?.fog;
-                if (f && f.gameObject.activeSelf) f.rectTransform.anchoredPosition = new Vector2(Mathf.Sin(t * 0.7f + i) * 8f, FogY);
+                if (f && f.gameObject.activeSelf) f.rectTransform.anchoredPosition = new Vector2(Mathf.Sin(t * 0.7f + i) * 8f * Motion.Sway, FogY);
                 var gl = cards[i]?.glow;
-                if (gl && gl.gameObject.activeSelf) gl.rectTransform.localRotation = Quaternion.Euler(0f, 0f, t * 20f);
+                if (gl && gl.gameObject.activeSelf) gl.rectTransform.localRotation = Quaternion.Euler(0f, 0f, t * 20f * Motion.Sway);
                 AnimateButton(cards[i].give, cards[i].givePress, true, t);
                 AnimateButton(cards[i].make, cards[i].makePress, false, t);
                 // name, reward and buttons belong to the panel: they show once the customer stands in front of it
@@ -428,6 +431,7 @@ namespace KaraPati
                     if (!frame) y += Mathf.Sin(t * 2f + i * 1.7f) * 6f;
                     break;
             }
+            y *= Motion.Sway;
             var want = frame ? frame : card.still;
             if (want && g.sprite != want) g.sprite = want;
             // every frame of a customer hangs from the same look, so it doesn't jump between frames
@@ -536,6 +540,42 @@ namespace KaraPati
             return null;
         }
 
+        /// <summary>The "Ver" button of an order that can be given this very moment, or null.</summary>
+        public RectTransform GiveNow()
+        {
+            if (fading) return null;
+            for (int i = 0; i < SlotCount; i++)
+                if (ready[i] && orders[i] != null && cards[i].pose == Pose.Idle) return (RectTransform)cards[i].give.transform;
+            return null;
+        }
+
+        public bool SomebodyWalks
+        {
+            get
+            {
+                foreach (var c in cards) if (c.pose == Pose.Walk) return true;
+                return false;
+            }
+        }
+
+        /// <summary>What the waiting orders still miss, the first customer's first: ingredients and potions.</summary>
+        public void StillMissing(out List<ReqSave> things, out List<Recipe> potions)
+        {
+            things = new List<ReqSave>();
+            potions = new List<Recipe>();
+            for (int i = 0; i < SlotCount; i++)
+            {
+                var o = orders[i];
+                if (o == null || ready[i]) continue;
+                for (int k = 0; k < o.reqs.Count && k < MaxReqs; k++)
+                {
+                    if (cards[i].checks[k].gameObject.activeSelf) continue;
+                    var r = Chains.IsPotion(o.reqs[k].chain) ? Recipes.Get(o.reqs[k].level) : null;
+                    if (r == null) things.Add(o.reqs[k]); else potions.Add(r);
+                }
+            }
+        }
+
         public RectTransform FirstReqTile()
         {
             for (int i = 0; i < SlotCount; i++)
@@ -611,6 +651,14 @@ namespace KaraPati
             int n = 0;
             foreach (var q in o.reqs) n += Economy.Units(q.level);
             return n;
+        }
+
+        /// <summary>More work than an ordinary order: Kara Pati is very glad about it.</summary>
+        static bool Hard(OrderSave o)
+        {
+            int n = 0;
+            foreach (var q in o.reqs) if (!Chains.IsPotion(q.chain)) n += Economy.Units(q.level);
+            return n > Economy.NormalUnits;
         }
 
         /// <summary>A chain some customer still waits for (also for its potion), or null.</summary>
@@ -738,7 +786,9 @@ namespace KaraPati
                 if (card.pose == Pose.Idle) card.offset = 0f;
             }
             Refresh();
-            if (from.Count < SlotCount) GM.MarkDirty();
+            if (from.Count == SlotCount) return;
+            KaraPati.Arriving();
+            GM.MarkDirty();
         }
 
         void ShowCard(int i)
@@ -826,7 +876,7 @@ namespace KaraPati
             GM.Tut?.Notify("deliver");
 
             int reward = Reward(o), extra = GM.FiveBonus;
-            Sfx.Play("coin");
+            Feel.Served(card.ghost.rectTransform, Hard(o));
             GM.AddGold(reward);
             GM.AddStamps(StampReward(o) + extra, true);
             if (extra > 0)
@@ -851,6 +901,7 @@ namespace KaraPati
             ready[i] = false;
             card.served = true;
             SetPose(i, Pose.Happy);
+            if (Hard(o)) KaraPati.Cheer(); else KaraPati.Glad(i);
             card.give.interactable = false;
             card.bubble.gameObject.SetActive(false);   // it has what it wanted: only the happy customer is left
             if (!flowing) StartCoroutine(Queue());
@@ -929,6 +980,7 @@ namespace KaraPati
         {
             StopAllCoroutines();
             flowing = fading = false;
+            KaraPati.Forget();
             for (int i = 0; i < SlotCount; i++)
             {
                 cards[i].served = false;

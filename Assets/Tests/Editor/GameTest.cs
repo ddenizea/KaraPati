@@ -105,6 +105,7 @@ namespace KaraPati.Tests
         protected static void SetEnergy(int n) => typeof(Wallet).GetProperty("Energy", F).SetValue(Get<Wallet>("wallet"), n);
         protected static void SetStamps(int n) => typeof(Wallet).GetProperty("Stamps", F).SetValue(Get<Wallet>("wallet"), n);
         protected static HomeScreen Home => Get<HomeScreen>("home");
+        protected static CounterCat Cat => GM.Orders.KaraPati;
         protected static bool DialogOpen => Get<GameObject>("dialogRoot").activeSelf;
         protected static string DialogText => Get<Text>("dialogText").text;
         protected static Button Button(Component inside, string name) => inside.GetComponentsInChildren<Button>().FirstOrDefault(b => b.name == name);
@@ -252,6 +253,8 @@ namespace KaraPati.Tests
 
         protected IEnumerator GoToTable()
         {
+            GM.FirstTime("kp_tap");   // Kara Pati has already said that she can be tapped
+            if (GM.Tut.Step != 0) GM.Tut.Step = Tutorial.Done;   // the old saves are from the middle of the guide
             if (!GM.OnBoard) GM.GoBoard();
             yield return Wait(1.2f);
             yield return CloseAll();

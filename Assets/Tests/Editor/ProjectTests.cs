@@ -71,6 +71,24 @@ namespace KaraPati.Tests
             }
         }
 
+        /// <summary>A key the tests do not know would not be cleared after them, and nobody would notice when they change the real one.</summary>
+        [Test]
+        public void TestsKnowEveryKey()
+        {
+            string known = File.ReadAllText("Assets/Tests/Editor/TestKeys.cs");
+            var keys = Sources().SelectMany(f => Regex.Matches(File.ReadAllText(f), "\\w*Key = \"(karapati_\\w+)\"").Select(m => m.Groups[1].Value)).Distinct().ToArray();
+            Assert.GreaterOrEqual(keys.Length, 8);
+            Assert.IsEmpty(keys.Where(k => !known.Contains("\"" + k + "\"")).ToArray());
+        }
+
+        /// <summary>"Not allowed" sounds the same everywhere: only Feel plays it (the mini games use the sound for a miss).</summary>
+        [Test]
+        public void OnlyFeelRefuses()
+        {
+            var own = new[] { "Feel.cs", "MouseHunt.cs", "PotionMemory.cs", "YarnToss.cs" };
+            Assert.IsEmpty(Sources().Where(f => !own.Contains(Path.GetFileName(f)) && File.ReadAllText(f).Contains("Sfx.Play(\"error\"")).ToArray());
+        }
+
         /// <summary>Compiles the scripts as for a build: the game is in there, the tests and their key names are not.</summary>
         [Test]
         public void NothingOfTheTestsInABuild()

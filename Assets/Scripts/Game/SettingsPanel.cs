@@ -4,12 +4,12 @@ using UnityEngine.UI;
 
 namespace KaraPati
 {
-    /// <summary>Settings: music, effects, language and theme, one row each. What is on is said by words and by shape, not only by colour.</summary>
+    /// <summary>Settings: music, effects, less motion, language and theme, one row each. What is on is said by words and by shape, not only by colour.</summary>
     public class SettingsPanel : MonoBehaviour
     {
         GameManager GM => GameManager.I;
         RectTransform panel;
-        Switch music, effects;
+        Switch music, effects, calm;
         readonly Button[] langBtns = new Button[L.Codes.Length];
         readonly Button[] themeBtns = new Button[Theme.Choices.Length];
 
@@ -50,6 +50,7 @@ namespace KaraPati
             float y = -160f;
             music = SwitchRow("Music", L.T("Müzik"), ref y, () => { Sfx.SetMusic(!Sfx.MusicOn); Refresh(); });
             effects = SwitchRow("Effects", L.T("Efektler"), ref y, () => { Sfx.SetEffects(!Sfx.EffectsOn); Refresh(); });
+            calm = SwitchRow("CalmMotion", L.T("Az hareket"), ref y, () => { Motion.SetCalm(!Motion.Calm); Refresh(); });
 
             // each language is written in its own language, so a player who can't read the current one still finds theirs
             Head(L.T("Dil"), ref y);
@@ -124,6 +125,7 @@ namespace KaraPati
         {
             Set(music, Sfx.MusicOn);
             Set(effects, Sfx.EffectsOn);
+            Set(calm, Motion.Calm);
             for (int i = 0; i < langBtns.Length; i++) Mark(langBtns[i], L.Codes[i] == L.Lang);
             for (int i = 0; i < themeBtns.Length; i++) Mark(themeBtns[i], Theme.Choices[i] == Theme.Current);
         }

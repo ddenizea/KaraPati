@@ -233,7 +233,7 @@ namespace KaraPati
                     if (!rt) return;
                     float k = Mathf.Sin(t * Mathf.PI);   // only ever bigger than the picture under it
                     rt.localScale = Vector3.one * (1f + 0.07f * k);
-                    rt.localEulerAngles = new Vector3(0f, 0f, side * Mathf.Sin(t * Mathf.PI * 3f) * 1.6f * k);
+                    rt.localEulerAngles = new Vector3(0f, 0f, side * Mathf.Sin(t * Mathf.PI * 3f) * 1.6f * k * Motion.Sway);
                 }, null, Tween.Key(rt, "s"));
             }
             s.onStep = (i, n) =>
@@ -452,7 +452,7 @@ namespace KaraPati
                     if (!rt) return;
                     rt.anchoredPosition = Vector2.Lerp(def.spots[2], to, Tween.OutCubic(t));
                     rt.localScale = Vector3.one * Mathf.LerpUnclamped(0.2f, 1f, Tween.OutBack(t));
-                    rt.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * Mathf.PI * 2f) * 8f);
+                    rt.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * Mathf.PI * 2f) * 8f * Motion.Sway);
                 });
                 Sfx.Play("page", 0.9f);
             };

@@ -318,6 +318,7 @@ namespace KaraPati
             Application.targetFrameRate = 60;   // the browser paces the web version itself
 #endif
             Sfx.Init();
+            Motion.Load();
             SetupCamera();
             EnsureEventSystem();
             BuildUI();
@@ -361,9 +362,22 @@ namespace KaraPati
             }
         }
 
+        float textScale;   // the size of the screen the letters were made for
+
         void LateUpdate()
         {
+            KeepTextsSharp();
             if (OnBoard && infoTitle) LayInfo();
+        }
+
+        /// <summary>A text makes its letters once, for the screen as it is then. When the window changes its size (browser, split
+        /// screen) Unity only stretches them, so every text has to make them again.</summary>
+        void KeepTextsSharp()
+        {
+            float scale = scaler.GetComponent<Canvas>().scaleFactor;
+            if (Mathf.Approximately(scale, textScale)) return;
+            textScale = scale;
+            foreach (var t in GetComponentsInChildren<Text>()) t.SetAllDirty();   // the hidden ones do it when they are shown
         }
 
         /// <summary>The info bar's texts take all the room the buttons that show right now leave them.</summary>
@@ -1220,7 +1234,7 @@ namespace KaraPati
             if (!GameRoomUnlocked)
             {
                 Toast(L.F("Oyun Odası {0}. seviyede açılır. Hikâyede ilerledikçe XP kazanırsın!", MiniGames.UnlockLevel));
-                Sfx.Play("error");
+                Feel.NotAllowed();
                 return;
             }
             if (!Seen("open_gameroom")) { hintsSeen.Add("open_gameroom"); MarkDirty(); }
@@ -1928,6 +1942,7 @@ namespace KaraPati
                 Toast(L.F("{0} ile {1} oldunuz! +{2} enerji, +{3} mühür.", c.name, title, en, sp) + extra, UIKit.Orange, 5f);
                 Sfx.Play(st >= c.MaxStage ? "gift" : "levelup", 1.1f);
             }
+            if (after > before && (before == 0 || after >= c.MaxStage)) Orders.KaraPati.Cheer();   // just met, or a best friend now
             RefreshHud();
             MarkDirty();
         }
@@ -2409,7 +2424,7 @@ namespace KaraPati
             if (!wallet.SpendGold(amount))
             {
                 Toast(L.F("{0} altın gerekiyor.", amount), new Color(1f, 0.6f, 0.5f));
-                Sfx.Play("error");
+                Feel.NotAllowed();
                 return false;
             }
             RefreshHud();
@@ -2465,7 +2480,7 @@ namespace KaraPati
             if (!wallet.SpendEnergy(amount))
             {
                 Toast(L.T("Enerjin bitti! Biraz bekle ya da altınla al (+)."), new Color(1f, 0.6f, 0.5f));
-                Sfx.Play("error");
+                Feel.NotAllowed();
                 return false;
             }
             RefreshHud();
@@ -2484,7 +2499,7 @@ namespace KaraPati
         void NoGoldForEnergy()
         {
             Toast(L.F("{0} enerji için {1} altın gerekiyor.", EnergyPackAmount, EnergyPackCost), new Color(1f, 0.6f, 0.5f));
-            Sfx.Play("error");
+            Feel.NotAllowed();
         }
 
         void BuyEnergy()

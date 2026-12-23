@@ -15,7 +15,9 @@ namespace KaraPati.Tests
     /// </summary>
     static class Finger
     {
-        const int Width = 1080, Height = 2340;
+        const int UsualWidth = 1080, UsualHeight = 2340;
+        /// <summary>The size of the phone's screen: 1080 x 2160 is 18:9, 1080 x 2400 is 20:9. Counts from the next Look.</summary>
+        public static int Width = UsualWidth, Height = UsualHeight;
         const BindingFlags F = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
         static Touchscreen glass;
         static RenderTexture phone;
@@ -27,6 +29,8 @@ namespace KaraPati.Tests
 
         public static void Plug()
         {
+            Width = UsualWidth;
+            Height = UsualHeight;
             var s = InputSystem.settings;
             oldBackground = s.backgroundBehavior;
             oldEditor = s.editorInputBehaviorInPlayMode;
@@ -50,6 +54,11 @@ namespace KaraPati.Tests
         public static void Look()
         {
             cam = Camera.main;
+            if (phone && (phone.width != Width || phone.height != Height))
+            {
+                cam.targetTexture = null;
+                UnityEngine.Object.DestroyImmediate(phone);
+            }
             if (!phone) phone = new RenderTexture(Width, Height, 24);
             typeof(GameManager).GetField("aspectTest", F).SetValue(GameManager.I, Width / (float)Height);
             cam.targetTexture = phone;

@@ -74,7 +74,7 @@ namespace KaraPati
             int kk = k;
             var go = UIKit.Btn("Go", rt, L.T("Gönder"), UIKit.Green, () =>
             {
-                if (GM.Energy < Expeditions.Energy[kk]) { GM.Toast(L.F("Bu keşif için {0} enerji gerekiyor.", Expeditions.Energy[kk])); Sfx.Play("error"); return; }
+                if (GM.Energy < Expeditions.Energy[kk]) { GM.Toast(L.F("Bu keşif için {0} enerji gerekiyor.", Expeditions.Energy[kk])); Feel.NotAllowed(); return; }
                 Close();
                 GM.Cats.SendOnTrip(kk);
             }, 34);

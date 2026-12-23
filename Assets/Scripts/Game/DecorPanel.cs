@@ -225,7 +225,7 @@ namespace KaraPati
                 Fill();
                 return;
             }
-            if (GM.Gold < price) { GM.Toast(L.F("{0} için {1} altın gerekiyor.", Decor.VariantNames[slot][v], price)); Sfx.Play("error"); return; }
+            if (GM.Gold < price) { GM.Toast(L.F("{0} için {1} altın gerekiyor.", Decor.VariantNames[slot][v], price)); Feel.NotAllowed(); return; }
             armedSlot = slot;
             armedVariant = v;
             armedUntil = Time.unscaledTime + 3f;

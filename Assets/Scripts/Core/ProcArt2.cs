@@ -28,6 +28,9 @@ namespace KaraPati
             return Make(key, Size, p => DrawSideCat(p, catFur[c], catEye[c], catPattern[c], hat, frame));
         }
 
+        /// <summary>Kara Pati on the shop counter: blink, look, happy, cheer, point. Without the drawing she just sits.</summary>
+        public static Sprite KaraPati(string pose) => LoadArtCached("Cats/karapati_" + pose, "karapati_" + pose) ?? SideCat(0, 4);
+
         /// <summary>Gölge, the big black cat of the mirrors (Cats/golge_sit, golge_sleep). Without his own drawing
         /// Kara Pati's stands in for him.</summary>
         public static Sprite Golge(bool asleep) =>

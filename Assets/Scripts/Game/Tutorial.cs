@@ -33,18 +33,10 @@ namespace KaraPati
             layer = UIKit.Rect("Tutorial", root);
             UIKit.Stretch(layer);
 
-            ringImg = UIKit.Img("Ring", layer, ProcArt.Circle, new Color(1f, 0.85f, 0.4f, 0.35f));
-            ringImg.raycastTarget = false;
+            ringImg = MakeFrame(layer);
             ring = ringImg.rectTransform;
-            ring.sizeDelta = new Vector2(150f, 150f);
-
-            pawImg = UIKit.Img("Paw", layer, ProcArt.PawPrint, new Color(1f, 0.92f, 0.75f));
-            pawImg.raycastTarget = false;
+            pawImg = MakePaw(layer);
             paw = pawImg.rectTransform;
-            paw.sizeDelta = new Vector2(110f, 110f);
-            var shadow = pawImg.gameObject.AddComponent<Outline>();
-            shadow.effectColor = Theme.Outline;
-            shadow.effectDistance = new Vector2(4f, -4f);
 
             var bg = UIKit.Img("Bubble", layer, ProcArt.Rounded, new Color(0.98f, 0.94f, 0.86f), true);
             bg.raycastTarget = false;
@@ -73,6 +65,82 @@ namespace KaraPati
             ((RectTransform)skip.transform).Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f)).At(new Vector2(-16f, 0f), new Vector2(120f, 92f));
 
             layer.gameObject.SetActive(false);
+        }
+
+        // the hint over Kara Pati on the counter
+        const float Paw = 110f, CatPaw = 80f, CatPawUp = 115f;
+        static readonly Vector2 CatFrame = new Vector2(128f, 132f);
+
+        static readonly Color PawColor = new Color(1f, 0.92f, 0.75f);
+
+        const float FrameGap = 4f, FrameMin = 112f;
+
+        /// <summary>An empty frame, so that the thing inside stays clear to see.</summary>
+        static Image MakeFrame(Transform layer)
+        {
+            var img = UIKit.Img("Ring", layer, ProcArt.Frame, UIKit.Orange, true);
+            img.raycastTarget = false;
+            return img;
+        }
+
+        /// <summary>The frame goes round the whole target, also when its middle is not its pivot.</summary>
+        static void PutFrame(RectTransform frame, Transform layer, RectTransform on)
+        {
+            frame.anchoredPosition = layer.InverseTransformPoint(on.TransformPoint(on.rect.center));
+            frame.sizeDelta = Vector2.Max(on.rect.size + new Vector2(FrameGap, FrameGap), new Vector2(FrameMin, FrameMin));
+        }
+
+        static Image MakePaw(Transform layer)
+        {
+            var img = UIKit.Img("Paw", layer, ProcArt.PawPrint, PawColor);
+            img.raycastTarget = false;
+            img.rectTransform.sizeDelta = new Vector2(Paw, Paw);
+            img.rectTransform.localEulerAngles = new Vector3(0f, 0f, 25f);
+            var shadow = img.gameObject.AddComponent<Outline>();
+            shadow.effectColor = Theme.Outline;
+            shadow.effectDistance = new Vector2(4f, -4f);
+            return img;
+        }
+
+        /// <summary>The guide's paw and rings for one short hint without words (Kara Pati shows the next job).</summary>
+        public class Pointer
+        {
+            readonly RectTransform layer;
+            readonly Image paw, ringA, ringB;
+
+            public Pointer(RectTransform root)
+            {
+                layer = UIKit.Fill(root, "Pointer");
+                ringA = MakeFrame(layer);
+                ringB = MakeFrame(layer);
+                paw = MakePaw(layer);
+                Hide();
+            }
+
+            /// <summary>The paw is placed by Move; a frame stands round each of the two things that are given.</summary>
+            public void Show(bool withPaw, RectTransform a, RectTransform b)
+            {
+                layer.SetAsLastSibling();
+                paw.enabled = withPaw;
+                paw.color = Color.clear;   // until it is in its place
+                Put(ringA, a);
+                Put(ringB, b);
+            }
+
+            void Put(Image ring, RectTransform on)
+            {
+                ring.enabled = on;
+                if (!on) return;
+                PutFrame(ring.rectTransform, layer, on);
+            }
+
+            public void Move(RectTransform from, RectTransform to, float k, Vector2 offset, float alpha)
+            {
+                paw.rectTransform.anchoredPosition = Vector2.Lerp(layer.InverseTransformPoint(from.position), layer.InverseTransformPoint(to.position), k) + offset;
+                paw.color = new Color(PawColor.r, PawColor.g, PawColor.b, alpha);
+            }
+
+            public void Hide() => paw.enabled = ringA.enabled = ringB.enabled = false;
         }
 
         /// <summary>Called the first time the player opens the table.</summary>
@@ -189,10 +257,24 @@ namespace KaraPati
             paw.gameObject.SetActive(true);
             ring.gameObject.SetActive(true);
             Vector2 tp = layer.InverseTransformPoint(target.position);
-            ring.anchoredPosition = tp;
-            float pulse = 1f + Mathf.Sin(t * 5f) * 0.12f;
-            ring.localScale = Vector3.one * pulse;
-            ringImg.color = new Color(1f, 0.85f, 0.4f, 0.25f + Mathf.Sin(t * 5f) * 0.1f);
+            PutFrame(ring, layer, target);
+            var glow = ringImg.color;
+            glow.a = 0.85f + Mathf.Sin(t * 5f) * 0.15f;
+            ringImg.color = glow;
+            bool overCat = hint && hintTap && target == GM.Orders.KaraPati.TouchArea;
+            paw.sizeDelta = Vector2.one * (overCat ? CatPaw : Paw);
+            if (overCat)
+            {
+                // from above: under her stand the second customer's name and heart
+                ring.anchoredPosition = tp + new Vector2(0f, -1f);
+                ring.sizeDelta = CatFrame;
+                pawImg.color = PawColor;
+                paw.localScale = Vector3.one;
+                paw.localEulerAngles = new Vector3(0f, 0f, 180f);
+                paw.anchoredPosition = tp + new Vector2(0f, CatPawUp + Mathf.Abs(Mathf.Sin(t * 4f)) * 10f * Motion.Sway);
+                PlaceBubble(tp);
+                return;
+            }
 
             if (dragFrom)
             {
@@ -210,7 +292,7 @@ namespace KaraPati
             else
             {
                 pawImg.color = new Color(1f, 0.92f, 0.75f);
-                paw.anchoredPosition = tp + new Vector2(40f, -50f) + new Vector2(1f, -1f) * (Mathf.Abs(Mathf.Sin(t * 4f)) * 22f);
+                paw.anchoredPosition = tp + new Vector2(40f, -50f) + new Vector2(1f, -1f) * (Mathf.Abs(Mathf.Sin(t * 4f)) * 22f * Motion.Sway);
                 paw.localScale = Vector3.one;
             }
             paw.localEulerAngles = new Vector3(0f, 0f, 25f);

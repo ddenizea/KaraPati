@@ -259,7 +259,7 @@ namespace KaraPati
             b.onClick.AddListener(() =>
             {
                 if (here) ShowDetail(c);
-                else { Sfx.Play("error"); Tween.Punch(rt, 0.06f, 0.2f); }
+                else { Feel.NotAllowed(rt); }
             });
         }
     }

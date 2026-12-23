@@ -291,7 +291,7 @@ namespace KaraPati
 
         void StartGame(int g)
         {
-            if (!GM.PayMini(g, out paid)) { Sfx.Play("error"); ShowIntro(g); return; }
+            if (!GM.PayMini(g, out paid)) { Feel.NotAllowed(); ShowIntro(g); return; }
             HidePopup();
             hub.gameObject.SetActive(false);
             playArea.gameObject.SetActive(true);

@@ -206,7 +206,7 @@ namespace KaraPati
                     {
                         if (!rt) return;
                         rt.anchoredPosition = a + new Vector2(side * 14f, -34f) * Tween.OutCubic(t);
-                        rt.localEulerAngles = new Vector3(0f, 0f, side * (12f * t + Mathf.Sin(t * Mathf.PI * 4f) * 9f * (1f - t)));
+                        rt.localEulerAngles = new Vector3(0f, 0f, side * (12f * t + Mathf.Sin(t * Mathf.PI * 4f) * 9f * (1f - t) * Motion.Sway));
                     }, null, Tween.Key(rt, "m"));
                 else
                 {
@@ -337,7 +337,7 @@ namespace KaraPati
                 glow[i].gameObject.SetActive(true);
                 var rt = lamp[i].rectTransform;
                 var g = glow[i].rectTransform;
-                Tween.Run(0.7f, t => { if (rt) rt.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * Mathf.PI * 4f) * 9f * (1f - t)); }, null, Tween.Key(rt, "r"));
+                Tween.Run(0.7f, t => { if (rt) rt.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * Mathf.PI * 4f) * 9f * (1f - t) * Motion.Sway); }, null, Tween.Key(rt, "r"));
                 Tween.Run(0.45f, t => { if (g) g.localScale = Vector3.one * Mathf.LerpUnclamped(0.2f, 1f, Tween.OutBack(t)); }, null, Tween.Key(g, "s"));
             };
         }

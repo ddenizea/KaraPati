@@ -390,7 +390,7 @@ namespace KaraPati
             Vector2 near = bowl + new Vector2(-120f, 70f);
             rt.localScale = new Vector3(-1f, 1f, 1f);
             Tween.Move(rt, near, 0.45f);
-            Tween.Run(1.4f, t => { if (rt && t > 0.35f) rt.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * 40f) * 4f); }, () =>
+            Tween.Run(1.4f, t => { if (rt && t > 0.35f) rt.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * 40f) * 4f * Motion.Sway); }, () =>
             {
                 if (!rt) return;
                 rt.localEulerAngles = Vector3.zero;
@@ -460,7 +460,7 @@ namespace KaraPati
                 Refresh();
                 return;
             }
-            if (GM.Gold < Tower.FloorPrice[i]) { GM.Toast(L.F("{0} altın gerekiyor.", Tower.FloorPrice[i])); Sfx.Play("error"); return; }
+            if (GM.Gold < Tower.FloorPrice[i]) { GM.Toast(L.F("{0} altın gerekiyor.", Tower.FloorPrice[i])); Feel.NotAllowed(); return; }
             armedFloor = i;
             armedUntil = Time.unscaledTime + 3f;
             Refresh();
