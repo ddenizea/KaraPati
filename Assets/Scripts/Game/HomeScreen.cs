@@ -67,6 +67,11 @@ namespace KaraPati
         readonly Dictionary<string, Image> clueSpots = new Dictionary<string, Image>();
         int shownDone = -1;
         float eyeUntil;
+        ReunionScene reunion;             // the end of chapter 9, over the lighthouse (null: no pictures)
+        Button reunionBtn;                // from the reunion to the lighthouse and back
+        Image reunionIcon, reunionBadge;
+        bool reunionOn, atLighthouse;     // it plays right now; the player went back to look at the lighthouse
+        readonly RectTransform[] rightColumn = new RectTransform[4];
 
         // chapter-specific lines first, then the general ones
         static readonly TrList[] chapterCatLines =
@@ -82,10 +87,12 @@ namespace KaraPati
             new TrList(L.N("Yüz yıl yalnız beklemek... Ben beş dakika zor dayanırım."), L.N("O lamba yansa bütün deniz aydınlanır.")),
         };
 
+        static readonly TrList reunionCatLines = new TrList(L.N("Yeni bir dostumuz oldu. Üstelik kocaman bir lambası var!"), L.N("Herkes sarılıyor. Bir de balık olsa tam olacak."));
+
         static readonly TrList catLines = new TrList
         (
             L.N("Miyav. Mühürleri sen topla, dükkânı ben yönetirim."),
-            L.N("Cadı bir yerlerde... bıyıklarımda hissediyorum."),
+            L.N("Burada çözülmemiş bir sır var... bıyıklarımda hissediyorum."),
             L.N("Mırr. Kulağımın arkasını kaşı, sonra işe dön."),
             L.N("Hayaletlerden korkma, çoğu sadece sohbet etmek istiyor."),
             L.N("Göz düğmesine bas, gizli şeyleri birlikte bulalım.")
@@ -153,6 +160,7 @@ namespace KaraPati
                 dims[i] = extra[i].dim;
             }
             for (int i = 0; i < scenes.Length; i++) BuildClues(i);
+            reunion = ReunionScene.Build(scenes[Story.ReunionChapter], MakeCatTappable);
             var frame = UIKit.ImgArt("SceneFrame", sceneArea, ProcArt.FrameInk, Color.white, true);
             frame.pixelsPerUnitMultiplier = 0.5f;
             frame.rectTransform.At(Vector2.zero, new Vector2(1020f, 940f));
@@ -163,11 +171,12 @@ namespace KaraPati
             caseBadge.rectTransform.At(new Vector2(36f, 36f), new Vector2(44f, 44f));
             caseBadgeText = UIKit.Txt("N", caseBadge.transform, "0", 26, Color.white, TextAnchor.MiddleCenter, false);
             UIKit.Stretch(caseBadgeText.rectTransform);
-            RoundButton(sceneArea, "Eye", ProcArt.Eye, new Vector2(1f, 1f), new Vector2(-85f, -76f), UseEye);
+            rightColumn[0] = (RectTransform)RoundButton(sceneArea, "Eye", ProcArt.Eye, new Vector2(1f, 1f), new Vector2(-85f, -76f), UseEye).transform;
             // settings: music and effects as two separate switches, and the language
-            RoundButton(sceneArea, "Settings", ProcArt.Gear, new Vector2(1f, 1f), new Vector2(-85f, -200f), ToggleSettings);
+            rightColumn[1] = (RectTransform)RoundButton(sceneArea, "Settings", ProcArt.Gear, new Vector2(1f, 1f), new Vector2(-85f, -200f), ToggleSettings).transform;
             // Friendship Book: every customer, how good friends you are, the story lines they told you
             var book = RoundButton(sceneArea, "FriendBook", ProcArt.Heart, new Vector2(1f, 1f), new Vector2(-85f, -324f), () => GM.OpenFriendBook());
+            rightColumn[2] = (RectTransform)book.transform;
             friendBadge = UIKit.Img("Badge", book.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
             friendBadge.rectTransform.At(new Vector2(36f, 36f), new Vector2(44f, 44f));
             var fbt = UIKit.Txt("!", friendBadge.transform, "!", 30, Color.white, TextAnchor.MiddleCenter, false);
@@ -175,6 +184,7 @@ namespace KaraPati
             friendNew = NewTag(book.transform);
             // Achievements: "!" while a reward is waiting
             var trophy = RoundButton(sceneArea, "Achievements", ProcArt.Trophy, new Vector2(1f, 1f), new Vector2(-85f, -448f), () => GM.OpenAchievements());
+            rightColumn[3] = (RectTransform)trophy.transform;
             achBadge = UIKit.Img("Badge", trophy.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
             achBadge.rectTransform.At(new Vector2(36f, 36f), new Vector2(44f, 44f));
             var abt = UIKit.Txt("!", achBadge.transform, "!", 30, Color.white, TextAnchor.MiddleCenter, false);
@@ -209,6 +219,15 @@ namespace KaraPati
             var gbt = UIKit.Txt("!", gameBadge.transform, "!", 30, Color.white, TextAnchor.MiddleCenter, false);
             UIKit.Stretch(gbt.rectTransform);
             gameNew = NewTag(games.transform);
+            // after the story of chapter 9: the lighthouse, with its clues, and the reunion picture
+            reunionBtn = RoundButton(sceneArea, "Reunion", ProcArt.ClueIcon("c7_pul"), new Vector2(1f, 0f), new Vector2(-85f, 76f), () => { atLighthouse = !atLighthouse; Refresh(false); });
+            roundButtons.Remove(reunionBtn.gameObject);   // Refresh alone says when it is there
+            reunionIcon = reunionBtn.transform.Find("Icon").GetComponent<Image>();
+            reunionIcon.preserveAspect = true;
+            reunionBadge = UIKit.Img("Badge", reunionBtn.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
+            reunionBadge.rectTransform.At(new Vector2(36f, 36f), new Vector2(44f, 44f));
+            var rbt = UIKit.Txt("!", reunionBadge.transform, "!", 30, Color.white, TextAnchor.MiddleCenter, false);
+            UIKit.Stretch(rbt.rectTransform);
             // the chapter title also opens the list
             chapterTitle.raycastTarget = true;
             var titleBtn = chapterTitle.gameObject.AddComponent<Button>();
@@ -469,7 +488,10 @@ namespace KaraPati
                 if (shopArt && cat == karaPati && catMode == CatMode.Walk) CatSit(3f);
                 string line = catLines[Random.Range(0, catLines.Length)];
                 if (view >= 0 && view < chapterCatLines.Length && Random.value < 0.6f)
-                    line = chapterCatLines[view][Random.Range(0, chapterCatLines[view].Length)];
+                {
+                    var own = view == Story.ReunionChapter && GM.ReunionSeen ? reunionCatLines : chapterCatLines[view];
+                    line = own[Random.Range(0, own.Length)];
+                }
                 GM.Toast(L.F("Kara Pati: \"{0}\"", line));
             });
         }
@@ -708,11 +730,60 @@ namespace KaraPati
                 themeBtns[i].GetComponent<Image>().color = Theme.Ui(Theme.Choices[i] == Theme.Current ? UIKit.Orange : UIKit.Disabled);
         }
 
+        /// <summary>Clues of the chapter on screen that can be found now.</summary>
+        int WaitingClues()
+        {
+            int n = 0;
+            foreach (var c in Story.Clues)
+                if (c.chapter == view && ClueAvailable(c) && !GM.HasClue(c.id)) n++;
+            return n;
+        }
+
+        // ------------------------------------------------------------------ the reunion
+        public bool HasReunion => reunion != null;
+
+        /// <summary>The end of chapter 9: the lighthouse scene changes softly into the reunion; "then" starts the talking.</summary>
+        public void PlayReunion(System.Action then)
+        {
+            settings.gameObject.SetActive(false);
+            view = Story.ReunionChapter;
+            atLighthouse = false;
+            reunionOn = true;
+            Refresh(false);
+            var block = UIKit.ImgArt("ReunionBlock", GM.Root, null, Color.clear);   // nobody walks away from it by accident
+            block.rectTransform.sizeDelta = new Vector2(4000f, 6000f);
+            block.raycastTarget = true;
+            reunion.Enter(() => { if (block) Destroy(block.gameObject); then(); });
+        }
+
+        public void ReunionOver() => reunionOn = false;
+
+        void RefreshReunion()
+        {
+            if (reunion == null) return;
+            bool here = view == Story.ReunionChapter && (reunionOn || GM.ReunionSeen);
+            reunion.Show(here && !atLighthouse);
+            reunionBtn.gameObject.SetActive(here && !reunionOn);
+            reunionIcon.sprite = atLighthouse ? ProcArt.Room("reunion_pair") : ProcArt.ClueIcon("c7_pul");   // where it leads
+            reunionBadge.gameObject.SetActive(!atLighthouse && WaitingClues() > 0);
+        }
+
+        /// <summary>Four buttons under each other on the right. In the harbour they stand closer, above the last pier lamp.</summary>
+        void LayRightColumn()
+        {
+            bool close = view == HarborView;
+            for (int i = 0; i < rightColumn.Length; i++)
+            {
+                rightColumn[i].anchoredPosition = new Vector2(-85f, close ? -64f - i * 108f : -76f - i * 124f);
+                rightColumn[i].sizeDelta = Vector2.one * (close ? 100f : 104f);
+            }
+            friendNew.anchoredPosition = new Vector2(0f, close ? -39f : -58f);   // its tag stays clear of the next button
+        }
+        const int HarborView = 6;
+
         void UseEye()
         {
-            int waiting = 0;
-            foreach (var c in Story.Clues)
-                if (c.chapter == view && ClueAvailable(c) && !GM.HasClue(c.id)) waiting++;
+            int waiting = WaitingClues();
             if (waiting == 0)
             {
                 bool more = false;
@@ -720,6 +791,7 @@ namespace KaraPati
                 GM.Toast(more ? L.T("Şimdilik gizli bir şey yok. Görevleri ilerlet, yenileri belirir.") : L.T("Buradaki bütün ipuçlarını buldun!"));
                 return;
             }
+            if (reunion != null && reunion.Visible) { atLighthouse = true; Refresh(false); }   // they lie in the lighthouse
             eyeUntil = Time.time + 4f;
             GM.Toast(L.F("Parlayan yerlere dokun! ({0} ipucu)", waiting), UIKit.Orange);
         }
@@ -736,6 +808,7 @@ namespace KaraPati
             }
             bool changed = ch != view;
             view = ch;
+            if (changed) atLighthouse = false;
             if (changed && fromButton) Tween.Pop(scenes[ch], 0.3f);
             Refresh(false);
         }
@@ -852,6 +925,8 @@ namespace KaraPati
             BuildTasks();
             RefreshGhosts();
             RefreshClues();
+            RefreshReunion();
+            LayRightColumn();
             albumBadge.gameObject.SetActive(GM.AnyClaimableSet);
             dailyBadge.gameObject.SetActive(GM.DailyAvailable);
             chaptersBadge.gameObject.SetActive(GM.AnyGiftReady);
@@ -1361,6 +1436,7 @@ namespace KaraPati
             }
 
             if (view >= 0 && view < extra.Length && extra[view] != null) extra[view].tick?.Invoke(t);
+            if (reunion != null && view == Story.ReunionChapter && reunion.Visible) reunion.Tick(t);
 
             // ready gifts hop up and down so they get noticed
             for (int g = 0; g < gifts.Length; g++)

@@ -187,7 +187,7 @@ function cut(name) {
       if (p.width !== w || p.height !== h) throw new Error(ready + ' has another size than the scene');
       for (let i = 0; i < w * h; i++) { const q = p.data[i * 4 + 3] / 255; for (let c = 0; c < 3; c++) pm[i * 4 + c] = p.data[i * 4 + c] * q; pm[i * 4 + 3] = q; }
       const o = resize(pm, w, h, 4, crop); rgb = new Float32Array(SW * SH * 3); al = new Float32Array(SW * SH);
-      for (let i = 0; i < SW * SH; i++) { const q = al[i] = clamp(o[i * 4 + 3], 0, 1); if (q > .002) for (let c = 0; c < 3; c++) rgb[i * 3 + c] = clamp(o[i * 4 + c] / q, 0, 255); }
+      for (let i = 0; i < SW * SH; i++) { const q = o[i * 4 + 3]; al[i] = clamp(q, 0, 1); if (q > .002) for (let c = 0; c < 3; c++) rgb[i * 3 + c] = clamp(o[i * 4 + c] / q, 0, 255); }
       done++;
     } else {
       let src = A.d;

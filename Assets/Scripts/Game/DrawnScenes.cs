@@ -159,7 +159,7 @@ namespace KaraPati
                     Pulse("l_fener", "lantern", new Color(1f, 0.85f, 0.4f, 0.3f), 1.8f);
                     Pulse("l_cam", "window", new Color(1f, 0.85f, 0.45f, 0.2f), 1.1f);
                     var pus = Stand("Pus", root, ProcArt.Customer("pus", false), One("pus"));
-                    var golge = Stand("Golge", root, ProcArt.Golge(false), One("golge"));
+                    var golge = Stand("Golge", root, ProcArt.GolgeHappy, One("golge"));
                     cat = Stand("KaraPati", root, ProcArt.SideCat(0, 4), One("cat"));
                     life += Hover(pus, One("pus")) + Breathe(golge, 0f);
                     var crew = new[] { pus, golge, cat };
@@ -180,6 +180,7 @@ namespace KaraPati
                     var golge = Stand("Golge", root, ProcArt.Golge(false), One("golge"));
                     cat = Stand("KaraPati", root, ProcArt.SideCat(0, 4), One("cat"));
                     life += Hover(pus, One("pus")) + Breathe(golge, 0f);
+                    React("y_sandik", (on, live) => golge.sprite = on ? ProcArt.Golge(false) : ProcArt.GolgeHappy);   // a letter that never arrived: that he knows
                     for (int i = 1; i <= 2; i++)
                     {
                         // the lost crew: there from the whistle on
@@ -220,7 +221,11 @@ namespace KaraPati
                     });
                     React("f_mektup", (on, live) =>
                     {
-                        void Smile() { if (feri) feri.sprite = ProcArt.Folk(on ? "feri_happy" : "feri_sad"); }
+                        void Smile()
+                        {
+                            if (feri) feri.sprite = ProcArt.Folk(on ? "feri_happy" : "feri_sad");
+                            if (golge) golge.sprite = on ? ProcArt.GolgeHappy : ProcArt.Golge(false);
+                        }
                         if (!live) { Smile(); return; }
                         GiveLetter(root, kp.rectTransform.anchoredPosition + new Vector2(10f, 40f), cs.targets["f_mektup"], patches["f_mektup"], () =>
                         {
@@ -334,9 +339,9 @@ namespace KaraPati
         /// <summary>The boat with the three friends leaves the harbour to the right, where the lighthouse is.</summary>
         static void SailAway(RectTransform root)
         {
-            // from back to front: rings on the water, the ghost over the far side, boat, cats, the near side of the boat
-            var size = new Vector2(342.3f, 141.8f);
-            var boat = UIKit.Rect("Sailing", root).At(new Vector2(288.7f, -266.5f), size);
+            // from back to front: rings on the water, the ghost over the far side (left of the mast), boat, cats, the near side
+            var size = new Vector2(342.3f, 276.6f);
+            var boat = UIKit.Rect("Sailing", root).At(new Vector2(288.7f, -199.1f), size);
             void Layer(string art) => P(art, boat, ProcArt.Room(art), Color.white, Vector2.zero, size);
             void Aboard(string name, Sprite s, float x, float y, float size)
             {
@@ -345,10 +350,10 @@ namespace KaraPati
                 rt.anchoredPosition = new Vector2(x, y);
             }
             Layer("harbor_boatrings");
-            Aboard("Pus", ProcArt.Customer("pus", false), -45f, 34f, 78f);
+            Aboard("Pus", ProcArt.Customer("pus", false), -88f, -33f, 78f);
             Layer("harbor_boat");
-            Aboard("KaraPati", ProcArt.SideCat(0, 4), 30f, -10f, 78f);
-            Aboard("Golge", ProcArt.Golge(false), 95f, 4f, 104f);
+            Aboard("KaraPati", ProcArt.SideCat(0, 4), 30f, -77f, 78f);
+            Aboard("Golge", ProcArt.GolgeHappy, 95f, -63f, 104f);
             Layer("harbor_boatfront");
             var fade = boat.gameObject.AddComponent<CanvasGroup>();
             Vector2 from = boat.anchoredPosition;
@@ -400,7 +405,7 @@ namespace KaraPati
         static Image Beam(Transform parent, Spot lamp) => Beam(parent, At(lamp));
 
         // ---------- small life ----------
-        /// <summary>Gölge on his throne: worried at first, up on the cushion once he has it, asleep when the story ends.</summary>
+        /// <summary>Gölge on his throne: worried at first, up on the cushion once he has it, smiling after the yarn game, asleep when the story ends.</summary>
         static Action<float> Golge(ChapterScene cs, RectTransform root, Func<string, Spot> find)
         {
             Spot seat = find("golge"), cushion = find("golge_cushion"), bed = find("golge_sleep");
@@ -409,16 +414,17 @@ namespace KaraPati
             var rt = img.rectTransform;
             rt.pivot = new Vector2(0.5f, 0f);
             cs.golge = img;
-            bool onCushion = false, asleep = false;
+            bool onCushion = false, happy = false, asleep = false;
             void Place()
             {
                 var s = asleep ? bed : onCushion ? cushion : seat;
-                img.sprite = ProcArt.Golge(asleep);
+                img.sprite = happy && !asleep ? ProcArt.GolgeHappy : ProcArt.Golge(asleep);
                 img.color = ChapterScenes.GolgeTint(onCushion);
                 rt.sizeDelta = new Vector2(s.w, s.h);
                 rt.anchoredPosition = new Vector2(s.x, s.y - s.h * 0.5f);
             }
             cs.apply["d_yastik"] += on => { onCushion = on; Place(); };
+            cs.apply["d_yumak"] += on => { happy = on; Place(); };
             cs.apply["d_eve"] += on => { asleep = on; Place(); };
             return t => rt.localScale = new Vector3(1f, 1f + Mathf.Sin(t * 1.5f) * 0.012f, 1f);   // he breathes
         }

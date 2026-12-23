@@ -142,12 +142,10 @@ namespace KaraPati
             float turned = 0f;
             s.onTurn = d => { turned += d; if (key) key.rectTransform.localEulerAngles = new Vector3(0f, 0f, turned); };
             var open = s.onDone;
-            bool cage = !hole;
             s.outro = 1f;
             s.onDone = () =>
             {
                 Sfx.Play("stamp", 1.2f);
-                if (cage) Shine(s.play, patch.rectTransform.anchoredPosition, 900f, new Color(1f, 0.93f, 1f), 1f);   // the spell breaks
                 Tween.Run(0.25f, t => { if (key) key.color = new Color(1f, 1f, 1f, 1f - t); });
                 Wait(0.2f, () => { open(); if (plate) FadeOut(plate, 0.3f); });
             };
@@ -664,6 +662,7 @@ namespace KaraPati
                 {
                     if (!g || !action) return;
                     all();
+                    golge.sprite = ProcArt.GolgeHappy;   // so long since anybody played with him
                     Sfx.Play("meow", 0.6f, 0.6f);
                     for (int i = 0; i < 3; i++) Heart(s.play, land[2] + new Vector2(-60f + i * 60f, 180f));
                 });

@@ -142,3 +142,138 @@ Parcalar (props\, merkez / sahnedeki boyut):
   bubble 96x96 gri-beyaz, yari saydam
 ONERI (sahibi Ege Oral, oyundaki dosyalara dokunulmadi): w_kure_oneri, shop_shelf_oneri, shop_rug_oneri, shop_counter_oneri.
 Unity'de denenmedi.
+
+==================== KAVUSMA, GOLGE MUTLU, TEKNE DIREGI, KAFES ADASI ====================
+Onceki ch6/ch7 dosyalari: v3\ (degismeden). Koordinatlar 1254'luk sahne pikseli. Oneri dosyalari onaylandi.
+1) reunion.png (son sahne), reunion_bg.png (karaktersiz, golgesiz), reunion_shadows.png (yalniz zemin golgeleri, ayni tuval).
+   Kirpma 1053x971: x0=129, y0=104. reunion ile reunion_bg yalniz 268,675-857,1012 kutusunda farkli.
+   Karakterler (merkez x / alt y / boy): reunion_pair 704x700 -> 548 / 985 / 310; Cats/karapati_sit -> 336 / 972 / 158;
+   cut\golge_happy -> 764 / 1008 / 190. Boylar gorunen cizim icindir (saydam kenar sayilmaz). Usta Kedi yok.
+2) cut\golge_happy.png 751x909: golge_sit ile alfa birebir ayni, yalniz yuz degisti.
+3) ch7 teknesi: direk + sarili yelken (props\mast_rolled.png). Direk kutusu 872,726,914,938; sepet ve fenerin arkasinda.
+   Degisen: ch7_before, ch7_after, l_halat (yeni kutu 541,726,1125,1040). ch7_sail eskisiyle ayni (1 piksel). l_tekne ayni.
+   harbor_boat, boatempty, boatfront, boatrings: tuval ARTIK 396x320, sol ust kose 726,712 (eskiden 396x164, 726,868).
+4) ch6 kafes adasi: before ayni; ada ve bulutlar uc durumda da sabit. Kesitler yeniden:
+   d_kafes 521,165,725,457 | d_eve 473,142,778,449. Cadi ayni noktada durur (merkez x 624, ayak y 447).
+Ham cizimler: props\raw\kp_p_hug, kp_p_mast2, kp_p_reunion_bg3. Kontrol: contact_reunion.png. Unity'de denenmedi.
+
+==================== BOLUM 10: KUTUPHANE (2. surum, zengin sahne) ====================
+Eski sahne ve kesitler: v4\ (degismeden). Koordinatlar 1254'luk resim pikseli.
+DIKKAT: kirpma degisti. 1053x971: x0=100, y0=183 (eskiden y0=141). Halinin alti tam gorunsun diye. UI y degerleri yeni.
+BEFORE + 4 kesit = AFTER; disarida 0 fark, kesit pikselleri binmiyor. Ara durum yok.
+1) ch10_before, ch10_after. Kesitler (cut\ch10_*.png, tam tuval, HEPSI yeni):
+   u_lamba 418,283,811,554 (kitap boslugu bu kesitte saydam) | u_kitap 574,509,667,579 | u_dolap 815,614,1057,848 | u_harita 267,495,383,565
+   Lamba kutusu kitap boslugunu cevreler ama boyamaz: kesitler alfa ile konmali, kutu olarak degil.
+   Yer: px / UI
+   lambalar 465,447 / -156,214
+    589,447 / -36,214
+    712,447 / 83,214
+   kitap boslugu 620.5,544 / -6,121
+   kadran 909,726 / 274,-56
+   acik defter 912,727 / 277,-57
+   cerceve 324.8,530.2 / -292,134
+   masa ustu 333,700 / -284,-30
+   hali merkezi 627,1029 / 0,-349
+   pencere 907,470 / 272,192
+   Yeni esya (iki resimde de ayni): yesil koltuk, kitap yigini, merdiven, yerkure, hali, baykus flamasi, hokka ve tuy, masa arkasinda tabure.
+   Acik kapinin sag kenari px 1048 (UI 408), yerkure px 1060'tan baslar; degmiyor.
+   Karakter denemesi (oyundaki resimlerle; merkez x, ayak y, gorunen boy; UI):
+     Baykus (cust_baykus_f) -284,-86, 152; sahnenin ustune, sonra props\library_desk_front.png (184x148, sol ust kose px 244,612) onun ustune.
+     Feri Hanim -120,-300, 165 | Kurbaga Prens 130,-300, 105 | Kara Pati 20,-385, 120 (x 60'ta Prens'in onune biner).
+2) Kucuk parcalar (props\), merkez ve sahnedeki boyut:
+   library_book_moon 588.9,544 31x71 | star 620.5,544 31x71 | leaf 652,544 31x71
+   library_map_1 289,530.2 44x70.1 | 2 324.4,530.3 41.9x69.9 | 3 361.5,530.1 42.4x69.9
+   library_dial_ring + library_dial_disc: ikisi 450x450, ayni merkez (225,225). Sahnede merkez 909,726, tuval 61.4x61.4.
+     Yalniz disc doner (ibre diskin parcasi). Cizili hali BEFORE icinde var: disk donecekse ring + disc ustune konur.
+3) Bul resmi: find\spark_corner.png (parcasiz, tam). Parcalar ayri; aci + = saat yonu:
+   page_frog  merkez 669,960  108x100  +8 derece, ustune spark_cushion_front
+   page_crown merkez 986,830   96x97   -7 derece, ustune spark_box_front
+   page_clock merkez 480,609   98x95   +4 derece, ustune spark_book_front
+   On parcalar tam tuval 1254x1254, 0,0'a konur. Kirpilacaksa x 20-1240, y 100-1250 kalsin.
+4) Sayfa (page\, hepsi 1254x1254, ayni cerceve): page_torn (yirtik), page_joined (birlesik, dikissiz),
+   page_sewn (dikili = isli), page_clean (temiz). page_sootlayer: silinecek is. page_stitch 84x40: tek dikis.
+   Is ilk uc durumda da var: sonradan cikmasin diye. Okun iki ucu her durumda isli: yon bilerek gizli.
+   Delik yaklasik 760,545,970,745: hep acik.
+   Yazi kutulari: A 130,110,790,440 | B 130,440,735,740 | C 970,420,1125,740 | is altindaki satir 160,750,1095,845.
+   Is kutusu 154,747,1098,854. Dikis merkezleri [parca,x,y]:
+dikis [["frog",73,870],["frog",106,868],["frog",144,868],["frog",182,869],["frog",215,876],["frog",250,888],["frog",285,890],["frog",322,889],["frog",358,897],["frog",395,902],["frog",414,926],["frog",413,960],["frog",420,989],["frog",434,1018],["frog",437,1047],["frog",443,1072],["frog",425,1103],["frog",424,1134],["frog",417,1168],["frog",431,1202],["crown",1159,886],["crown",1123,879],["crown",1086,876],["crown",1052,872],["crown",1023,868],["crown",987,871],["crown",952,868],["crown",916,873],["crown",880,882],["crown",860,910],["crown",847,943],["crown",843,971],["crown",849,1002],["crown",859,1032],["crown",861,1066],["crown",854,1102],["crown",842,1132],["crown",846,1170],["crown",842,1204],["clock",837,48],["clock",843,75],["clock",839,106],["clock",828,138],["clock",819,168],["clock",826,202],["clock",830,238],["clock",833,275],["clock",846,308],["clock",859,342],["clock",875,367],["clock",903,387],["clock",940,383],["clock",973,398],["clock",1009,387],["clock",1046,392],["clock",1074,380],["clock",1108,381],["clock",1143,374],["clock",1179,386]]
+5) Ipucu (clue\, 256x256): c10_kart, c10_fis, c10_resim.
+Ham cizimler: raw10\ (kp_s10_b4, kp_s10_a4; eski: b2, a2; kp_f10_1, kp_p10_*). Kontrol: contact_ch10.png. Unity'de denenmedi.
+
+==================== BOLUM 11: NILUFER GOLETI (BITTI) ====================
+Koordinatlar 1254'luk resim pikseli. Kirpma 1053x971: x0=100, y0=125. BEFORE + 5 kesit = AFTER; disarida 0 fark, pikseller binmiyor. Ara durum yok.
+ch11_before, ch11_after. Kesitler (cut\ch11_*.png, tam tuval, alfa ile konur):
+   g_saz 86,738,432,1096 | g_nilufer 377,764,936,872 (tek kesit, dort cicek; aradaki yansima saydam) | g_tas 276,536,494,734 | g_malzeme 836,846,1138,1096 | g_ev 843,532,1088,732
+   Kutular binebilir (saz-nilufer, nilufer-kazan), pikseller binmez.
+   Yer: px / UI
+   saz 250,930 / -365,-309
+   nilufer 1 423,820 / -197,-203
+   nilufer 2 528,825 / -95,-208
+   nilufer 3 777,822 / 146,-205
+   nilufer 4 877,820 / 243,-203
+   tas 370,640 / -248,-29
+   kazan agzi 982,896 / 344,-276
+   ates 982,1015 / 344,-392
+   ev kapisi 976,655 / 339,-43
+   ay 638,229 / 11,369
+   yansima 643,790 / 16,-174
+   duz tas 1 485,943 / -137,-322
+   duz tas 2 632,950 / 5,-329
+   duz tas 3 774,943 / 143,-322
+   Kapidaki yazi icin yer: kapi ustu yaprak cati, px 1000,590 (resimde yazi yok).
+   Karakter denemesi (merkez x px, ayak y px, boy UI) / UI merkez x, ayak y:
+   Feri Hanim (150) 722,714 / 93,-100
+   tombul kurbaga (56) 484,948 / -138,-327
+   uzun kurbaga (80) 631,956 / 4,-334
+   benekli kurbaga (62) 774,948 / 143,-327
+   Golge (108) 470,1070 / -152,-445
+   Kara Pati (112) 580,1086 / -45,-460
+   Kurbaga Prens cust_kurbaga_b (100) 700,1084 / 71,-458
+char\pondfrog_{chubby,tall,spotted}_{closed,open}.png: 605x404, 342x507, 464x409; kapali ve acik ayni tuval, ayni dis cizgi.
+clue\c11_sira, c11_dilek, c11_yansima (256x256). Bolum 12 simgeleri de hazir: c12_basamak, c12_dans, c12_oy.
+Ham: raw11\. Kontrol: contact_ch11.png. Unity'de denenmedi.
+
+==================== BOLUM 11 EK: KAZAN YAKIN PLANI ====================
+props\pond_cauldron_top 974x820 (tam ustten, iksir dolu; kap merkezi resmin ortasi) | props\pond_ladle 236x788 (sap yukari, kepce asagi). g_kazan icin; sahne resmi degismez.
+
+==================== BOLUM 12: BALO SALONU (BITTI) ====================
+Koordinatlar 1254'luk resim pikseli. KIRPMA FARKLI: x0=0, y0=30, genislik 1254 (cut.js crop x 0, y 30, w 1254).
+UI x = px*0.8134-510 | UI y = 470-(py-30)*0.8134
+ch12_before, ch12_mid (mumlar takili, sonuk), ch12_after. Kesitlerin disinda 0 fark.
+Kesitler (cut\ch12_*.png, tam tuval, SIRAYLA konur):
+   s_mum 455,228,800,432 (mid) | s_avize 292,122,958,432 (yanik; s_mum'un USTUNE konur, bilerek biner)
+   s_saat 548,512,642,606 (kadran) | s_foto 850,436,1106,676 | s_oy 742,868,992,1168. Son uc kesit hicbir seye binmez.
+   Yer: px / UI
+   mumluk 1 509,290 / -96,259 | mumluk 2 627,293 / 0,256 | mumluk 3 745,290 / 96,259
+   alevler 509,232 / -96,306 | 627,228 / 0,309 | 745,232 / 96,306
+   saat kadrani 595,560 / -26,39 (cap 80 px / 65 UI)
+   balo resmi 979,555 / 286,43 (ic alan 885,463,1072,648)
+   oy sandigi 865,1015 / 194,-331
+   ipucu yerleri: merdiven alt basamak 310,893 / -258,-232 | konsol 978,755 / 285,-120 | sandigin yani 1010,1080 / 312,-384
+Sarkac: cut\ch12_clock_empty.png (tam tuval) sarkacsiz camli kutu; ustune props\ballroom_pendulum.png 44x142, sol ust 573,628. Donme noktasi 595,632 (ust uc). En cok +-6 derece.
+Bardaklar: props\ballroom_glass_1..3, sol ust 206,1030 | 312,1030 | 421,1030. Sahnede zaten ciziliyorlar; yalniz oynatmak icin.
+props\ballroom_winding_key: s_saat icin donen tutamak. props\ballroom_crown: s_tac. (find ve props icinde.)
+Karakter denemesi (merkez x px, ayak y px, boy UI):
+   Kontes 665,985,100 | Prens 706,1100,88 | Kara Pati 604,1176,103 | Feri Hanim 1070,1130,150
+   gol kurbagalari sahnenin ustunde: tombul 243,1026,50 | uzun 350,1026,72 | benekli 457,1026,55
+Bul resmi: find\cloakroom.png (parcasiz, tam). Parcalar ayri, aci + = saat yonu, boyut = resim genisligi px:
+   cloak_invitation merkez 226,616 genislik 74, -5 derece, ustune cloak_pocket_front
+   cloak_shoe merkez 650,1130 genislik 150
+   cloak_key merkez 1101,508 genislik 88, ustune cloak_hook_front
+   On parcalar tam tuval 1254x1254, 0,0'a konur. Kirpilacaksa y 40-1210 kalsin.
+Ipucu: clue\c12_basamak, c12_dans, c12_oy.
+Ham: raw12\. Kontrol: contact_ch12.png. Unity'de denenmedi.
+
+==================== ARAYUZ INCELEMESI DUZELTMELERI (contact_fix2.png) ====================
+Sahneler (degisen yerin disinda 0 fark; boyut ve kesit adlari ayni, yeniden kesilmeli):
+   ch3_after + cut\ch3_b_cesme: cesme dibindeki iki yesil cikinti silindi (594,768-616,788 ve 721,768-746,790). ch3_before degismedi (orada yosun var).
+   ch8_before, ch8_after: 6 yeni yildiz 395,205 | 512,238 | 575,182 | 700,205 | 812,212 | 742,300. 750,150 (kirpma cizgisinde yarim kaliyordu) silindi. 627,261 duruyor.
+   ch9_before, ch9_mid, ch9_after: sol kenardaki 117,342 ve 115,168 silindi; yerine 262,262 ve 322,182.
+Yeni parcalar (props\):
+   shop_fire_1..3 363x323 (ayni tuval, ayni taban cizgisi) | shop_firestones 1089x210 | shop_bubble 327x337 (renkli; beyaz tint)
+     Sahne birimi: ates kazanin ONUNDE, taban ortasi 0,-370, 113x101; taslar atesin onunde merkez 0,-378, 137x26. Eski arka alevler (ProcArt.Flame) kalkar.
+     Baloncuk 18-34 birim; her yerde tek tur: shop_bubble.
+   garden_eyes 556x181 (iki goz tek resim, seffaf ara): 62x20 birim, "eyes" noktasinin merkezine, beyaz tint; kirpma icin y olcegi ayni kalabilir.
+   tower_roof 1100x386 (sacak dahil): Cone + Eave yerine, merkez 0,-17. | tower_rooftop: Star + Flag yerine; yukseklik 78, direk catinin ucunda.
+   tower_flags 1157x298: Garland v==1 (ip + ucgenler) yerine, genislik 420, yukseklik 108, merkez 0,-40. Dukkan simgesi olarak da ayni resim.
+Ham: rawfix2\. Unity'de denenmedi.

@@ -68,7 +68,7 @@ Siyah-Beyaz Çırak,Tuxedo Apprentice
 Cadı Hanım,Madam Witch
 "Dükkânım! Ne kadar güzel olmuş... Kara Pati, hayaletler, sizi çok özledim.","My shop! It looks wonderful... Kara Pati, ghosts, I missed you all so much."
 Gölge,Shadow
-Ben de... Beni unuttun sandım. Yeni kedi gelince aynaya küstüm. Özür dilerim.,"Me too... I thought you'd forgotten me. When the new cat came, I sulked inside the mirror. I'm sorry."
+"Eve dönecektim, yeni kediyi görünce unuttun sandım. Seni aynaya kapattığım için özür dilerim.","I was coming home, then I saw the new cat and thought you'd forgotten me. I'm sorry I locked you in the mirror."
 "Seni hiç unutmadım Gölge. Afişleri hâlâ saklıyorum, bak!","I never forgot you, Shadow. I still keep the posters, look!"
 Dükkânda iki kedilik yer var. Hatta yavrularla beraber... bir sürü kedilik!,There's room in the shop for two cats. With the kittens... room for lots of cats!
 "O zaman Kara Pati'nin İksir Dükkânı yeniden açılıyor! Bu bir son değil, yeni bir başlangıç.","Then Kara Pati's Potion Shop opens once more! This isn't an ending, it's a new beginning."
@@ -103,7 +103,7 @@ Kavanoz rafını düzelt,Fix the jar shelf
 Profesör Uğultu,Professor Howl
 "Şu etiketlere bak: 'Dolunay Tozu', 'Ayna Cilası'... Cadı büyük bir büyü hazırlıyormuş!","Look at these labels: 'Full Moon Dust', 'Mirror Polish'... The Witch was preparing a big spell!"
 Çalışma masasını topla,Tidy the workbench
-"Masadaki kâğıtların hepsi aynı şeyi çizmiş: bir ayna, bir kedi ve dolunay.","Every paper on the desk shows the same drawing: a mirror, a cat and the full moon."
+"Masadaki bütün kâğıtlarda aynı çizim var: bir ayna, bir kedi ve dolunay.","Every paper on the desk shows the same drawing: a mirror, a cat and the full moon."
 Zincirli sandığı aç,Open the chained chest
 Kont Gıcırtı,Count Creak
 "Gıcırrr... Bu zincirleri ben bile açamazdım! İçinde ne var bakalım, ne var?","Creeeak... Even I couldn't open these chains! Let's see what's inside, what's inside?"
@@ -115,13 +115,13 @@ Tozlu portreyi sil,Wipe the dusty portrait
 Sihirli aynayı onar,Fix the magic mirror
 Ayna titredi ve camın ardında bir yüz belirdi... Cadı! Aynanın içinde!,The mirror trembled and a face appeared behind the glass... the Witch! She's inside the mirror!
 Bölüm 3: Dolunay Bahçesi,Chapter 3: The Full Moon Garden
-"Dolunay doğdu ve ayin başladı... ama aynadan simsiyah, dev bir kedi fırladı! Pati izlerinin sahibi oymuş. Cadıyı da kapıp aynaya geri daldı. Rüzgârda bir fısıltı: 'Hayalet Kasabası'na git...'","The full moon rose and the ritual began... but a huge, pitch-black cat leapt out of the mirror! He was the owner of the paw prints. He grabbed the Witch and dove back into the mirror. A whisper in the wind: 'Go to Ghost Town...'"
+"Dolunay doğdu, Cadı aynadan tam çıkacaktı... ama simsiyah, dev bir kedi fırladı! Pati izlerinin sahibi oymuş. Cadıyı kapıp geri daldı. Rüzgârda bir fısıltı: 'Hayalet Kasabası'na git...'","The full moon rose and the Witch was almost out... but a huge, pitch-black cat leapt from the mirror! The paw prints were his. He pulled her back in with him. A whisper in the wind: 'Go to Ghost Town...'"
 Bahçe kapısını aç,Open the garden gate
 Dükkânın arkasında koca bir bahçe varmış! Cadı ayin için burayı hazırlıyormuş.,There's a huge garden behind the shop! The Witch was getting it ready for the ritual.
 Yabani otları biç,Mow the weeds
 Otların arasında yine o kocaman pati izleri... Biri burada dolaşıyor.,"Those giant paw prints again, between the weeds... Someone is prowling around here."
 Çeşmeyi çalıştır,Start the fountain
-"Su şırıl şırıl! Ayin için ay ışığını yansıtacak su lazımmış, kitapta öyle yazıyor.","Splish splash! The ritual needs water to reflect the moonlight, says the book."
+Su şırıl şırıl! Kitapta yazıyor: ay ışığı sudan mahzendeki aynaya yansıyacakmış.,Splish splash! The book says the water will send the moonlight down to the cellar mirror.
 Ay çiçeklerini dik,Plant the moonflowers
 Bayan Fısıltı,Mrs. Whisper
 Ay çiçekleri sadece dolunayda açar canım. Cadı onları hep buraya dikerdi.,"Moonflowers only bloom at the full moon, dear. The Witch always planted them here."
@@ -129,11 +129,11 @@ Korkuluğu giydir,Dress the scarecrow
 Kaptan Pus,Captain Mist
 Ahoy! Korkuluğa cadının eski şapkasını giydirdik. Kargalar artık bize selam veriyor!,Ahoy! We put the Witch's old hat on the scarecrow. Now the crows salute us!
 Balkabağı tarlasını düzelt,Tidy the pumpkin patch
-Balkabakları tombul tombul! Hayaletler şenlikte bunlara bayılıyor.,The pumpkins are nice and plump! The ghosts love them at the festival.
+Balkabakları tombul tombul! Ama birinde diş izi var... Bu ısırık bana göre çok büyük.,The pumpkins are nice and plump! But one has tooth marks... That bite is much bigger than mine.
 Ateşböceği fenerlerini as,Hang the firefly lanterns
 Ateşböcekleri fenerlere doldu. Ne romantik... ama çalılarda iki sarı göz parladı!,The fireflies filled the lanterns. How romantic... but two yellow eyes just glinted in the bushes!
 Ay kadranını kur,Set up the moon dial
-Kadran kuruldu. Dolunay tam tepede. Ayna parlıyor... Hazırım cadı hanım!,"The dial is ready. The full moon is right overhead. The mirror is glowing... I'm ready, Madam Witch!"
+"Kadran kuruldu, dolunay tepede. Mahzendeki ayna parlıyor... Hazırım Cadı Hanım!","The dial is set and the moon is overhead. The cellar mirror is glowing... I'm ready, Madam Witch!"
 Bölüm 4: Hayalet Kasabası,Chapter 4: Ghost Town
 "Çan çaldı ve kasabadaki bütün hayaletler aynı yönü gösterdi: tepedeki Kayıp Kule. 'Aynalar Diyarı'nın kapısı orada,' dedi Profesör Uğultu.","The bell rang and every ghost in town pointed the same way: the Lost Tower on the hill. 'The gate to the Mirror Realm is there,' said Professor Howl."
 Kırık köprüyü onar,Fix the broken bridge
@@ -153,7 +153,7 @@ Saat tekrar işliyor delikanlı. Akrep de yelkovan da yukarıyı gösteriyor: te
 Kule çanını çal,Ring the tower bell
 DONG! Bu çan sadece kayıp bir dost geri dönecekken çalarmış. Rotamız belli!,DONG! This bell only rings when a lost friend is about to come home. We know where to go!
 Bölüm 5: Kayıp Kule,Chapter 5: The Lost Tower
-Geçit dairesi parladı ve mor bir kapı açıldı: Aynalar Diyarı! Kara Pati derin bir nefes aldı: 'Geliyorum cadı hanım. Gölge... seninle de konuşacağız.',"The gateway circle glowed and a purple door opened: the Mirror Realm! Kara Pati took a deep breath: 'I'm coming, Madam Witch. Shadow... we need to talk too.'"
+Geçit dairesi parladı ve mor bir kapı açıldı: Aynalar Diyarı! Kara Pati derin bir nefes aldı: 'Geliyorum Cadı Hanım. Gölge... seninle de konuşacağız.',"The gateway circle glowed and a purple door opened: the Mirror Realm! Kara Pati took a deep breath: 'I'm coming, Madam Witch. Shadow... we need to talk too.'"
 Merdiveni sağlamlaştır,Steady the stairs
 Bu kule cadının gözlemeviymiş! Merdivenler gıcırdıyor ama artık sağlam.,"This tower was the Witch's observatory! The stairs creak, but they're safe now."
 Kitaplığı düzenle,Sort the bookcase
@@ -161,21 +161,21 @@ Kitaplığı düzenle,Sort the bookcase
 Yıldız haritasını as,Hang the star map
 Haritadaki yıldızlar bir kedi şeklinde dizilmiş... Gölge'nin takımyıldızı!,The stars on the map form the shape of a cat... Shadow's constellation!
 Teleskobu onar,Fix the telescope
-Teleskopla aya baktım tatlım: ayın içinde bir kafes ve içinde cadı hanım var!,"I looked at the moon through the telescope, sweetie: there's a cage inside the moon, and Madam Witch is in it!"
+"Kepenk aralığından aya baktım tatlım: koca bir aynaymış! İçindeki kafeste Cadı Hanım var!","I peeked at the moon through the shutters, sweetie: it's a big mirror! Madam Witch is in a cage inside!"
 Kristal küreyi parlat,Polish the crystal ball
 "Kürede Gölge görünüyor canım. Kızgın değil... sadece çok, çok yalnız.","Shadow appears in the ball, dear. Not angry... just very, very lonely."
 Kule kazanını yak,Light the tower cauldron
 "Kazan mor fokurduyor! Geçit iksiri neredeyse hazır, son bir adım kaldı.","The cauldron bubbles purple! The gateway potion is almost ready, one last step."
 Ay penceresini aç,Open the moon window
-Ay ışığı içeri doldu! Pusula ilk kez dümdüz gösteriyor: aynanın içine!,Moonlight floods in! For the first time the compass points straight ahead: into the mirror!
+Ay ışığı içeri doldu! Pusulam ilk kez titremiyor: tam yerdeki daireyi gösteriyor!,Moonlight floods in! My compass has stopped shaking: it points right at the circle on the floor!
 Geçit dairesini çiz,Draw the gateway circle
 "Daireyi pati izimle mühürledim. Anahtar kedideymiş, hatırladın mı? Hep bendeymiş.","I sealed the circle with my paw print. The key was with the cat, remember? It was with me all along."
 Bölüm 6: Aynalar Diyarı,Chapter 6: The Mirror Realm
-"Kafes açıldı! Cadı hanım, Gölge ve Kara Pati birlikte geçitten süzüldü... ve dükkânın sıcak ışığına geri döndüler.","The cage opened! Madam Witch, Shadow and Kara Pati slipped through the gateway together... and came home to the warm light of the shop."
+"Kafes açıldı! Cadı Hanım, Gölge ve Kara Pati birlikte geçitten süzüldü... ve dükkânın sıcak ışığına geri döndüler.","The cage opened! Madam Witch, Shadow and Kara Pati slipped through the gateway together... and came home to the warm light of the shop."
 Kristal köprüyü kur,Build the crystal bridge
 Burası Aynalar Diyarı... Her şey mor ve parlak. Köprüyü kristallerle tamamladım.,This is the Mirror Realm... Everything is purple and shiny. I finished the bridge with crystals.
 Yıldız fenerlerini yak,Light the star lanterns
-"Fenerler yandı canım! Biz hayaletler ışığını kasabadan görüyoruz, yalnız değilsin.","The lanterns are lit, dear! We ghosts can see your light from the town, you're not alone."
+"Fenerler yandı canım! Kasabadan aya bakınca ışığını görüyoruz, yalnız değilsin.","The lanterns are lit, dear! We look up at the moon from town and see your light. You're not alone."
 Kırık aynaları onar,Mend the broken mirrors
 Aynalar onarılınca Gölge'nin anıları göründü: cadıyla oynadığı mutlu günler.,"When the mirrors were mended, Shadow's memories appeared: happy days playing with the Witch."
 Pati izli yolu takip et,Follow the paw print path
@@ -213,7 +213,7 @@ Yırtık Ayin Notu,Torn Ritual Note
 Eski Afiş,Old Poster
 "Solmuş bir afiş: 'Kayıp kedi: Gölge. Siyah, iri, çok sevimli. Bulana kocaman teşekkür. -Cadı'","A faded poster: 'Lost cat: Shadow. Black, big, very sweet. A huge thank-you to whoever finds him. -The Witch'"
 Soluk Fotoğraf,Faded Photo
-"Genç cadı kucağında koca siyah bir kediyle gülümsüyor. Arkasında: 'Gölge ile, ilk dükkân günü.'","The young Witch smiles with a big black cat in her arms. On the back: 'With Shadow, first day at the shop.'"
+Genç cadının kucağında Gölge var. Mahzendeki portrede de oymuş! Arkasında: 'İlk dükkân günü.',The young Witch is holding Shadow. So he was in the cellar portrait too! On the back: 'First day at the shop.'
 Cadının Son Notu,The Witch's Last Note
 'Gölge kaybolduğunda çok ağladım. Sonra Kara Pati geldi. Gölge bunu duyunca küstü sanırım...','I cried so much when Shadow got lost. Then Kara Pati came along. I think Shadow sulked when he heard...'
 Kocaman Tasma,Giant Collar
@@ -345,7 +345,7 @@ Bir gözümü martıya kaptırdım ama hazineyi kaptırmadım!,"I lost an eye to
 Bu kılıç mı? Aslında tereyağı bıçağı. Sakın kimseye söyleme.,This sword? It's actually a butter knife. Don't tell anyone.
 Kelebek olunca bile senin tayfan olacağım!,"Even when I'm a butterfly, I'll be part of your crew!"
 Ahoy! Kaptan Pus. Gemim sisin içinde kayboldu...,Ahoy! Captain Mist. My ship got lost in the fog...
-Batan gemim Gümüş Martı'ydı. Tayfam hâlâ beni arıyor olabilir.,My sunken ship was the Silver Gull. My crew may still be looking for me.
+Kayıp gemimin adı Gümüş Martı'ydı. Tayfam hâlâ beni arıyor olabilir.,My lost ship was the Silver Gull. My crew may still be looking for me.
 "Pipomu yaktım. Bu, bir kaptanın en büyük güvenidir.",I lit my pipe. That's the greatest trust a captain can show.
 Bu dükkân benim limanım oldu. Demir attım!,This shop is my harbor now. I've dropped anchor!
 Pilot Kartal,Pilot Eagle
@@ -364,7 +364,7 @@ Kütüphanenin anahtarı artık sende. Kitaplar senin de.,The library key is you
 En zor,Hardest
 "Hmm. Profesör Uğultu. Eski bir öğretmen, yorgun bir hayalet.","Hmm. Professor Howl. An old teacher, a tired ghost."
 Cadı Hanım'a ilk büyüsünü ben öğrettim. Kaşlarını yakmıştı!,I taught Madam Witch her first spell. She singed her eyebrows!
-Papyonum mu? Mezuniyet günümden kalma. Yüz yıl önceydi.,My bow tie? It's from my graduation day. A hundred years ago.
+Papyonum mu? İki öğrencimin mezuniyet gününden kalma. Yüz yıl önceydi.,My bow tie? It's from the day my two students graduated. A hundred years ago.
 İksirlerin dengesi kusursuz. Öğrencim olsaydın birinci olurdun.,"Your potions are perfectly balanced. As my student, you'd be top of the class."
 "Bir sır vereyim: Cadı, aynanın arkasındaki kediyi hiç unutmadı.",Here's a secret: the Witch never forgot the cat behind the mirror.
 "Son dersim bitti. Bundan sonra öğretmen sensin, sevgili dostum.","My last lesson is over. From now on, you're the teacher, my dear friend."
@@ -659,7 +659,7 @@ Teleskopla bakınca Cadı Hanım'ı görebilir miyiz?,"If we look through the te
 Gölge aslında yalnız. Ona bir yumak verelim.,Shadow is just lonely. Let's give him a ball of yarn.
 "Eve dönmeye az kaldı, hissediyorum!","We're almost home, I can feel it!"
 "Miyav. Mühürleri sen topla, dükkânı ben yönetirim.","Meow. You collect the seals, I'll run the shop."
-Cadı bir yerlerde... bıyıklarımda hissediyorum.,The Witch is out there somewhere... I can feel it in my whiskers.
+Burada çözülmemiş bir sır var... bıyıklarımda hissediyorum.,There's a mystery left to solve here... I can feel it in my whiskers.
 "Mırr. Kulağımın arkasını kaşı, sonra işe dön.","Purr. Scratch behind my ear, then back to work."
 "Hayaletlerden korkma, çoğu sadece sohbet etmek istiyor.","Don't be afraid of the ghosts, most of them just want to chat."
 "Göz düğmesine bas, gizli şeyleri birlikte bulalım.",Press the eye button and let's find hidden things together.
@@ -976,7 +976,7 @@ Ok denizi gösteriyor. Fener Adası! Adını yüz yıldır duymadım.,The arrow 
 İskele fenerlerini yak,Light the pier lanterns
 Bu sis ışıktan kaçmıyor canım. Işığa sokuluyor.,"This fog isn't running from the light, dear. It's snuggling up to it."
 Postanede kayıp mektupları bul,Find the lost letters at the post office
-Üç mektubu yanlış bacaya atmıştım. İşte onlar!,I dropped three letters down the wrong chimney. There they are!
+"Bu mektuplar yeni gelmişti! Siste yanlış bacaya atmışım, üçü de bir yana saçılmış!","These letters were new! In the fog I dropped them down the wrong chimney, and they scattered everywhere!"
 Mektupları sıraya diz,Put the letters in order
 'Işığını gördüm. Cevap bekledim. Demek beni unuttun. -F.' Kim bu F.?,'I saw your light. I waited for an answer. So you forgot me. -F.' Who is F.?
 Postane camının buğusunu sil,Wipe the post office window
@@ -984,23 +984,23 @@ O karanlık kule... Feri'nin feneri. En eski dostum.,That dark tower... Feri's l
 Dolaşmış ağı çöz,Untangle the net
 "Sis Cadı Hanım'ı geri itiyor, bizi itmiyor. Biz gideriz.","The fog pushes Madam Witch back, but not us. We'll go."
 Tekneyi hazırla,Get the boat ready
-"Izgaradan iksirleri yolladım. Dükkân bende, gözünüz arkada kalmasın.","I sent the potions through the grate. I'll mind the shop, don't you worry."
-"İksirleri ızgaradan ben taşıdım, hiç dökmedim! Dükkâna biz hayaletler bakarız.",I carried the potions through the grate and didn't spill a drop! We ghosts will mind the shop.
+"İksirleri masadan yolladım. Dükkân bende, gözünüz arkada kalmasın.","I sent the potions from the table. I'll mind the shop, don't you worry."
+"İksirleri masadan ben taşıdım, hiç dökmedim! Dükkâna biz hayaletler bakarız.",I carried the potions from the table and didn't spill a drop! We ghosts will mind the shop.
 "Halatı çöz, denize açıl",Untie the rope and set sail
 Yüz yıl sonra yeniden denizdeyim. Ahoy!,At sea again after a hundred years. Ahoy!
 Bölüm 8: Gümüş Martı'nın İzinde,Chapter 8: Trail of the Silver Gull
-"Fener kapısı aralık. İçeriden ne ışık geliyor ne ses. Gölge, yanımda kal.","The lighthouse door is ajar. No light inside, and no sound. Shadow, stay close to me."
+"Fenerin kapısını yosun sarmış. İçeriden ne ışık geliyor ne ses. Gölge, yanımda kal.","Moss has grown over the lighthouse door. No light inside, and no sound. Shadow, stay close to me."
 Tekneyi kıyıya bağla,Tie the boat to the shore
 Bu gövdeyi nerede görsem tanırım... Gümüş Martı!,I'd know this hull anywhere... The Silver Gull!
 Yırtık yelkeni yama,Patch the torn sail
-Kartal'la ızgaradan yumak ve kumaş yolladım. Sağlam dikin.,I sent yarn and cloth through the grate with Eagle. Sew it tight.
+Kartal'la masadan yumak ve kumaş yolladım. Sağlam dikin.,I sent yarn and cloth from the table with Eagle. Sew it tight.
 "Kumaşla yumağı Kartal'a ben verdim! Sağlam dikin, olur mu?","I gave the cloth and the yarn to Eagle! Sew it tight, okay?"
 Pusulayı ayarla,Set the compass
 İbre hep fenere dönüyor. Gemi de oraya gidiyormuş.,The needle always turns to the lighthouse. The ship was heading there too.
 Seyir defterini oku,Read the ship's log
-Son satırı ben yazmıştım: 'Fener söndü. Hiçbir şey göremiyoruz.',I wrote the last line: 'The lighthouse went dark. We can't see a thing.'
+"Bu benim yazım: 'Fener söndü, hiçbir şey göremiyoruz.' Sis o geceyi bana unutturmuş!","That's my writing: 'The light is out, we can't see a thing.' The fog made me forget that night!"
 Geminin dürbününü sil,Clean the ship's spyglass
-Fenerin penceresinde biri var. Bize bakıyor!,There's someone in the lighthouse window. They're looking at us!
+Fenerin balkonunda biri var. Bize bakıyor!,There's someone on the lighthouse balcony. They're looking at us!
 Düdükle tayfayı çağır,Whistle for the crew
 Tayfam! Yüz yıl beni burada mı beklediniz?,My crew! You waited here for me for a hundred years?
 Posta sandığını aç,Open the mail chest
@@ -1018,6 +1018,7 @@ Kapatın... O ışığa artık kimse bakmıyor ki.,Close it... Nobody looks at t
 İki yarım fotoğrafı birleştir,Join the two halves of the photo
 Öteki yarısı... Bunu saklamış mı?,The other half... She kept it?
 Mektubu Feri Hanım'a ver,Give the letter to Miss Feri
+Mektupta şu yazıyor: 'Lambaları fırtına söndürdü Feri. Ben hâlâ buradayım.',"The letter says: 'The storm put out the lamps, Feri. I am still here.'"
 Ben de unutuldum sanmıştım. Meğer beni arıyorlarmış.,I thought I was forgotten too. But they were looking for me all along.
 Lambanın parçalarını bul,Find the parts of the lamp
 Hepsi duruyormuş. Demek içimden hiç vazgeçmemişim.,Everything is still here. So deep down I never gave up.
@@ -1081,6 +1082,8 @@ Bu sis bıyıklarımı ıslatıyor.,This fog is making my whiskers wet.
 Kum patilerime yapıştı. Hep böyle mi olur?,Sand is stuck to my paws. Is it always like this?
 Bu gemi yüz yıldır burada. Tayfası nerede acaba?,This ship has been here a hundred years. Where is its crew?
 Yüz yıl yalnız beklemek... Ben beş dakika zor dayanırım.,Waiting alone for a hundred years... I can barely last five minutes.
+Yeni bir dostumuz oldu. Üstelik kocaman bir lambası var!,We made a new friend. And she has a huge lamp!
+Herkes sarılıyor. Bir de balık olsa tam olacak.,Everyone is hugging. Now all we need is some fish.
 O lamba yansa bütün deniz aydınlanır.,"If that lamp were lit, the whole sea would shine."
 Hikâye tamamlandı! Büyük fener yine yanıyor.\nYeni maceralar yakında...,The story is complete! The great lamp shines again.\nNew adventures soon...
 "Zincirleri düşür, sonra kapağa dokun.","Drop the chains, then touch the lid."

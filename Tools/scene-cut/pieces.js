@@ -202,6 +202,33 @@ function faded(p) {
   put(ROOMS, 'light_beam', faded(fit(load(RAW + 'parts/light_beam.png'), 1020, 404))); put(ROOMS, 'letter_witch', wide(load(RAW + 'parts/letter_star.png'), 256));
   for (const f of fs.readdirSync(RAW + 'clue')) fs.copyFileSync(RAW + 'clue/' + f, ICONS + f);
 }
+// ---------------------------------------------------------------- the end of chapter 9: everybody together in front of the lighthouse
+{
+  const crop = [129, 104, 1053, 971], S = fit(load(RAW + 'reunion_shadows.png'), 1020, 940, crop), a = (x, y) => S.data[(y * 1020 + x) * 4 + 3] > 0 ? 1 : 0;
+  put(ROOMS, 'reunion_bg', fit(load(RAW + 'reunion_bg.png'), 1020, 940, crop)); put(ROOMS, 'reunion_pair', wide(load(RAW + 'reunion_pair.png'), 512));
+  piece('reunion_shadow1', S, a, [120, 800, 288, 900]); piece('reunion_shadow2', S, a, [288, 800, 524, 900]); piece('reunion_shadow3', S, a, [524, 800, 740, 900]);
+}
+// ---------------------------------------------------------------- the shop: drawings that took the place of the first ones
+{
+  const PROPS = RAW + 'props/';
+  // specks of the magenta ground are left along the outlines; wood and rug have no such colour, so they take the colour of the clean pixel next to them
+  const clean = p => {
+    const src = Buffer.from(p.data), w = p.width, bad = i => src[i + 3] > 0 && Math.min(src[i], src[i + 2]) - src[i + 1] > 14 && src[i + 2] > src[i] * 0.45;
+    for (let y = 0; y < p.height; y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4; if (!bad(i)) continue;
+      let best = -1, far = 1e9;
+      for (let v = -5; v <= 5; v++) for (let u = -5; u <= 5; u++) {
+        const X = x + u, Y = y + v, j = (Y * w + X) * 4;
+        if (X >= 0 && Y >= 0 && X < w && Y < p.height && src[j + 3] > 200 && !bad(j) && u * u + v * v < far) { far = u * u + v * v; best = j; }
+      }
+      if (best < 0) p.data[i + 3] = 0; else for (let c = 0; c < 3; c++) p.data[i + c] = src[best + c];
+    }
+    return p;
+  };
+  for (const n of ['shop_shelf', 'shop_rug', 'shop_counter']) save(n, clean(load(PROPS + n + '_oneri.png')));
+  // the crystal ball stands where the old one stood in its 256 px square
+  const b = tall(load(PROPS + 'w_kure_oneri.png'), 238), o = blank(256, 256); over(o, b, Math.round(128 - b.width / 2), 9); put(ICONS, 'witem_w_kure', o);
+}
 // ---------------------------------------------------------------- small drawings of chapters 2-5 (ArtRaw/scenes/props), as they are or a bit smaller
 {
   const PROPS = RAW + 'props/', take = f => load(PROPS + f + '.png');

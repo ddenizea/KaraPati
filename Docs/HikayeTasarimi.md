@@ -16,7 +16,7 @@ Durum: Dokuz bölümün 72 görevi oyunda ve elle oynanıyor; Deniz Bölüm 1'i 
 | Resmi | Yalnızca kendi çizimleri (`karapati_*`) | Oyuncunun seçtiği renkteki usta çizimi |
 
 - Biri ötekinin yerine konuşmaz, resmi kullanılmaz. Siyah renkli Usta Kedi de Kara Pati değildir.
-- **Gölge üçüncü kedidir:** Cadı Hanım'ın ilk kedisi; iri, koyu mor-siyah, pelerinsiz ve şapkasız. Görünüşü Bölüm 6'nın yeni çizimindeki gibidir. Konuşma resmi kendi çizimidir (`Cats/golge_sit`).
+- **Gölge üçüncü kedidir:** Cadı Hanım'ın ilk kedisi; iri, koyu mor-siyah, pelerinsiz ve şapkasız. Görünüşü Bölüm 6'nın yeni çizimindeki gibidir. Konuşma resmi kendi çizimidir (`Cats/golge_sit`); yumak oyunundan sonra, sözü üzgün değilse gülümseyen hali kullanılır (`Cats/golge_happy`, görevde `happy = true`).
 
 ## 1. Mekanikler
 
@@ -166,7 +166,7 @@ Kötü karakter yok; bir yanlış anlama var. Gölge'nin küskünlüğünden far
 
 - **Kara Pati:** Yola çıkar, arar, onarır, sırrı çözer. Oyuncunun parmağı onun patisidir.
 - **Gölge:** Yol arkadaşı. Unutulduğunu sanmanın ne olduğunu bilir, Feri Hanım'a ulaşan o olur.
-- **Usta Kedi:** Dükkânda kalır, her bölümde ızgaradan bir yardım yollar. Oyuncunun verdiği adla ve seçtiği renkle görünür. Oyuncunun Usta Kedisi yoksa veya keşifteyse aynı haberi Minik Boo kendi sözleriyle verir; hikâye durmaz.
+- **Usta Kedi:** Dükkânda kalır, her bölümde masadan bir yardım yollar. Oyuncunun verdiği adla ve seçtiği renkle görünür. Oyuncunun Usta Kedisi yoksa veya keşifteyse aynı haberi Minik Boo kendi sözleriyle verir; hikâye durmaz.
 - **Cadı Hanım:** Sis yalnızca onu geri ittiği için limanda bekler.
 
 ### Bölüm 7: Sisli Liman
@@ -179,11 +179,11 @@ Kötü karakter yok; bir yanlış anlama var. Gölge'nin küskünlüğünden far
 | --- | --- | --- | --- | --- |
 | 1 | Liman tabelasını düzelt | Çevir | 5 | Kaptan Pus: "Ok denizi gösteriyor. Fener Adası! Adını yüz yıldır duymadım." |
 | 2 | İskele fenerlerini yak | Dokun | 5 | Sis Teyze: "Bu sis ışıktan kaçmıyor canım. Işığa sokuluyor." |
-| 3 | Postanede kayıp mektupları bul | **3 Eşyayı Bul** | 6 | Pilot Kartal: "Üç mektubu yanlış bacaya atmıştım. İşte onlar!" |
+| 3 | Postanede kayıp mektupları bul | **3 Eşyayı Bul** | 6 | Pilot Kartal: "Bu mektuplar yeni gelmişti! Siste üçünü de yanlış bacaya atmışım. İşte buradalar!" |
 | 4 | Mektupları sıraya diz | Yerleştir | 6 | Kara Pati: "'Işığını gördüm. Cevap bekledim. Demek beni unuttun. -F.' Kim bu F.?" |
 | 5 | Postane camının buğusunu sil | Sil | 6 | Cadı Hanım: "O karanlık kule... Feri'nin feneri. En eski dostum." |
 | 6 | Dolaşmış ağı çöz | Çiz | 7 | Gölge: "Sis Cadı Hanım'ı geri itiyor, bizi itmiyor. Biz gideriz." |
-| 7 | Tekneyi hazırla | Yerleştir | 7 | Usta Kedi: "Izgaradan iksirleri yolladım. Dükkân bende, gözünüz arkada kalmasın." |
+| 7 | Tekneyi hazırla | Yerleştir | 7 | Usta Kedi: "İksirleri masadan yolladım. Dükkân bende, gözünüz arkada kalmasın." |
 | 8 | Halatı çöz, denize açıl | **Tek dokunuş** | 8 | Kaptan Pus: "Yüz yıl sonra yeniden denizdeyim. Ahoy!" |
 
 - **Bul sahnesi, postane içi:** **Ay mühürlü mektup** (açık çekmecede), **deniz kabuğu mühürlü mektup** (tezgâhta, bir paketin altından ucu çıkmış), **isli mektup** (şöminenin önünde, yerde). Nedeni: üçü tek bir mesajın parçaları; biri eksik olsa kimin yazdığı ve neden küstüğü anlaşılmaz.
@@ -198,17 +198,17 @@ Kötü karakter yok; bir yanlış anlama var. Gölge'nin küskünlüğünden far
 | # | Görev | Mekanik | Mühür | Konuşan ve özü |
 | --- | --- | --- | --- | --- |
 | 1 | Tekneyi kıyıya bağla | Çiz | 5 | Kaptan Pus: "Bu gövdeyi nerede görsem tanırım... Gümüş Martı!" |
-| 2 | Yırtık yelkeni yama | Yerleştir | 6 | Usta Kedi: "Kartal'la ızgaradan yumak ve kumaş yolladım. Sağlam dikin." |
+| 2 | Yırtık yelkeni yama | Yerleştir | 6 | Usta Kedi: "Kartal'la masadan yumak ve kumaş yolladım. Sağlam dikin." |
 | 3 | Pusulayı ayarla | Çevir | 6 | Kara Pati: "İbre hep fenere dönüyor. Gemi de oraya gidiyormuş." |
-| 4 | Seyir defterini oku | Dokun | 7 | Kaptan Pus: "Son satırı ben yazmıştım: 'Fener söndü. Hiçbir şey göremiyoruz.'" |
-| 5 | Geminin dürbününü sil | Sil | 7 | Kara Pati: "Fenerin penceresinde biri var. Bize bakıyor!" |
+| 4 | Seyir defterini oku | Dokun | 7 | Kaptan Pus: "Bu benim yazım: 'Fener söndü, hiçbir şey göremiyoruz.' Sis o geceyi bana unutturmuş!" |
+| 5 | Geminin dürbününü sil | Sil | 7 | Kara Pati: "Fenerin balkonunda biri var. Bize bakıyor!" |
 | 6 | Düdükle tayfayı çağır | **Tek dokunuş** | 7 | Kaptan Pus: "Tayfam! Yüz yıl beni burada mı beklediniz?" |
 | 7 | Posta sandığını aç | Dokun | 8 | Gölge: "Cadı Hanım'ın mektubu. Yollamış... ama varmamış." |
 | 8 | Taşları izleyip fenere geç | Çiz | 8 | Kara Pati: "İkisi de unutmamış. Bunu ona biz götüreceğiz." |
 
 - Seyir defteri güvertedeki dümen masasında açık durur; üç dokunuşta üç sayfa çevrilir. Dürbün aynı masanın ayağına bağlıdır. Düdük Kaptan Pus'un boynundadır.
 - **İpuçları:** *Tayfa Listesi* (1'den sonra): Son satırda "Yük: tek bir mektup, çok acele". *Durmuş Saat* (4'ten sonra): Kasaba lambalarının söndüğü gecede kalmış. *Yarım Fotoğraf* (7'den sonra): Mektubun içinde; genç Cadı Hanım'ın yarısı.
-- **Bölüm sonu (Kara Pati):** "Fener kapısı aralık. İçeriden ne ışık geliyor ne ses. Gölge, yanımda kal."
+- **Bölüm sonu (Kara Pati):** "Fenerin kapısını yosun sarmış. İçeriden ne ışık geliyor ne ses. Gölge, yanımda kal."
 
 ### Bölüm 9: Yüz Yıllık Işık
 
@@ -220,7 +220,7 @@ Kötü karakter yok; bir yanlış anlama var. Gölge'nin küskünlüğünden far
 | 2 | Merdivenin basamaklarını tak | Yerleştir | 6 | Gölge: "Yukarıda biri ağlıyor. Sessiz ağlamayı bilirim." |
 | 3 | Odanın perdesini aç | Çiz | 7 | Feri Hanım: "Kapatın... O ışığa artık kimse bakmıyor ki." |
 | 4 | İki yarım fotoğrafı birleştir | Yerleştir | 7 | Feri Hanım: "Öteki yarısı... Bunu saklamış mı?" |
-| 5 | Mektubu Feri Hanım'a ver | **Tek dokunuş** | 8 | Gölge: "Ben de unutuldum sanmıştım. Meğer beni arıyorlarmış." |
+| 5 | Mektubu Feri Hanım'a ver | **Tek dokunuş** | 8 | Gölge: "Mektupta şu yazıyor: 'Lambaları fırtına söndürdü Feri. Ben hâlâ buradayım.'" / "Ben de unutuldum sanmıştım. Meğer beni arıyorlarmış." |
 | 6 | Lambanın parçalarını bul | **3 Eşyayı Bul** | 8 | Feri Hanım: "Hepsi duruyormuş. Demek içimden hiç vazgeçmemişim." |
 | 7 | Büyük feneri yak | Dokun | 8 | Usta Kedi: "Dükkânın bütün ışıklarını yaktım. Oradan görünüyor mu?" |
 | 8 | Işığı limana çevir | Çevir | 9 | Cadı Hanım: "Feri! Bekle, geliyorum!" |
@@ -228,6 +228,7 @@ Kötü karakter yok; bir yanlış anlama var. Gölge'nin küskünlüğünden far
 - **Bul sahnesi, Feri Hanım'ın odası:** **Mercek** (rafta, kitapların önünde), **ipek fitil** (masadaki dikiş sepetinin kenarında), **yağ şişesi** (yerde, sandığın yanında). Nedeni: Feri Hanım mektubu okuyunca feneri yeniden yakmak ister ama yüz yıldır parçaların yerini unutmuştur. Lamba bu üçü olmadan yanmaz; bulununca kendileri yerlerine takılır.
 - 4. görevde yarının biri Bölüm 8'deki posta sandığından gelir, öteki Feri Hanım'ın duvarındadır. *Yarım Fotoğraf* ipucunu bulmayan oyuncu takılmaz: parça sandıktan her durumda alınmıştır.
 - **İpuçları:** *Çentikli Duvar* (2'den sonra): Beklenen her gece için bir çizgi. *Yollanmamış Mektup* (3'ten sonra): "Belki de ışık kendi sönmüştür?" *Küçük Kurbağa Tacı* (7'den sonra): Bir büyü kitabının arasında.
+- **Kavuşma resmi:** 8. görevden ve Cadı Hanım'ın sözünden sonra fener sahnesi yumuşakça kavuşma resmine döner (`ReunionScene`, `Rooms/reunion_*`); kapanış konuşması onun üstünde geçer. Sonra bölüm 9'un hali bu resimdir. Sağ alttaki düğme fenere ve geri götürür; bulunmamış ipucu varsa üstünde "!" durur, göz düğmesi de fenere döndürür. Bölümü daha önce bitirmiş oyuncu resmi bir kez, ödülsüz görür (`reunion` ipucu).
 - **Bölüm sonu:** Işık sisi yarar. Cadı Hanım tekneyle gelir, iki dost sarılır. Gümüş Martı'nın tayfası Kaptan Pus'a kavuşur.
 - **Kapanış konuşması:**
   - Cadı Hanım: "Lambalar sönmüştü Feri. Ben seni hiç unutmadım."
@@ -305,6 +306,7 @@ Yarım kalan iş kaydedilmez, kayıt biçimine yeni alan gerekmez.
 ### Bölüm 7-9 eklenirken (yapıldı)
 
 - Yeni görevler yalnızca sona eklenir; kayıt, biten görev sayısını tutuyor. 48 görevi bitirmiş oyuncu Bölüm 7'nin başından sürer.
+- Bir bölümün bütün ödülü (XP, altın, mühür, etiket) son görev bitince, konuşmalardan önce verilir ve kaydedilir. Oyun kapanış sırasında kapatılırsa kapanış sonraki açılışta ödülsüz yeniden oynar (`ending_<bölüm>` ipucu, `ResumeEnding`).
 - Kapanış konuşmaları bölümün verisinde durur (`Chapter.epilogue`, `thanks`); `PlayEpilogue` onları oynatır, sonra yeni bölümü açar. Bölümün ilk sözü (`Chapter.opening`) bir kez duyulur ve `open_<bölüm>` ipucuyla hatırlanır. Eski kapanışı görmüş 48 görevlik kayıt onu yeniden görmez, yalnızca Bölüm 7'nin ilk sözünü duyar.
 - Sahneler `DrawnScenes` içinde `harbor`, `wreck`, `lighthouse` adıyla kurulur; kesim dosyaları `Tools/scene-cut` altında. Resmi değişmeyen görevlerin (düdük, ışığı çevirme) yeri kesim dosyasındaki `spots` listesinden gelir.
 - Cadı Dosyası'nın 9 sekmesi iki sıra oldu, Bölümler sayfası kayıyor.
@@ -327,5 +329,5 @@ Yarım kalan iş kaydedilmez, kayıt biçimine yeni alan gerekmez.
 ## 6. Verilen kararlar (Deniz, 22 Aralık 2026)
 
 1. Yeni sır, ikinci kayıp cadı Feri Hanım.
-2. Usta Kedi dükkânda kalır ve ızgaradan yardım yollar.
+2. Usta Kedi dükkânda kalır ve masadan yardım yollar.
 3. "3 Eşyayı Bul" her sahnede değil, ara sıra çıkar.

@@ -1,9 +1,9 @@
-// Gölge's two drawings (ArtRaw/scenes/cut/golge_sit.png, golge_sleep.png, transparent) -> Assets/Resources/Cats/,
+// Gölge's drawings (ArtRaw/scenes/cut/golge_sit.png, golge_happy.png, golge_sleep.png, transparent) -> Assets/Resources/Cats/,
 // 256 px squares like the other cats: standing on the bottom edge, centred.   node golge.js
 const fs = require('fs'), path = require('path');
 let PNG; for (const p of ['pngjs', path.join(process.env.USERPROFILE || '', 'kk-tools-backup/kk-slicer/node_modules/pngjs')]) try { PNG = require(p).PNG; break; } catch (e) { }
 const ROOT = path.resolve(__dirname, '../..'), N = 256, SUB = 6;
-for (const pose of ['sit', 'sleep']) {
+for (const pose of ['sit', 'happy', 'sleep']) {
   const s = PNG.sync.read(fs.readFileSync(path.join(ROOT, 'ArtRaw/scenes/cut/golge_' + pose + '.png'))), { width: w, height: h, data: d } = s;
   const side = Math.max(w, h), k = side / N, ox = (side - w) / 2, oy = side - h, o = new PNG({ width: N, height: N });
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {

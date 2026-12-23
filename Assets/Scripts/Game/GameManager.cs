@@ -120,6 +120,7 @@ namespace KaraPati
         public void CheckIntros()
         {
             if (OnBoard || OnTower || (Tut != null && Tut.Active)) return;
+            ResumeEnding();
             OpenChapter(0.8f);
             if (GameRoomUnlocked && FirstTime("intro_gameroom"))
                 ShowDialog(L.T("Kara Pati"), L.T("Oyun Odası açıldı! Fare Avı, Yumak Atma ve İksir Hafızası seni bekliyor. Her oyunu günde 2 kez bedava oynarsın, sonrası enerjiyle. Soldaki yeni düğmeye dokun!"));
@@ -1477,12 +1478,25 @@ namespace KaraPati
             StoryTalking = true;   // from here on, so that the refresh below starts no other talk
             Sfx.Play("stamp");
             Sfx.Play("ready", 1f, 0.6f);
+            bool chapterDone = TasksDone == Story.ChapterEnd(chapter);
+            holdNews = chapterDone;   // a new level is not announced over the last scene
             AddXp(Levels.TaskXp);
             AddPumpkins(2);
+            var won = TaskStickers(task);
+            if (chapterDone)
+            {
+                // everything the chapter gives is paid and saved before its last scene: closing the game there loses nothing
+                hintsSeen.Add(EndingKey(chapter));
+                AddXp(Levels.ChapterXp);
+                if (Story.Chapters[chapter].epilogue != null)
+                {
+                    AddGold(Story.FinaleGold);
+                    AddStamps(Story.FinaleStamps);
+                }
+            }
             RefreshHud();
             home.Refresh(true);
             Save();
-            bool chapterDone = TasksDone == Story.ChapterStart(chapter) + Story.Chapters[chapter].tasks.Length;
             StartCoroutine(After(0.7f + task.beat, () =>
             {
                 string who = task.speaker, says = task.line;
@@ -1494,22 +1508,14 @@ namespace KaraPati
                     who = ShopKeeper;
                     if (minding) face = ProcArt.SideCat(3, 4, Cats.MasterColor); else says = task.booLine;
                 }
+                if (task.happy) face = ProcArt.GolgeHappy;
                 if (!string.IsNullOrEmpty(task.lead)) ShowDialog(who, task.lead);
                 ShowDialog(who, says, () =>
                 {
                     StoryTalking = chapterDone;   // the end of a chapter goes on talking
-                    GiveRandomMissing(Stickers.Sets[2]);
-                    if (task.id == "yatak") GiveSticker("c_karapati", false);
+                    foreach (var id in won) AnnounceSticker(id);
                     home.Refresh(false);
-                    if (chapterDone)
-                    {
-                        ShowDialog(Story.Chapters[chapter].endSpeaker, Story.Chapters[chapter].endLine, () =>
-                        {
-                            AddXp(Levels.ChapterXp);
-                            Toast(L.F("{0} bitti: +{1} XP!", Story.Chapters[chapter].name, Levels.ChapterXp), UIKit.Orange, 3.5f);
-                            PlayEpilogue(chapter, 0);
-                        });
-                    }
+                    if (chapterDone) PlayEnding(chapter, true);
                     else if (Stamps < Story.TaskAt(TasksDone).cost && TasksDone <= 2) Toast(Story.FirstBoardHint, UIKit.Orange, 4.5f);
                     else if (HasNewClue()) Toast(L.T("Göz düğmesine bas: yeni bir ipucu belirdi!"), UIKit.Orange, 4f);
                 }, face);
@@ -1519,24 +1525,66 @@ namespace KaraPati
         /// <summary>Who minds the shop while Kara Pati is away.</summary>
         string ShopKeeper => Cats.HasMaster ? UstaDisplayName(Cats.MasterColor) : L.T("Minik Boo");
 
-        // a part of the story is done (chapters 6 and 9): a short epilogue, then a big reward. Then the next chapter opens.
-        void PlayEpilogue(int chapter, int i)
+        // ---------- the end of a chapter: its last words, in chapters 6 and 9 an epilogue, then the next chapter opens
+        static string EndingKey(int chapter) => "ending_" + Story.Chapters[chapter].id;   // remembered until the ending was seen to its end
+        const string ReunionKey = "reunion";
+        public bool ReunionSeen => Seen(ReunionKey) && TasksDone >= Story.ChapterEnd(Story.ReunionChapter);   // never over an unfinished chapter
+
+        /// <summary>first: right after the last task. Otherwise it is shown again without a word about rewards, they are paid.</summary>
+        void PlayEnding(int chapter, bool first)
+        {
+            var ch = Story.Chapters[chapter];
+            void Words() => ShowDialog(ch.endSpeaker, ch.endLine, () =>
+            {
+                if (first) Toast(L.F("{0} bitti: +{1} XP!", ch.name, Levels.ChapterXp), UIKit.Orange, 3.5f);
+                PlayEpilogue(chapter, 0, first);
+            });
+            StoryTalking = true;
+            if (chapter == Story.ReunionChapter && home.HasReunion) { StartCoroutine(Reunite(Words)); return; }
+            if (!first) home.ShowChapter(chapter);
+            Words();
+        }
+
+        IEnumerator Reunite(Action words)
+        {
+            while (ModalOpen) yield return null;   // an open panel first
+            GoHome();
+            LeaveTower();
+            home.PlayReunion(words);
+        }
+
+        /// <summary>The game was closed during the end of a chapter, or chapter 9 was finished before it had its reunion
+        /// picture: show that end now.</summary>
+        void ResumeEnding()
+        {
+            if (StoryTalking) return;
+            int ch = -1;
+            for (int i = 0; i < Story.Chapters.Length; i++)
+                if (TasksDone == Story.ChapterEnd(i) && Seen(EndingKey(i))) ch = i;
+            if (ch < 0 && home.HasReunion && !ReunionSeen && TasksDone >= Story.ChapterEnd(Story.ReunionChapter)) ch = Story.ReunionChapter;
+            if (ch < 0) return;
+            StoryTalking = true;
+            StartCoroutine(After(0.8f, () => PlayEnding(ch, false)));
+        }
+
+        void PlayEpilogue(int chapter, int i, bool first)
         {
             var ch = Story.Chapters[chapter];
             if (ch.epilogue != null)
             {
                 if (i < ch.epilogue.Length)
                 {
-                    ShowDialog(ch.epilogue[i][0], ch.epilogue[i][1].Replace("{0}", ShopKeeper), () => PlayEpilogue(chapter, i + 1));
+                    ShowDialog(ch.epilogue[i][0], ch.epilogue[i][1].Replace("{0}", ShopKeeper), () => PlayEpilogue(chapter, i + 1, first));
                     return;
                 }
-                AddGold(Story.FinaleGold);
-                AddStamps(Story.FinaleStamps);
-                Save();
                 FX.Burst(Root, new Vector2(0f, 200f), UIKit.Orange, 30);
-                Toast(string.Format(ch.thanks, Story.FinaleGold, Story.FinaleStamps), UIKit.Orange, 6f);
+                if (first) Toast(string.Format(ch.thanks, Story.FinaleGold, Story.FinaleStamps), UIKit.Orange, 6f);
             }
+            hintsSeen.Remove(EndingKey(chapter));
+            if (chapter == Story.ReunionChapter) { hintsSeen.Add(ReunionKey); home.ReunionOver(); }
+            Save();
             StoryTalking = false;
+            TellNews();
             if (chapter + 1 >= Story.Chapters.Length) { home.Refresh(false); return; }
             home.ShowChapter(chapter + 1);
             home.PlayChapterIntro(chapter + 1);
@@ -1625,18 +1673,28 @@ namespace KaraPati
                 return;
             }
             stickers.Add(id);
+            AnnounceSticker(id);
+            MarkDirty();
+        }
+
+        void AnnounceSticker(string id)
+        {
             ShowStickerPopup(id);
             var set = Stickers.SetOf(id);
             if (set != null && IsSetClaimable(set))
                 StartCoroutine(After(2.6f, () => Toast(L.F("\"{0}\" seti tamamlandı! Albümden ödülünü al.", set.name), UIKit.Orange, 4f)));
-            MarkDirty();
         }
 
-        void GiveRandomMissing(StickerSet set)
+        /// <summary>The stickers of a finished task go into the album at once; the caller shows them later.</summary>
+        List<string> TaskStickers(StoryTask task)
         {
+            var won = new List<string>();
             var missing = new List<string>();
-            foreach (var id in set.ids) if (!stickers.Contains(id)) missing.Add(id);
-            if (missing.Count > 0) GiveSticker(missing[Random.Range(0, missing.Count)], false);
+            foreach (var id in Stickers.Sets[2].ids) if (!stickers.Contains(id)) missing.Add(id);
+            if (missing.Count > 0) won.Add(missing[Random.Range(0, missing.Count)]);
+            if (task.id == "yatak" && !stickers.Contains("c_karapati")) won.Add("c_karapati");
+            foreach (var id in won) stickers.Add(id);
+            return won;
         }
 
         // ------------------------------------------------------------------ customer friendships
@@ -1966,18 +2024,33 @@ namespace KaraPati
                 ups++;
                 int g = Levels.GoldReward(Level);
                 wallet.AddGold(g);
-                Sfx.Play("levelup");
                 wallet.AddStamps(1);
                 wallet.FillEnergy(MaxEnergy);
-                ShowDialog(L.F("Seviye {0}!", Level),
+                news.Add((L.F("Seviye {0}!", Level),
                     L.F("Tebrikler! Ödül: +{0} altın, +1 Pati Mührü ve enerjin doldu. Maksimum enerji artık {1}, depoda {2} yer var.", g, MaxEnergy, StorageSlots) +
                     (Level == MiniGames.UnlockLevel ? "\n\n" + L.T("Yeni: Oyun Odası açıldı! Ana ekrandaki yumak düğmesine dokun.") : "") +
-                    (Level == Generators.KaraKazanLevel ? "\n\n" + L.T("Yeni: Kara Kazan geldi! Dükkâna girince masanda olacak.") : ""));
+                    (Level == Generators.KaraKazanLevel ? "\n\n" + L.T("Yeni: Kara Kazan geldi! Dükkâna girince masanda olacak.") : "")));
             }
+            bool held = holdNews;
+            if (!held) TellNews();
             RefreshHud();
             if (levelBadge) Tween.Punch(levelBadge, ups > 0 ? 0.35f : 0.12f, 0.3f);
-            if (ups > 0 && !OnBoard && home) home.Refresh(false);
+            if (ups > 0 && !held && !OnBoard && home) home.Refresh(false);
             MarkDirty();
+        }
+
+        // new levels, told at once, or after the end of a chapter
+        readonly List<(string title, string text)> news = new List<(string, string)>();
+        bool holdNews;
+
+        void TellNews()
+        {
+            holdNews = false;
+            if (news.Count == 0) return;
+            Sfx.Play("levelup");
+            var now = news.ToArray();
+            news.Clear();
+            foreach (var n in now) ShowDialog(n.title, n.text);
         }
 
         // ------------------------------------------------------------------ storage box
