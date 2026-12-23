@@ -73,6 +73,7 @@ namespace KaraPati
         public int cats;           // cat house: kittens waiting inside (0-2)
         public string catCols = "";  // cat house: their colours, one digit each (e.g. "03")
         [NonSerialized] public bool readyNotified;
+        public int own;            // how much of it came from the player's own taps on a machine, in level 1 ingredients (the Big Wish counts these); in the pot: of the ingredient waiting there
 
         public bool Brewing => brew > 0 && DateTime.UtcNow.Ticks < brewUntil;
         public bool BrewReady => brew > 0 && DateTime.UtcNow.Ticks >= brewUntil;
@@ -99,6 +100,7 @@ namespace KaraPati
         public int seconds;
         public int chapter;   // chapter index that unlocks it
         public string Name => Chains.Name(Chains.Iksir, id);
+        public int Seals => Economy.PotionSeals(this);
         public int Gold => 2 * (Worth(aChain, aLevel) + Worth(bChain, bLevel));
         static int Worth(string chain, int level) => chain == Chains.Sihir ? Chains.Value(level) * 3 / 2 : Chains.Value(level);   // magic pays half as much again
         public bool Magic => aChain == Chains.Sihir || bChain == Chains.Sihir;
@@ -122,8 +124,6 @@ namespace KaraPati
 
         /// <summary>Set by the game once the Kara Kazan has come: magic recipes and magic orders open.</summary>
         public static bool MagicOpen;
-
-        public const int PotionStamps = 3;
 
         public static Recipe Get(int id) => id >= 1 && id <= All.Length ? All[id - 1] : null;
         public static bool Unlocked(Recipe r, int tasksDone) => (!r.Magic || MagicOpen) && Story.CurrentChapter(tasksDone) >= r.chapter;
@@ -183,8 +183,8 @@ namespace KaraPati
         public static int Price(int level) => 6 * level + 4 * (level - 1) * (level - 1);
     }
 
-    [Serializable] public class CellSave { public int x, y; public string chain; public int level; public bool nap; public float cd; public bool bubble; public long bubbleUntil; public string mix; public int brew; public long brewUntil; public int cats; public string catCols; }
-    [Serializable] public class ReqSave { public string chain; public int level; }
+    [Serializable] public class CellSave { public int x, y; public string chain; public int level; public bool nap; public float cd; public bool bubble; public long bubbleUntil; public string mix; public int brew; public long brewUntil; public int cats; public string catCols; public int own; }
+    [Serializable] public class ReqSave { public string chain; public int level; public int own; }
     [Serializable] public class PlacedSave { public string id; public int floor; public float x, y; public bool flip; }
 
     [Serializable]
@@ -212,6 +212,7 @@ namespace KaraPati
         public long trainUntil;    // kitten being trained by the Master: becomes a Mini Apprentice at this UTC tick
         public string carryChain;  // Mini Apprentice: ingredient it was carrying to the pot
         public int carryLevel;
+        public int carryOwn;       // see ItemData.own
         public int homeState;      // Master: 0 = save from before the cushion, 1 = not on its cushion yet, 2 = on its cushion
         public bool star;          // a rare star kitten (or the star Mini Apprentice it became)
         public long starUntil;     // star kitten: leaves at this UTC tick unless the Master trains it
@@ -222,6 +223,8 @@ namespace KaraPati
     public class SaveData
     {
         public int version = 3;
+        public int econ;           // 0: from before the new prices, its seals are converted once on loading (Economy.Convert)
+        public long nightAt;       // UTC ticks up to which the Night Basket was paid out
         public int gold;
         public int energy;
         public float energyTimer;
@@ -392,7 +395,9 @@ namespace KaraPati
 
     public static class Story
     {
-        public static string IntroLine => L.T("Cadı ortadan kayboldu, dükkân da toz içinde kaldı. Hayaletlere iksir malzemesi verip Pati Mührü kazanalım, dükkânı adım adım toparlayalım. İlk iş: şu örümcek ağları!");
+        public static string IntroLine => L.T("Cadı ortadan kayboldu, dükkân da toz içinde kaldı. İlk iş: şu örümcek ağları!");
+        /// <summary>The rest of it: said when the first customers stand at the counter.</summary>
+        public static string SealsLine => L.T("Hayaletlere iksir malzemesi verip Pati Mührü kazanalım, dükkânı adım adım toparlayalım.");
 
         /// <summary>Epilogue of chapter 6: the Witch and Shadow are home.</summary>
         static readonly TrList[] HomeAgain =
@@ -441,20 +446,20 @@ namespace KaraPati
                 {
                     new StoryTask { id = "ag", kind = TaskKind.Touch, title = L.N("Örümcek ağlarını temizle"), cost = 1, speaker = L.N("Kara Pati"),
                         line = L.N("Hapşu! Cadı gittiğinden beri örümcekler dükkânı kendi evleri sanmış.") },
-                    new StoryTask { id = "pencere", kind = TaskKind.Rub, title = L.N("Pencereyi sil"), cost = 2, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "pencere", kind = TaskKind.Rub, title = L.N("Pencereyi sil"), cost = 1, speaker = L.N("Kara Pati"),
                         line = L.N("Ay ışığı içeri süzülünce dükkân bambaşka oldu. Cadı her gece aya bakardı...") },
-                    new StoryTask { id = "raf", kind = TaskKind.Place, title = L.N("Rafları onar"), cost = 2, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "raf", kind = TaskKind.Place, title = L.N("Rafları onar"), cost = 3, speaker = L.N("Kara Pati"),
                         line = L.N("Rafın arkasından buruşuk bir not düştü: 'Mahzenin anahtarı... kedide.' Kedide mi?!") },
-                    new StoryTask { id = "kazan", kind = TaskKind.Turn, title = L.N("Kazanı yak"), cost = 3, speaker = L.N("Minik Boo"),
+                    new StoryTask { id = "kazan", kind = TaskKind.Turn, title = L.N("Kazanı yak"), cost = 4, speaker = L.N("Minik Boo"),
                         line = L.N("Kazan yeniden fokurduyor! Kasabadaki bütün hayaletler bu sesi duydu, hepsi geliyor!") },
-                    new StoryTask { id = "hali", kind = TaskKind.Trace, title = L.N("Halıyı ser"), cost = 2, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "hali", kind = TaskKind.Trace, title = L.N("Halıyı ser"), cost = 5, speaker = L.N("Kara Pati"),
                         line = L.N("Halının altında pati izleri var... ama benimkilerden çok daha büyük. Hmm.") },
-                    new StoryTask { id = "fener", kind = TaskKind.Touch, title = L.N("Fenerleri yak"), cost = 3, speaker = L.N("Sis Teyze"),
+                    new StoryTask { id = "fener", kind = TaskKind.Touch, title = L.N("Fenerleri yak"), cost = 6, speaker = L.N("Sis Teyze"),
                         line = L.N("Fener ışığında duvarda bir harita belirdi canım! Ok işareti... aşağıyı gösteriyor.") },
-                    new StoryTask { id = "tezgah", kind = TaskKind.Find, title = L.N("Tezgâhı onar"), cost = 3, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "tezgah", kind = TaskKind.Find, title = L.N("Tezgâhı onar"), cost = 8, speaker = L.N("Kara Pati"),
                         lead = L.N("Tüy kalemi de burada. Bu günlük onun!"),
                         line = L.N("Çekmecede cadının günlüğü! Son sayfa: 'Mahzene iniyorum. Dükkâna Kara Pati baksın.'") },
-                    new StoryTask { id = "yatak", kind = TaskKind.Rub, title = L.N("Kara Pati'ye yatak al"), cost = 4, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "yatak", kind = TaskKind.Rub, title = L.N("Kara Pati'ye yatak al"), cost = 8, speaker = L.N("Kara Pati"),
                         line = L.N("Ohh, kendime ait bir yatak... Biraz kestireyim, sonra o mahzene ineceğiz.") },
                 }
             },
@@ -464,21 +469,21 @@ namespace KaraPati
                 endLine = L.N("Aynadan cadının sesi yankılandı: 'Kara Pati! Aynanın içinde sıkışıp kaldım. Dolunayda beni çıkarabilirsin...'"),
                 tasks = new[]
                 {
-                    new StoryTask { id = "kapi", kind = TaskKind.Turn, title = L.N("Mahzen kapısını aç"), cost = 2, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "kapi", kind = TaskKind.Turn, title = L.N("Mahzen kapısını aç"), cost = 5, speaker = L.N("Kara Pati"),
                         line = L.N("Tasmamda tıngırdayan o şey... anahtarmış! Not haklıymış: anahtar kedideymiş. Yani bendeymiş!") },
-                    new StoryTask { id = "mum", kind = TaskKind.Touch, title = L.N("Mumları yak"), cost = 2, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "mum", kind = TaskKind.Touch, title = L.N("Mumları yak"), cost = 5, speaker = L.N("Kara Pati"),
                         line = L.N("Mumlar yanınca duvardaki gölgeler kıpırdadı. Sadece gölge... değil mi? Değil mi?!") },
-                    new StoryTask { id = "kavanoz", kind = TaskKind.Place, title = L.N("Kavanoz rafını düzelt"), cost = 3, speaker = L.N("Profesör Uğultu"),
+                    new StoryTask { id = "kavanoz", kind = TaskKind.Place, title = L.N("Kavanoz rafını düzelt"), cost = 6, speaker = L.N("Profesör Uğultu"),
                         line = L.N("Şu etiketlere bak: 'Dolunay Tozu', 'Ayna Cilası'... Cadı büyük bir büyü hazırlıyormuş!") },
-                    new StoryTask { id = "masa", kind = TaskKind.Trace, title = L.N("Çalışma masasını topla"), cost = 3, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "masa", kind = TaskKind.Trace, title = L.N("Çalışma masasını topla"), cost = 6, speaker = L.N("Kara Pati"),
                         line = L.N("Masadaki bütün kâğıtlarda aynı çizim var: bir ayna, bir kedi ve dolunay.") },
-                    new StoryTask { id = "zincir", kind = TaskKind.Touch, title = L.N("Zincirli sandığı aç"), cost = 4, speaker = L.N("Kont Gıcırtı"),
+                    new StoryTask { id = "zincir", kind = TaskKind.Touch, title = L.N("Zincirli sandığı aç"), cost = 6, speaker = L.N("Kont Gıcırtı"),
                         line = L.N("Gıcırrr... Bu zincirleri ben bile açamazdım! İçinde ne var bakalım, ne var?") },
-                    new StoryTask { id = "daire", kind = TaskKind.Trace, title = L.N("Büyü dairesini temizle"), cost = 3, speaker = L.N("Leydi Ürperti"),
+                    new StoryTask { id = "daire", kind = TaskKind.Trace, title = L.N("Büyü dairesini temizle"), cost = 7, speaker = L.N("Leydi Ürperti"),
                         line = L.N("Daire parlıyor! Bu bir geçit büyüsü tatlım. Biri buradan bir yerlere gitmiş.") },
-                    new StoryTask { id = "portre", kind = TaskKind.Rub, title = L.N("Tozlu portreyi sil"), cost = 3, speaker = L.N("Sis Teyze"),
+                    new StoryTask { id = "portre", kind = TaskKind.Rub, title = L.N("Tozlu portreyi sil"), cost = 7, speaker = L.N("Sis Teyze"),
                         line = L.N("Aa, bu cadının portresi! Kucağındaki kara kediye bak canım... sen değil misin o?") },
-                    new StoryTask { id = "ayna", kind = TaskKind.Place, title = L.N("Sihirli aynayı onar"), cost = 5, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "ayna", kind = TaskKind.Place, title = L.N("Sihirli aynayı onar"), cost = 8, speaker = L.N("Kara Pati"),
                         line = L.N("Ayna titredi ve camın ardında bir yüz belirdi... Cadı! Aynanın içinde!") },
                 }
             },
@@ -488,21 +493,21 @@ namespace KaraPati
                 endLine = L.N("Dolunay doğdu, Cadı aynadan tam çıkacaktı... ama simsiyah, dev bir kedi fırladı! Pati izlerinin sahibi oymuş. Cadıyı kapıp geri daldı. Rüzgârda bir fısıltı: 'Hayalet Kasabası'na git...'"),
                 tasks = new[]
                 {
-                    new StoryTask { id = "b_kapi", title = L.N("Bahçe kapısını aç"), cost = 3, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "b_kapi", title = L.N("Bahçe kapısını aç"), cost = 9, speaker = L.N("Kara Pati"),
                         line = L.N("Dükkânın arkasında koca bir bahçe varmış! Cadı ayin için burayı hazırlıyormuş.") },
-                    new StoryTask { id = "b_ot", kind = TaskKind.Rub, title = L.N("Yabani otları biç"), cost = 3, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "b_ot", kind = TaskKind.Rub, title = L.N("Yabani otları biç"), cost = 10, speaker = L.N("Kara Pati"),
                         line = L.N("Otların arasında yine o kocaman pati izleri... Biri burada dolaşıyor.") },
-                    new StoryTask { id = "b_cesme", kind = TaskKind.Turn, title = L.N("Çeşmeyi çalıştır"), cost = 4, speaker = L.N("Minik Boo"),
+                    new StoryTask { id = "b_cesme", kind = TaskKind.Turn, title = L.N("Çeşmeyi çalıştır"), cost = 11, speaker = L.N("Minik Boo"),
                         line = L.N("Su şırıl şırıl! Kitapta yazıyor: ay ışığı sudan mahzendeki aynaya yansıyacakmış.") },
-                    new StoryTask { id = "b_cicek", kind = TaskKind.Touch, title = L.N("Ay çiçeklerini dik"), cost = 3, speaker = L.N("Bayan Fısıltı"),
+                    new StoryTask { id = "b_cicek", kind = TaskKind.Touch, title = L.N("Ay çiçeklerini dik"), cost = 12, speaker = L.N("Bayan Fısıltı"),
                         line = L.N("Ay çiçekleri sadece dolunayda açar canım. Cadı onları hep buraya dikerdi.") },
-                    new StoryTask { id = "b_korkuluk", kind = TaskKind.Place, title = L.N("Korkuluğu giydir"), cost = 4, speaker = L.N("Kaptan Pus"),
+                    new StoryTask { id = "b_korkuluk", kind = TaskKind.Place, title = L.N("Korkuluğu giydir"), cost = 13, speaker = L.N("Kaptan Pus"),
                         line = L.N("Ahoy! Korkuluğa cadının eski şapkasını giydirdik. Kargalar artık bize selam veriyor!") },
-                    new StoryTask { id = "b_bal", kind = TaskKind.Trace, title = L.N("Balkabağı tarlasını düzelt"), cost = 4, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "b_bal", kind = TaskKind.Trace, title = L.N("Balkabağı tarlasını düzelt"), cost = 14, speaker = L.N("Kara Pati"),
                         line = L.N("Balkabakları tombul tombul! Ama birinde diş izi var... Bu ısırık bana göre çok büyük.") },
-                    new StoryTask { id = "b_fener", kind = TaskKind.Touch, title = L.N("Ateşböceği fenerlerini as"), cost = 5, speaker = L.N("Leydi Ürperti"),
+                    new StoryTask { id = "b_fener", kind = TaskKind.Touch, title = L.N("Ateşböceği fenerlerini as"), cost = 15, speaker = L.N("Leydi Ürperti"),
                         line = L.N("Ateşböcekleri fenerlere doldu. Ne romantik... ama çalılarda iki sarı göz parladı!") },
-                    new StoryTask { id = "b_kadran", kind = TaskKind.Turn, title = L.N("Ay kadranını kur"), cost = 5, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "b_kadran", kind = TaskKind.Turn, title = L.N("Ay kadranını kur"), cost = 16, speaker = L.N("Kara Pati"),
                         line = L.N("Kadran kuruldu, dolunay tepede. Mahzendeki ayna parlıyor... Hazırım Cadı Hanım!") },
                 }
             },
@@ -512,21 +517,21 @@ namespace KaraPati
                 endSpeaker = "", endLine = L.N("Çan çaldı ve kasabadaki bütün hayaletler aynı yönü gösterdi: tepedeki Kayıp Kule. 'Aynalar Diyarı'nın kapısı orada,' dedi Profesör Uğultu."),
                 tasks = new[]
                 {
-                    new StoryTask { id = "k_kopru", kind = TaskKind.Place, title = L.N("Kırık köprüyü onar"), cost = 3, speaker = L.N("Sis Teyze"),
+                    new StoryTask { id = "k_kopru", kind = TaskKind.Place, title = L.N("Kırık köprüyü onar"), cost = 12, speaker = L.N("Sis Teyze"),
                         line = L.N("Hoş geldin canım, Hayalet Kasabası'na! Köprünün tahtaları çürümüştü, hep çökerdi zaten.") },
-                    new StoryTask { id = "k_lamba", kind = TaskKind.Touch, title = L.N("Sokak lambalarını yak"), cost = 4, speaker = L.N("Kont Gıcırtı"),
+                    new StoryTask { id = "k_lamba", kind = TaskKind.Touch, title = L.N("Sokak lambalarını yak"), cost = 13, speaker = L.N("Kont Gıcırtı"),
                         line = L.N("Gıcır! Lambalar yandı. Bu kasabada en son ışık yüz yıl önce yanmıştı.") },
-                    new StoryTask { id = "k_tezgah", kind = TaskKind.Place, title = L.N("Pazar tezgâhını kur"), cost = 4, speaker = L.N("Bayan Fısıltı"),
+                    new StoryTask { id = "k_tezgah", kind = TaskKind.Place, title = L.N("Pazar tezgâhını kur"), cost = 14, speaker = L.N("Bayan Fısıltı"),
                         line = L.N("Pazar yeniden kuruldu! Satıcı o dev kediyi tanıyor: adı Gölge'ymiş.") },
-                    new StoryTask { id = "k_cesme", kind = TaskKind.Find, title = L.N("Meydan çeşmesini temizle"), cost = 4, speaker = L.N("Minik Boo"),
+                    new StoryTask { id = "k_cesme", kind = TaskKind.Find, title = L.N("Meydan çeşmesini temizle"), cost = 14, speaker = L.N("Minik Boo"),
                         line = L.N("Çeşmeden bir şişe çıktı, içinde not var: 'Gölge, cadının ilk kedisiydi.' Vay!") },
-                    new StoryTask { id = "k_ev", kind = TaskKind.Rub, title = L.N("Evlerin camlarını sil"), cost = 5, speaker = L.N("Leydi Ürperti"),
+                    new StoryTask { id = "k_ev", kind = TaskKind.Rub, title = L.N("Evlerin camlarını sil"), cost = 15, speaker = L.N("Leydi Ürperti"),
                         line = L.N("Pencereler ışıl ışıl. Gölge yıllar önce buralarda yaşarmış, yalnız ve küskün...") },
-                    new StoryTask { id = "k_bayrak", kind = TaskKind.Trace, title = L.N("Şenlik bayraklarını as"), cost = 4, speaker = L.N("Minik Boo"),
+                    new StoryTask { id = "k_bayrak", kind = TaskKind.Trace, title = L.N("Şenlik bayraklarını as"), cost = 15, speaker = L.N("Minik Boo"),
                         line = L.N("Bayraklar asıldı! Kasaba ilk kez şenlik havasında. Herkes sana yardım edecek Kara Pati!") },
-                    new StoryTask { id = "k_saat", kind = TaskKind.Turn, title = L.N("Saat kulesini onar"), cost = 5, speaker = L.N("Profesör Uğultu"),
+                    new StoryTask { id = "k_saat", kind = TaskKind.Turn, title = L.N("Saat kulesini onar"), cost = 16, speaker = L.N("Profesör Uğultu"),
                         line = L.N("Saat tekrar işliyor delikanlı. Akrep de yelkovan da yukarıyı gösteriyor: tepedeki kuleyi!") },
-                    new StoryTask { id = "k_can", title = L.N("Kule çanını çal"), cost = 6, speaker = L.N("Kaptan Pus"),
+                    new StoryTask { id = "k_can", title = L.N("Kule çanını çal"), cost = 16, speaker = L.N("Kaptan Pus"),
                         line = L.N("DONG! Bu çan sadece kayıp bir dost geri dönecekken çalarmış. Rotamız belli!") },
                 }
             },
@@ -537,21 +542,21 @@ namespace KaraPati
                 endLine = L.N("Geçit dairesi parladı ve mor bir kapı açıldı: Aynalar Diyarı! Kara Pati derin bir nefes aldı: 'Geliyorum Cadı Hanım. Gölge... seninle de konuşacağız.'"),
                 tasks = new[]
                 {
-                    new StoryTask { id = "t_merdiven", kind = TaskKind.Place, title = L.N("Merdiveni sağlamlaştır"), cost = 4, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "t_merdiven", kind = TaskKind.Place, title = L.N("Merdiveni sağlamlaştır"), cost = 15, speaker = L.N("Kara Pati"),
                         line = L.N("Bu kule cadının gözlemeviymiş! Merdivenler gıcırdıyor ama artık sağlam.") },
-                    new StoryTask { id = "t_kitap", kind = TaskKind.Touch, title = L.N("Kitaplığı düzenle"), cost = 4, speaker = L.N("Profesör Uğultu"),
+                    new StoryTask { id = "t_kitap", kind = TaskKind.Touch, title = L.N("Kitaplığı düzenle"), cost = 16, speaker = L.N("Profesör Uğultu"),
                         line = L.N("Şu kitaba bak: 'Kediler ve Kıskançlık'. Altı çizili satır: 'Unutulduğunu sanan kedi, gölgeye dönüşür.'") },
-                    new StoryTask { id = "t_harita", kind = TaskKind.Trace, title = L.N("Yıldız haritasını as"), cost = 5, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "t_harita", kind = TaskKind.Trace, title = L.N("Yıldız haritasını as"), cost = 18, speaker = L.N("Kara Pati"),
                         line = L.N("Haritadaki yıldızlar bir kedi şeklinde dizilmiş... Gölge'nin takımyıldızı!") },
-                    new StoryTask { id = "t_teleskop", kind = TaskKind.Turn, title = L.N("Teleskobu onar"), cost = 5, speaker = L.N("Leydi Ürperti"),
+                    new StoryTask { id = "t_teleskop", kind = TaskKind.Turn, title = L.N("Teleskobu onar"), cost = 19, speaker = L.N("Leydi Ürperti"),
                         line = L.N("Kepenk aralığından aya baktım tatlım: koca bir aynaymış! İçindeki kafeste Cadı Hanım var!") },
-                    new StoryTask { id = "t_kure", kind = TaskKind.Rub, title = L.N("Kristal küreyi parlat"), cost = 5, speaker = L.N("Sis Teyze"),
+                    new StoryTask { id = "t_kure", kind = TaskKind.Rub, title = L.N("Kristal küreyi parlat"), cost = 19, speaker = L.N("Sis Teyze"),
                         line = L.N("Kürede Gölge görünüyor canım. Kızgın değil... sadece çok, çok yalnız.") },
-                    new StoryTask { id = "t_kazan", kind = TaskKind.Touch, title = L.N("Kule kazanını yak"), cost = 5, speaker = L.N("Minik Boo"),
+                    new StoryTask { id = "t_kazan", kind = TaskKind.Touch, title = L.N("Kule kazanını yak"), cost = 20, speaker = L.N("Minik Boo"),
                         line = L.N("Kazan mor fokurduyor! Geçit iksiri neredeyse hazır, son bir adım kaldı.") },
-                    new StoryTask { id = "t_pencere", title = L.N("Ay penceresini aç"), cost = 6, speaker = L.N("Kaptan Pus"),
+                    new StoryTask { id = "t_pencere", title = L.N("Ay penceresini aç"), cost = 21, speaker = L.N("Kaptan Pus"),
                         line = L.N("Ay ışığı içeri doldu! Pusulam ilk kez titremiyor: tam yerdeki daireyi gösteriyor!") },
-                    new StoryTask { id = "t_gecit", kind = TaskKind.Trace, title = L.N("Geçit dairesini çiz"), cost = 6, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "t_gecit", kind = TaskKind.Trace, title = L.N("Geçit dairesini çiz"), cost = 22, speaker = L.N("Kara Pati"),
                         line = L.N("Daireyi pati izimle mühürledim. Anahtar kedideymiş, hatırladın mı? Hep bendeymiş.") },
                 }
             },
@@ -563,21 +568,21 @@ namespace KaraPati
                 endLine = L.N("Kafes açıldı! Cadı Hanım, Gölge ve Kara Pati birlikte geçitten süzüldü... ve dükkânın sıcak ışığına geri döndüler."),
                 tasks = new[]
                 {
-                    new StoryTask { id = "d_kopru", kind = TaskKind.Place, title = L.N("Kristal köprüyü kur"), cost = 4, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "d_kopru", kind = TaskKind.Place, title = L.N("Kristal köprüyü kur"), cost = 18, speaker = L.N("Kara Pati"),
                         line = L.N("Burası Aynalar Diyarı... Her şey mor ve parlak. Köprüyü kristallerle tamamladım.") },
-                    new StoryTask { id = "d_fener", kind = TaskKind.Touch, title = L.N("Yıldız fenerlerini yak"), cost = 5, speaker = L.N("Sis Teyze"),
+                    new StoryTask { id = "d_fener", kind = TaskKind.Touch, title = L.N("Yıldız fenerlerini yak"), cost = 19, speaker = L.N("Sis Teyze"),
                         line = L.N("Fenerler yandı canım! Kasabadan aya bakınca ışığını görüyoruz, yalnız değilsin.") },
-                    new StoryTask { id = "d_ayna", kind = TaskKind.Place, title = L.N("Kırık aynaları onar"), cost = 5, speaker = L.N("Profesör Uğultu"),
+                    new StoryTask { id = "d_ayna", kind = TaskKind.Place, title = L.N("Kırık aynaları onar"), cost = 20, speaker = L.N("Profesör Uğultu"),
                         line = L.N("Aynalar onarılınca Gölge'nin anıları göründü: cadıyla oynadığı mutlu günler.") },
-                    new StoryTask { id = "d_yol", kind = TaskKind.Trace, title = L.N("Pati izli yolu takip et"), cost = 6, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "d_yol", kind = TaskKind.Trace, title = L.N("Pati izli yolu takip et"), cost = 21, speaker = L.N("Kara Pati"),
                         line = L.N("İzler bir tahta çıkıyor. Tahtta Gölge oturuyor. Dev ama... ürkek bakıyor.") },
-                    new StoryTask { id = "d_yastik", kind = TaskKind.Place, title = L.N("Gölge için yastık bırak"), cost = 6, speaker = L.N("Gölge"),
+                    new StoryTask { id = "d_yastik", kind = TaskKind.Place, title = L.N("Gölge için yastık bırak"), cost = 22, speaker = L.N("Gölge"),
                         line = L.N("Bu yastık... benim eski yastığım mı? Cadı onu saklamış mı? Mrr...") },
-                    new StoryTask { id = "d_yumak", happy = true, kind = TaskKind.Touch, title = L.N("Gölge'yle yumak oyna"), cost = 6, speaker = L.N("Gölge"),
+                    new StoryTask { id = "d_yumak", happy = true, kind = TaskKind.Touch, title = L.N("Gölge'yle yumak oyna"), cost = 23, speaker = L.N("Gölge"),
                         line = L.N("Hah! Yakaladım! Uzun zamandır kimse benimle oynamamıştı, küçük kara kedi.") },
-                    new StoryTask { id = "d_kafes", kind = TaskKind.Turn, title = L.N("Kafesin kilidini aç"), cost = 7, speaker = L.N("Cadı Hanım"),
+                    new StoryTask { id = "d_kafes", kind = TaskKind.Turn, title = L.N("Kafesin kilidini aç"), cost = 23, speaker = L.N("Cadı Hanım"),
                         line = L.N("Kara Pati! Beni buldun! Gölge'yi de yumuşatmışsın, ah benim akıllı kedim.") },
-                    new StoryTask { id = "d_eve", title = L.N("Herkesle eve dön"), cost = 8, speaker = L.N("Gölge"),
+                    new StoryTask { id = "d_eve", title = L.N("Herkesle eve dön"), cost = 24, speaker = L.N("Gölge"),
                         line = L.N("Ben de gelebilir miyim? Söz, artık aynalara saklanmak yok. Sadece... bir yastık lazım.") },
                 }
             },
@@ -588,22 +593,22 @@ namespace KaraPati
                 endSpeaker = L.N("Gölge"), endLine = L.N("Bu sisin kokusunu tanıyorum. Unutulduğunu sanan birinin kokusu bu."),
                 tasks = new[]
                 {
-                    new StoryTask { id = "l_tabela", kind = TaskKind.Turn, title = L.N("Liman tabelasını düzelt"), cost = 5, speaker = L.N("Kaptan Pus"),
+                    new StoryTask { id = "l_tabela", kind = TaskKind.Turn, title = L.N("Liman tabelasını düzelt"), cost = 19, speaker = L.N("Kaptan Pus"),
                         line = L.N("Ok denizi gösteriyor. Fener Adası! Adını yüz yıldır duymadım.") },
-                    new StoryTask { id = "l_fener", kind = TaskKind.Touch, title = L.N("İskele fenerlerini yak"), cost = 5, speaker = L.N("Sis Teyze"),
+                    new StoryTask { id = "l_fener", kind = TaskKind.Touch, title = L.N("İskele fenerlerini yak"), cost = 20, speaker = L.N("Sis Teyze"),
                         line = L.N("Bu sis ışıktan kaçmıyor canım. Işığa sokuluyor.") },
-                    new StoryTask { id = "l_postane", kind = TaskKind.Find, title = L.N("Postanede kayıp mektupları bul"), cost = 6, speaker = L.N("Pilot Kartal"),
+                    new StoryTask { id = "l_postane", kind = TaskKind.Find, title = L.N("Postanede kayıp mektupları bul"), cost = 21, speaker = L.N("Pilot Kartal"),
                         line = L.N("Bu mektuplar yeni gelmişti! Siste yanlış bacaya atmışım, üçü de bir yana saçılmış!") },
-                    new StoryTask { id = "l_mektup", kind = TaskKind.Place, title = L.N("Mektupları sıraya diz"), cost = 6, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "l_mektup", kind = TaskKind.Place, title = L.N("Mektupları sıraya diz"), cost = 22, speaker = L.N("Kara Pati"),
                         line = L.N("'Işığını gördüm. Cevap bekledim. Demek beni unuttun. -F.' Kim bu F.?") },
-                    new StoryTask { id = "l_cam", kind = TaskKind.Rub, title = L.N("Postane camının buğusunu sil"), cost = 6, speaker = L.N("Cadı Hanım"),
+                    new StoryTask { id = "l_cam", kind = TaskKind.Rub, title = L.N("Postane camının buğusunu sil"), cost = 23, speaker = L.N("Cadı Hanım"),
                         line = L.N("O karanlık kule... Feri'nin feneri. En eski dostum.") },
-                    new StoryTask { id = "l_ag", happy = true, kind = TaskKind.Trace, title = L.N("Dolaşmış ağı çöz"), cost = 7, speaker = L.N("Gölge"),
+                    new StoryTask { id = "l_ag", happy = true, kind = TaskKind.Trace, title = L.N("Dolaşmış ağı çöz"), cost = 24, speaker = L.N("Gölge"),
                         line = L.N("Sis Cadı Hanım'ı geri itiyor, bizi itmiyor. Biz gideriz.") },
-                    new StoryTask { id = "l_tekne", kind = TaskKind.Place, title = L.N("Tekneyi hazırla"), cost = 7, speaker = L.N("Usta Kedi"),
+                    new StoryTask { id = "l_tekne", kind = TaskKind.Place, title = L.N("Tekneyi hazırla"), cost = 25, speaker = L.N("Usta Kedi"),
                         line = L.N("İksirleri masadan yolladım. Dükkân bende, gözünüz arkada kalmasın."),
                         booLine = L.N("İksirleri masadan ben taşıdım, hiç dökmedim! Dükkâna biz hayaletler bakarız.") },
-                    new StoryTask { id = "l_halat", title = L.N("Halatı çöz, denize açıl"), cost = 8, beat = 1.8f, speaker = L.N("Kaptan Pus"),
+                    new StoryTask { id = "l_halat", title = L.N("Halatı çöz, denize açıl"), cost = 26, beat = 1.8f, speaker = L.N("Kaptan Pus"),
                         line = L.N("Yüz yıl sonra yeniden denizdeyim. Ahoy!") },
                 }
             },
@@ -613,22 +618,22 @@ namespace KaraPati
                 endLine = L.N("Fenerin kapısını yosun sarmış. İçeriden ne ışık geliyor ne ses. Gölge, yanımda kal."),
                 tasks = new[]
                 {
-                    new StoryTask { id = "y_baglama", kind = TaskKind.Trace, title = L.N("Tekneyi kıyıya bağla"), cost = 5, speaker = L.N("Kaptan Pus"),
+                    new StoryTask { id = "y_baglama", kind = TaskKind.Trace, title = L.N("Tekneyi kıyıya bağla"), cost = 20, speaker = L.N("Kaptan Pus"),
                         line = L.N("Bu gövdeyi nerede görsem tanırım... Gümüş Martı!") },
-                    new StoryTask { id = "y_yelken", kind = TaskKind.Place, title = L.N("Yırtık yelkeni yama"), cost = 6, speaker = L.N("Usta Kedi"),
+                    new StoryTask { id = "y_yelken", kind = TaskKind.Place, title = L.N("Yırtık yelkeni yama"), cost = 21, speaker = L.N("Usta Kedi"),
                         line = L.N("Kartal'la masadan yumak ve kumaş yolladım. Sağlam dikin."),
                         booLine = L.N("Kumaşla yumağı Kartal'a ben verdim! Sağlam dikin, olur mu?") },
-                    new StoryTask { id = "y_pusula", kind = TaskKind.Turn, title = L.N("Pusulayı ayarla"), cost = 6, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "y_pusula", kind = TaskKind.Turn, title = L.N("Pusulayı ayarla"), cost = 23, speaker = L.N("Kara Pati"),
                         line = L.N("İbre hep fenere dönüyor. Gemi de oraya gidiyormuş.") },
-                    new StoryTask { id = "y_defter", kind = TaskKind.Touch, title = L.N("Seyir defterini oku"), cost = 7, speaker = L.N("Kaptan Pus"),
+                    new StoryTask { id = "y_defter", kind = TaskKind.Touch, title = L.N("Seyir defterini oku"), cost = 24, speaker = L.N("Kaptan Pus"),
                         line = L.N("Bu benim yazım: 'Fener söndü, hiçbir şey göremiyoruz.' Sis o geceyi bana unutturmuş!") },
-                    new StoryTask { id = "y_durbun", kind = TaskKind.Rub, title = L.N("Geminin dürbününü sil"), cost = 7, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "y_durbun", kind = TaskKind.Rub, title = L.N("Geminin dürbününü sil"), cost = 24, speaker = L.N("Kara Pati"),
                         line = L.N("Fenerin balkonunda biri var. Bize bakıyor!") },
-                    new StoryTask { id = "y_duduk", title = L.N("Düdükle tayfayı çağır"), cost = 7, beat = 1f, speaker = L.N("Kaptan Pus"),
+                    new StoryTask { id = "y_duduk", title = L.N("Düdükle tayfayı çağır"), cost = 25, beat = 1f, speaker = L.N("Kaptan Pus"),
                         line = L.N("Tayfam! Yüz yıl beni burada mı beklediniz?") },
-                    new StoryTask { id = "y_sandik", kind = TaskKind.Touch, title = L.N("Posta sandığını aç"), cost = 8, speaker = L.N("Gölge"),
+                    new StoryTask { id = "y_sandik", kind = TaskKind.Touch, title = L.N("Posta sandığını aç"), cost = 26, speaker = L.N("Gölge"),
                         line = L.N("Cadı Hanım'ın mektubu. Yollamış... ama varmamış.") },
-                    new StoryTask { id = "y_taslar", kind = TaskKind.Trace, title = L.N("Taşları izleyip fenere geç"), cost = 8, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "y_taslar", kind = TaskKind.Trace, title = L.N("Taşları izleyip fenere geç"), cost = 27, speaker = L.N("Kara Pati"),
                         line = L.N("İkisi de unutmamış. Bunu ona biz götüreceğiz.") },
                 }
             },
@@ -639,23 +644,23 @@ namespace KaraPati
                 endSpeaker = "", endLine = L.N("Işık sisi ikiye ayırdı. Cadı Hanım'ın teknesi yanaştı ve iki eski dost sarıldı. Gümüş Martı'nın tayfası da kaptanına kavuştu."),
                 tasks = new[]
                 {
-                    new StoryTask { id = "f_yosun", kind = TaskKind.Rub, title = L.N("Kapıdaki yosunu sil"), cost = 5, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "f_yosun", kind = TaskKind.Rub, title = L.N("Kapıdaki yosunu sil"), cost = 21, speaker = L.N("Kara Pati"),
                         line = L.N("Altında bir yazı: 'Işığım, dostumun ışığı yandıkça yanar.'") },
-                    new StoryTask { id = "f_basamak", kind = TaskKind.Place, title = L.N("Merdivenin basamaklarını tak"), cost = 6, beat = 0.7f, speaker = L.N("Gölge"),
+                    new StoryTask { id = "f_basamak", kind = TaskKind.Place, title = L.N("Merdivenin basamaklarını tak"), cost = 23, beat = 0.7f, speaker = L.N("Gölge"),
                         line = L.N("Yukarıda biri ağlıyor. Sessiz ağlamayı bilirim.") },
-                    new StoryTask { id = "f_perde", kind = TaskKind.Trace, title = L.N("Odanın perdesini aç"), cost = 7, speaker = L.N("Feri Hanım"),
+                    new StoryTask { id = "f_perde", kind = TaskKind.Trace, title = L.N("Odanın perdesini aç"), cost = 24, speaker = L.N("Feri Hanım"),
                         line = L.N("Kapatın... O ışığa artık kimse bakmıyor ki.") },
-                    new StoryTask { id = "f_foto", kind = TaskKind.Place, title = L.N("İki yarım fotoğrafı birleştir"), cost = 7, speaker = L.N("Feri Hanım"),
+                    new StoryTask { id = "f_foto", kind = TaskKind.Place, title = L.N("İki yarım fotoğrafı birleştir"), cost = 25, speaker = L.N("Feri Hanım"),
                         line = L.N("Öteki yarısı... Bunu saklamış mı?") },
-                    new StoryTask { id = "f_mektup", happy = true, title = L.N("Mektubu Feri Hanım'a ver"), cost = 8, beat = 1f, speaker = L.N("Gölge"),
+                    new StoryTask { id = "f_mektup", happy = true, title = L.N("Mektubu Feri Hanım'a ver"), cost = 26, beat = 1f, speaker = L.N("Gölge"),
                         lead = L.N("Mektupta şu yazıyor: 'Lambaları fırtına söndürdü Feri. Ben hâlâ buradayım.'"),
                         line = L.N("Ben de unutuldum sanmıştım. Meğer beni arıyorlarmış.") },
-                    new StoryTask { id = "f_lamba", kind = TaskKind.Find, title = L.N("Lambanın parçalarını bul"), cost = 8, speaker = L.N("Feri Hanım"),
+                    new StoryTask { id = "f_lamba", kind = TaskKind.Find, title = L.N("Lambanın parçalarını bul"), cost = 26, speaker = L.N("Feri Hanım"),
                         line = L.N("Hepsi duruyormuş. Demek içimden hiç vazgeçmemişim.") },
-                    new StoryTask { id = "f_yak", kind = TaskKind.Touch, title = L.N("Büyük feneri yak"), cost = 8, speaker = L.N("Usta Kedi"),
+                    new StoryTask { id = "f_yak", kind = TaskKind.Touch, title = L.N("Büyük feneri yak"), cost = 27, speaker = L.N("Usta Kedi"),
                         line = L.N("Dükkânın bütün ışıklarını yaktım. Oradan görünüyor mu?"),
                         booLine = L.N("Dükkânın bütün ışıklarını biz yaktık! Oradan görünüyor mu?") },
-                    new StoryTask { id = "f_isik", kind = TaskKind.Turn, title = L.N("Işığı limana çevir"), cost = 9, beat = 2.2f, speaker = L.N("Cadı Hanım"),
+                    new StoryTask { id = "f_isik", kind = TaskKind.Turn, title = L.N("Işığı limana çevir"), cost = 28, beat = 2.2f, speaker = L.N("Cadı Hanım"),
                         line = L.N("Feri! Bekle, geliyorum!") },
                 }
             },
@@ -666,22 +671,22 @@ namespace KaraPati
                 endSpeaker = L.N("Profesör Uğultu"), endLine = L.N("Cevabın yarısı bu kâğıtta. Öteki yarısı eski okulun göletinde. Gece yarısı gidin."),
                 tasks = new[]
                 {
-                    new StoryTask { id = "u_lamba", kind = TaskKind.Touch, title = L.N("Okuma lambalarını yak"), cost = 6, speaker = L.N("Baykuş Kütüphaneci"),
+                    new StoryTask { id = "u_lamba", kind = TaskKind.Touch, title = L.N("Okuma lambalarını yak"), cost = 22, speaker = L.N("Baykuş Kütüphaneci"),
                         line = L.N("Hu-hu. Yavaş yakın, kitaplar uyuyor. Büyü kayıtları arkadaki dolapta.") },
-                    new StoryTask { id = "u_kitap", kind = TaskKind.Place, title = L.N("Gecikmiş kitapları geri ver"), cost = 6, speaker = L.N("Cadı Hanım"),
+                    new StoryTask { id = "u_kitap", kind = TaskKind.Place, title = L.N("Gecikmiş kitapları geri ver"), cost = 24, speaker = L.N("Cadı Hanım"),
                         line = L.N("Yüz yıl üç gün gecikmiş! Baykuş, ceza yerine kurabiye olur mu?") },
-                    new StoryTask { id = "u_dolap", kind = TaskKind.Turn, title = L.N("Kayıt dolabını aç"), cost = 7, speaker = L.N("Profesör Uğultu"),
+                    new StoryTask { id = "u_dolap", kind = TaskKind.Turn, title = L.N("Kayıt dolabını aç"), cost = 25, speaker = L.N("Profesör Uğultu"),
                         line = L.N("Yapılan her büyü bu deftere yazılır. Cevabı biliyorum ama söylersem ders olmaz!") },
-                    new StoryTask { id = "u_parca", kind = TaskKind.Find, title = L.N("Yırtık sayfanın parçalarını bul"), cost = 7, speaker = L.N("Ejderha Yavrusu"),
+                    new StoryTask { id = "u_parca", kind = TaskKind.Find, title = L.N("Yırtık sayfanın parçalarını bul"), cost = 26, speaker = L.N("Ejderha Yavrusu"),
                         line = L.N("*hık* Yanlışlıkla yaktım, sonra korkup sakladım. Baykuş'a söylemeyin!") },
-                    new StoryTask { id = "u_dikis", kind = TaskKind.Trace, title = L.N("Sayfayı altın iplikle dik"), cost = 7, speaker = L.N("Usta Kedi"),
+                    new StoryTask { id = "u_dikis", kind = TaskKind.Trace, title = L.N("Sayfayı altın iplikle dik"), cost = 27, speaker = L.N("Usta Kedi"),
                         line = L.N("Altın ipliği masadan yolladım. Küçük dikin, yazının üstüne gelmesin."),
                         booLine = L.N("Altın ipliği ben seçtim, en parlağı o! Küçük dikin, olur mu?") },
-                    new StoryTask { id = "u_is", kind = TaskKind.Rub, title = L.N("Satırdaki isi sil"), cost = 7, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "u_is", kind = TaskKind.Rub, title = L.N("Satırdaki isi sil"), cost = 28, speaker = L.N("Kara Pati"),
                         line = L.N("'Feri... kurbağa... prens... gece yarısı.' Demek doğruymuş, onu Feri Hanım çevirmiş!") },
-                    new StoryTask { id = "u_prens", title = L.N("Satırı Prens'e göster"), cost = 8, beat = 0.9f, speaker = L.N("Kurbağa Prens"),
+                    new StoryTask { id = "u_prens", title = L.N("Satırı Prens'e göster"), cost = 29, beat = 0.9f, speaker = L.N("Kurbağa Prens"),
                         line = L.N("Vırak! İşte orada: 'prens'! Ben size demedim mi?") },
-                    new StoryTask { id = "u_harita", kind = TaskKind.Place, title = L.N("Kitap ayraçlarını birleştir"), cost = 8, speaker = L.N("Cadı Hanım"),
+                    new StoryTask { id = "u_harita", kind = TaskKind.Place, title = L.N("Kitap ayraçlarını birleştir"), cost = 29, speaker = L.N("Cadı Hanım"),
                         line = L.N("Ayraçlarım harita parçasıymış! Eski okulun göleti... Kaşlarımı orada yakmıştım.") },
                 }
             },
@@ -692,22 +697,22 @@ namespace KaraPati
                 endLine = L.N("Sırayı ters okumuşum! Feri Hanım prensi kurbağa yapmamış. Kurbağayı bir geceliğine prens yapmış!"),
                 tasks = new[]
                 {
-                    new StoryTask { id = "g_saz", kind = TaskKind.Trace, title = L.N("Sazların arasından yol aç"), cost = 6, speaker = L.N("Gölge"),
+                    new StoryTask { id = "g_saz", kind = TaskKind.Trace, title = L.N("Sazların arasından yol aç"), cost = 23, speaker = L.N("Gölge"),
                         line = L.N("Karanlıkta iyi görürüm, önden giderim. Bakın: küçük, ıslak, zıplayan izler.") },
-                    new StoryTask { id = "g_nilufer", kind = TaskKind.Touch, title = L.N("Nilüferleri uyandır"), cost = 7, speaker = L.N("Kurbağa Prens"),
+                    new StoryTask { id = "g_nilufer", kind = TaskKind.Touch, title = L.N("Nilüferleri uyandır"), cost = 25, speaker = L.N("Kurbağa Prens"),
                         line = L.N("Vırak! Burayı hep rüyamda görüyorum. Sarayımın bahçesi olmalı!") },
-                    new StoryTask { id = "g_tas", kind = TaskKind.Rub, title = L.N("Okul taşındaki yosunu sil"), cost = 7, speaker = L.N("Profesör Uğultu"),
+                    new StoryTask { id = "g_tas", kind = TaskKind.Rub, title = L.N("Okul taşındaki yosunu sil"), cost = 26, speaker = L.N("Profesör Uğultu"),
                         line = L.N("Burada ders verirdim. En ön sırada her gün aynı küçük kurbağa otururdu.") },
-                    new StoryTask { id = "g_koro", kind = TaskKind.Melody, title = L.N("Kurbağa korosuna eşlik et"), cost = 7, beat = 0.4f, speaker = L.N("Feri Hanım"),
+                    new StoryTask { id = "g_koro", kind = TaskKind.Melody, title = L.N("Kurbağa korosuna eşlik et"), cost = 27, beat = 0.4f, speaker = L.N("Feri Hanım"),
                         line = L.N("Bu ezgi balonun valsiydi! Kurbağalar bunu nereden biliyor?") },
-                    new StoryTask { id = "g_malzeme", kind = TaskKind.Place, title = L.N("İksiri hazırla"), cost = 8, speaker = L.N("Usta Kedi"),
+                    new StoryTask { id = "g_malzeme", kind = TaskKind.Place, title = L.N("İksiri hazırla"), cost = 28, speaker = L.N("Usta Kedi"),
                         line = L.N("Ay damlası, yıldız tozu ve kedi otu yolladım. Kedi otunu Gölge'den saklayın!"),
                         booLine = L.N("Malzemeleri ben paketledim! Kedi otunu Gölge'ye göstermeyin.") },
-                    new StoryTask { id = "g_kazan", kind = TaskKind.Turn, title = L.N("İksiri karıştır"), cost = 8, speaker = L.N("Cadı Hanım"),
+                    new StoryTask { id = "g_kazan", kind = TaskKind.Turn, title = L.N("İksiri karıştır"), cost = 29, speaker = L.N("Cadı Hanım"),
                         line = L.N("Yavaş karıştırın! Ben burada hızlı karıştırmıştım, kaşlarım gitmişti.") },
-                    new StoryTask { id = "g_damla", kind = TaskKind.Touch, title = L.N("Prens'e üç damla serp"), cost = 8, beat = 1.5f, speaker = L.N("Kurbağa Prens"),
+                    new StoryTask { id = "g_damla", kind = TaskKind.Touch, title = L.N("Prens'e üç damla serp"), cost = 30, beat = 1.5f, speaker = L.N("Kurbağa Prens"),
                         line = L.N("Oldum mu? Yeniden prens oldum mu? ...Vırak. Olmadım.") },
-                    new StoryTask { id = "g_ev", title = L.N("Yaprak evin kapısını aç"), cost = 9, beat = 0.8f, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "g_ev", title = L.N("Yaprak evin kapısını aç"), cost = 32, beat = 0.8f, speaker = L.N("Kara Pati"),
                         line = L.N("Bu küçücük evin kapısında 'Vırak' yazıyor. Sen yüz yıldır hep adını söylüyormuşsun!") },
                 }
             },
@@ -719,24 +724,24 @@ namespace KaraPati
                 endLine = L.N("Saat on ikiyi geçti ve bu gece kimse kaçmadı. Büyüye hiç gerek yokmuş!"),
                 tasks = new[]
                 {
-                    new StoryTask { id = "s_mum", kind = TaskKind.Place, title = L.N("Avizeye mumları tak"), cost = 7, speaker = L.N("Usta Kedi"),
+                    new StoryTask { id = "s_mum", kind = TaskKind.Place, title = L.N("Avizeye mumları tak"), cost = 24, speaker = L.N("Usta Kedi"),
                         line = L.N("Sihirli mumları masadan yolladım. Sakın üflemeyin, alınıyorlar."),
                         booLine = L.N("Sihirli mumları ben paketledim! Hiç üflemedim, söz.") },
-                    new StoryTask { id = "s_avize", kind = TaskKind.Touch, title = L.N("Avizeyi yak"), cost = 7, speaker = L.N("Ejderha Yavrusu"),
+                    new StoryTask { id = "s_avize", kind = TaskKind.Touch, title = L.N("Avizeyi yak"), cost = 26, speaker = L.N("Ejderha Yavrusu"),
                         line = L.N("*hık* Yaktım! Bu sefer bilerek!") },
-                    new StoryTask { id = "s_saat", kind = TaskKind.Turn, title = L.N("Duran saati kur"), cost = 8, beat = 0.6f, speaker = L.N("Yarasa Kontes"),
+                    new StoryTask { id = "s_saat", kind = TaskKind.Turn, title = L.N("Duran saati kur"), cost = 28, beat = 0.6f, speaker = L.N("Yarasa Kontes"),
                         line = L.N("O gece tam on ikide durdu. Prensimiz de pabucunu bırakıp zıplayarak kaçtı.") },
-                    new StoryTask { id = "s_vestiyer", kind = TaskKind.Find, title = L.N("Vestiyerde kalan eşyaları bul"), cost = 8, speaker = L.N("Gölge"),
+                    new StoryTask { id = "s_vestiyer", kind = TaskKind.Find, title = L.N("Vestiyerde kalan eşyaları bul"), cost = 29, speaker = L.N("Gölge"),
                         lead = L.N("Ben de kendimi gölge sanmıştım. Kediymişim. Üzülme, böylesi daha iyi."),
                         line = L.N("Bu vestiyerde çok uyudum. Baloya gelenlerin eşyası hep burada kaldı.") },
-                    new StoryTask { id = "s_foto", kind = TaskKind.Rub, title = L.N("Balo resminin tozunu sil"), cost = 8, speaker = L.N("Kara Pati"),
+                    new StoryTask { id = "s_foto", kind = TaskKind.Rub, title = L.N("Balo resminin tozunu sil"), cost = 29, speaker = L.N("Kara Pati"),
                         line = L.N("Genç bir bey dans ediyor. Ama gölgesine bakın: kocaman bir kurbağa! Herkes biliyormuş!") },
-                    new StoryTask { id = "s_oy", kind = TaskKind.Trace, title = L.N("Oy sandığının kurdelesini çöz"), cost = 8, beat = 0.4f, speaker = L.N("Profesör Uğultu"),
+                    new StoryTask { id = "s_oy", kind = TaskKind.Trace, title = L.N("Oy sandığının kurdelesini çöz"), cost = 30, beat = 0.4f, speaker = L.N("Profesör Uğultu"),
                         lead = L.N("Elbette biliyorduk! Sana boşuna mı Prens diyoruz? Senin de bildiğini sanmıştık."),
                         line = L.N("Oyları ben saymıştım: 'Balonun Prensi, göletin küçük kurbağası.' Hem de oy birliğiyle!") },
-                    new StoryTask { id = "s_tac", kind = TaskKind.Place, title = L.N("Küçük tacı başına tak"), cost = 9, speaker = L.N("Feri Hanım"),
+                    new StoryTask { id = "s_tac", kind = TaskKind.Place, title = L.N("Küçük tacı başına tak"), cost = 31, speaker = L.N("Feri Hanım"),
                         line = L.N("Ödülün buydu. Öyle hızlı kaçtın ki yüz yıldır kitabımın arasında bekliyor!") },
-                    new StoryTask { id = "s_vals", kind = TaskKind.Melody, title = L.N("Balonun valsini çal"), cost = 9, beat = 2.6f, speaker = L.N("Kurbağa Prens"),
+                    new StoryTask { id = "s_vals", kind = TaskKind.Melody, title = L.N("Balonun valsini çal"), cost = 33, beat = 2.6f, speaker = L.N("Kurbağa Prens"),
                         line = L.N("Yüz yıldır mırıldandığım ezgi bu! Kontes Hanım, bu dansı bana verir misiniz?") },
                 }
             },
@@ -937,7 +942,9 @@ namespace KaraPati
         public static float Level(long filledTicks)
         {
             if (filledTicks <= 0) return 0f;
-            double hours = TimeSpan.FromTicks(Math.Max(0, DateTime.UtcNow.Ticks - filledTicks)).TotalHours;
+            double hours = TimeSpan.FromTicks(DateTime.UtcNow.Ticks - filledTicks).TotalHours;
+            if (hours < -BowlHours) return 0f;   // filled while the clock was far ahead: not full for ever
+            hours = Math.Max(0, hours);
             return Mathf.Clamp01(1f - (float)(hours / BowlHours));
         }
     }
@@ -1171,7 +1178,10 @@ namespace KaraPati
 
         public const int MaxStorage = 12;
         public static int XpToNext(int level) => 30 + (level - 1) * 20;
-        public static int MaxEnergy(int level) => Mathf.Min(70, 50 + (level - 1) * 2);   // a full bar is about 1h40m of regen
+        /// <summary>From this level on a new level gets its own window (the Kara Kazan and the Game Room come with it); before, a line on the strip.</summary>
+        public const int NewsFrom = 5;
+
+        public static int MaxEnergy(int level) => Economy.MaxEnergy(level);
         public static int StorageSlots(int level) => Mathf.Min(MaxStorage, 3 + level);
         public static int GoldReward(int level) => 15 * level;
     }
@@ -1273,7 +1283,7 @@ namespace KaraPati
     {
         public static readonly TrList Names = new TrList(L.N("Kısa Gezinti"), L.N("Orman Turu"), L.N("Dolunay Seferi"));
         public static readonly int[] Minutes = { 30, 120, 480 };
-        public static readonly int[] Energy = { 5, 10, 20 };     // energy it costs to send the Master
+        public static readonly int[] Energy = { 0, 10, 20 };     // energy it costs to send the Master (the short trip is free)
         public static readonly int[] Items = { 3, 3, 4 };      // how many ingredients it brings back
         public static readonly int[] MinLevel = { 2, 3, 4 };
         public static readonly int[] MaxLevel = { 3, 4, 5 };

@@ -47,7 +47,7 @@ namespace KaraPati
 
             badge = UIKit.ImgArt("Badge", rt, ProcArt.Circle, Theme.Badge);
             badge.rectTransform.At(new Vector2(46f, -46f), new Vector2(40f, 40f));
-            badgeText = UIKit.TxtRaw("Lv", badge.transform, "1", 24, UIKit.Cream, TextAnchor.MiddleCenter, false);
+            badgeText = UIKit.TxtRaw("Lv", badge.transform, "1", 28, UIKit.Cream, TextAnchor.MiddleCenter, false);
             UIKit.Stretch(badgeText.rectTransform);
 
             bubble = UIKit.Img("Bubble", rt, ProcArt.Bubble, Color.white);
@@ -79,7 +79,7 @@ namespace KaraPati
             // a little paper tag under the pot (time left) and the cat house (kittens inside), the same in every theme
             potTag = UIKit.ImgArt("PotTag", rt, ProcArt.Rounded, new Color(1f, 0.97f, 0.9f), true);
             potTag.rectTransform.At(new Vector2(0f, -56f), new Vector2(66f, 36f));
-            potTimer = UIKit.TxtRaw("PotTimer", potTag.transform, "", 27, new Color(0.35f, 0.22f, 0.13f), TextAnchor.MiddleCenter, false);
+            potTimer = UIKit.TxtRaw("PotTimer", potTag.transform, "", 28, new Color(0.35f, 0.22f, 0.13f), TextAnchor.MiddleCenter, false);
             potTimer.font = UIKit.TitleFont;
             potTimer.horizontalOverflow = HorizontalWrapMode.Overflow;
             UIKit.Stretch(potTimer.rectTransform);
@@ -112,6 +112,7 @@ namespace KaraPati
             if (data == null) return;
             icon.sprite = ProcArt.Item(data.chain, data.level);
             icon.color = data.nap ? new Color(0.7f, 0.7f, 0.78f) : Color.white;
+            if (Chains.IsStation(data.chain) && !GameManager.I.PotLit) icon.color = new Color(0.55f, 0.52f, 0.58f);   // no fire yet
             reservedGlow.gameObject.SetActive(data.reserved);
             reservedHead.gameObject.SetActive(data.reserved);
             napCat.gameObject.SetActive(false); // the sleeping kitten itself sits on top now
@@ -292,7 +293,7 @@ namespace KaraPati
             Tween.Stop(Tween.Key(rt, "m"));
             Tween.Stop(Tween.Key(rt, "s"));
             rt.localScale = Vector3.one * 1.15f;
-            RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)rt.parent, e.position, e.pressEventCamera, out var lp);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)rt.parent, e.pressPosition, e.pressEventCamera, out var lp);   // where the finger went down: after a quick flick the item would trail behind it
             dragOffset = rt.anchoredPosition - lp;
         }
 

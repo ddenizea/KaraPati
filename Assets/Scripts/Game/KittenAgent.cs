@@ -34,6 +34,7 @@ namespace KaraPati
         public long trainUntil;       // a kitten in training with the Master (0 = not training)
         public string carryChain;     // Mini Apprentice: ingredient in its mouth
         public int carryLevel;
+        public int carryOwn;          // see ItemData.own
         Image carry;
 
         KittenChaos sys;

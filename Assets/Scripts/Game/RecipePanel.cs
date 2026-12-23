@@ -34,7 +34,7 @@ namespace KaraPati
             title.fontStyle = FontStyle.Bold;
             title.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(160f, -28f), new Vector2(600f, 70f));
             count = UIKit.Txt("Count", panel, "", 28, new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleLeft, false);
-            count.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(162f, -92f), new Vector2(720f, 40f));
+            count.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(162f, -84f), new Vector2(680f, 72f));
 
             var close = UIKit.Btn("Close", panel, "X", new Color(0.8f, 0.3f, 0.35f), Close, 44);
             ((RectTransform)close.transform).Anchor(new Vector2(1f, 1f), new Vector2(1f, 1f)).At(new Vector2(-24f, -24f), new Vector2(90f, 90f));
@@ -94,7 +94,7 @@ namespace KaraPati
                 var pot = UIKit.Img("Potion", rt, ProcArt.Item(Chains.Iksir, r.id), open ? Color.white : new Color(0.2f, 0.15f, 0.3f, 0.9f));
                 pot.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(14f, 0f), new Vector2(150f, 150f));
 
-                var name = UIKit.Txt("Name", rt, open ? r.Name : "???", 36, open ? UIKit.Cream : new Color(1f, 1f, 1f, 0.4f), TextAnchor.MiddleLeft, false);
+                var name = UIKit.Txt("Name", rt, open ? r.Name : "???", 36, open ? UIKit.Cream : new Color(1f, 1f, 1f, 0.85f), TextAnchor.MiddleLeft, false);
                 name.fontStyle = FontStyle.Bold;
                 name.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(180f, -12f), new Vector2(500f, 50f));
                 name.rectTransform.pivot = new Vector2(0f, 1f);
@@ -103,7 +103,7 @@ namespace KaraPati
                 {
                     var lk = UIKit.Img("Lock", rt, ProcArt.Lock, new Color(1f, 1f, 1f, 0.7f));
                     lk.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(59f, 0f), new Vector2(60f, 60f));
-                    var info = UIKit.Txt("Info", rt, r.Magic && !Recipes.MagicOpen ? L.F("{0}. seviyede Kara Kazan ile açılır", Generators.KaraKazanLevel) : L.F("{0}. bölümde açılır", r.chapter + 1), 30, new Color(1f, 1f, 1f, 0.5f), TextAnchor.MiddleLeft, false);
+                    var info = UIKit.Txt("Info", rt, r.Magic && !Recipes.MagicOpen ? L.F("{0}. seviyede Kara Kazan ile açılır", Generators.KaraKazanLevel) : L.F("{0}. bölümde açılır", r.chapter + 1), 30, new Color(1f, 1f, 1f, 0.85f), TextAnchor.MiddleLeft, false);
                     info.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(180f, -20f), new Vector2(600f, 50f));
                     info.rectTransform.pivot = new Vector2(0f, 0.5f);
                     continue;
@@ -116,7 +116,7 @@ namespace KaraPati
                 plus.rectTransform.pivot = new Vector2(0f, 0.5f);
                 Ingredient(rt, r.bChain, r.bLevel, 340f);
 
-                var time = UIKit.Txt("Time", rt, L.F("Süre: {0}", r.seconds >= 60 ? L.F("{0} dk", (r.seconds / 60f).ToString("0.#")) : L.F("{0} sn", r.seconds)), 26, new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleLeft, false);
+                var time = UIKit.Txt("Time", rt, L.F("Süre: {0}", r.seconds >= 60 ? L.F("{0} dk", (r.seconds / 60f).ToString("0.#")) : L.F("{0} sn", r.seconds)), 28, new Color(1f, 1f, 1f, 0.85f), TextAnchor.MiddleLeft, false);
                 time.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(470f, -2f), new Vector2(300f, 40f));
                 time.rectTransform.pivot = new Vector2(0f, 0.5f);
 
@@ -140,7 +140,7 @@ namespace KaraPati
                 gold.rectTransform.Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f)).At(new Vector2(-104f, -50f), new Vector2(90f, 44f));
                 var stamp = UIKit.Img("Stamp", rt, ProcArt.Stamp, Color.white);
                 stamp.rectTransform.Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f)).At(new Vector2(-66f, -50f), new Vector2(44f, 44f));
-                var st = UIKit.Txt("Stamps", rt, Recipes.PotionStamps.ToString(), 32, UIKit.Cream, TextAnchor.MiddleLeft, false);
+                var st = UIKit.Txt("Stamps", rt, r.Seals.ToString(), 32, UIKit.Cream, TextAnchor.MiddleLeft, false);
                 st.rectTransform.Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f)).At(new Vector2(-10f, -50f), new Vector2(50f, 44f));
             }
         }
@@ -154,8 +154,8 @@ namespace KaraPati
             var ic = UIKit.Img("Icon", bg.transform, ProcArt.Item(chain, level), Color.white);
             ic.rectTransform.sizeDelta = new Vector2(90f, 90f);
             var lv = UIKit.Img("Lv", bg.transform, ProcArt.Circle, new Color(0.14f, 0.09f, 0.2f, 0.95f));
-            lv.rectTransform.At(new Vector2(36f, -36f), new Vector2(36f, 36f));
-            var t = UIKit.Txt("N", lv.transform, level.ToString(), 22, UIKit.Cream, TextAnchor.MiddleCenter, false);
+            lv.rectTransform.At(new Vector2(35f, -35f), new Vector2(42f, 42f));
+            var t = UIKit.Txt("N", lv.transform, level.ToString(), 28, UIKit.Cream, TextAnchor.MiddleCenter, false);
             UIKit.Stretch(t.rectTransform);
         }
     }

@@ -6,15 +6,20 @@ namespace KaraPati
     /// <summary>
     /// First-time guide on the merge table. A bouncing paw points at what to do next:
     /// 1) tap the cauldron to make ingredients, 2) merge two equal items, 3) deliver an order, 4) try the alchemy pot.
-    /// Each step advances when the player actually does it. Can be skipped at any time.
+    /// Each step advances when the player actually does it, also when it was done before its turn. Can be skipped at any
+    /// time. A new game merges and delivers first (its table is laid out for that), and the pot waits until the fire is lit.
     /// </summary>
     public class Tutorial : MonoBehaviour
     {
         public const int Done = 99;
         const int LastStep = 4;
+        static readonly string[] order = { "spawn", "merge", "deliver", "pot" }, newOrder = { "merge", "deliver", "spawn", "pot" };
 
         public int Step { get; set; }
-        public bool Active => Step > 0 && Step < Done;
+        public bool Active => Step > 0 && Step < Done && !(Kind == "pot" && !GM.PotLit);
+        /// <summary>The basics are being taught (or are about to be): nothing else talks and no kitten comes. The pot lesson bothers nobody.</summary>
+        public bool Teaching => Step == 0 && GM.Ftue || Active && Kind != "pot";
+        string Kind => Step >= 1 && Step <= LastStep ? (GM.Ftue ? newOrder : order)[Step - 1] : "";
 
         GameManager GM => GameManager.I;
         RectTransform layer, paw, ring, bubble;
@@ -52,15 +57,15 @@ namespace KaraPati
 
             text = UIKit.Txt("Text", bubble, "", 30, new Color(0.25f, 0.15f, 0.3f), TextAnchor.MiddleLeft, false);
             text.raycastTarget = false;
-            UIKit.Stretch(text.rectTransform, 134f, 150f, 36f, 10f);
+            UIKit.Stretch(text.rectTransform, 134f, 150f, 40f, 8f);
             text.resizeTextForBestFit = true;
             text.resizeTextMinSize = 22;
             text.resizeTextMaxSize = 30;
             text.verticalOverflow = VerticalWrapMode.Truncate;
 
-            stepText = UIKit.Txt("Step", bubble, "", 25, new Color(0.55f, 0.4f, 0.55f), TextAnchor.UpperLeft, false);
+            stepText = UIKit.Txt("Step", bubble, "", 28, new Color(0.55f, 0.4f, 0.55f), TextAnchor.UpperLeft, false);
             stepText.raycastTarget = false;
-            stepText.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(134f, -8f), new Vector2(300f, 30f));
+            stepText.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(134f, -8f), new Vector2(300f, 34f));
             stepText.rectTransform.pivot = new Vector2(0f, 1f);
             stepText.rectTransform.anchoredPosition = new Vector2(134f, -8f);
 
@@ -81,32 +86,42 @@ namespace KaraPati
         // ---------------------------------------------------------------- one-off cat hints
         // "Drag the new Master to its cushion", "drag the Mini Apprentice to its toy": a paw slides from the cat to its place.
         KittenAgent hintCat;
+        bool hintTap;                    // no cat to drag: only "tap here"
+        public bool HintSkipped { get; private set; }
         RectTransform hintTarget;
         string hintMsg;
         System.Func<bool> hintDone;
 
         public void CatHint(KittenAgent cat, RectTransform target, string msg, System.Func<bool> done)
         {
-            hintCat = cat; hintTarget = target; hintMsg = msg; hintDone = done;
+            hintCat = cat; hintTarget = target; hintMsg = msg; hintDone = done; hintTap = false;
             t = 0f;
         }
 
-        bool HintActive
+        public void TapHint(RectTransform target, string msg, System.Func<bool> done)
+        {
+            CatHint(null, target, msg, done);
+            hintTap = true;
+        }
+
+        public bool HintActive
         {
             get
             {
-                if (!hintCat || !hintTarget || hintCat.IsGone || (hintDone != null && hintDone())) { hintCat = null; return false; }
+                if (!hintTarget) return false;
+                if ((!hintTap && (!hintCat || hintCat.IsGone)) || (hintDone != null && hintDone())) { hintTarget = null; return false; }
                 return true;
             }
         }
 
         public void Notify(string e)
         {
-            if (!Active) return;
-            bool ok = (Step == 1 && e == "spawn") || (Step == 2 && e == "merge") || (Step == 3 && e == "deliver") ||
-                      (Step == 4 && (e == "pot" || e == "recipes"));
-            if (!ok) return;
-            Step++;
+            if (Step <= 0 || Step >= Done) return;
+            GM.FirstTime("tut_" + (e == "recipes" ? "pot" : e));
+            int was = Step;
+            while (Step <= LastStep && GM.Seen("tut_" + Kind)) Step++;
+            if (Step == was) return;
+            if (GM.Ftue && was < LastStep && Step == LastStep) GM.Toast(L.T("Harika! Mühür kazandıkça dükkânı onarabilirsin."), UIKit.Orange, 4f);
             if (Step > LastStep)
             {
                 Step = Done;
@@ -118,7 +133,7 @@ namespace KaraPati
 
         void Skip()
         {
-            if (HintActive) { hintCat = null; return; }   // closes only the cat hint
+            if (HintActive) { hintTarget = null; HintSkipped = true; return; }   // closes only the cat hint
             Step = Done;
             GM.MarkDirty();
             GM.Toast(L.T("Rehber kapandı. İpuçları alttaki panelde."));
@@ -140,23 +155,23 @@ namespace KaraPati
             RectTransform target = null, dragFrom = null;
             string msg = "";
             var B = GM.Board;
-            if (hint) { dragFrom = hintCat.rt; target = hintTarget; msg = hintMsg; }
-            else switch (Step)
+            if (hint) { dragFrom = hintTap ? null : hintCat.rt; target = hintTarget; msg = hintMsg; }
+            else switch (Kind)
             {
-                case 1:
+                case "spawn":
                     if (B.FindFirst(d => d.chain == Chains.Kazan, out var k)) target = B.ViewRect(k);
                     msg = L.T("Bahçe Sepeti'ne dokun: kedi otu ve balık çıkar. Her dokunuş 1 enerji.");
                     break;
-                case 2:
+                case "merge":
                     if (B.FindPair(out var a, out var b)) { dragFrom = B.ViewRect(a); target = B.ViewRect(b); msg = L.T("Aynı iki malzemeyi üst üste sürükle, birleşsinler!"); }
                     else { if (B.FindFirst(d => d.chain == Chains.Kazan, out var k2)) target = B.ViewRect(k2); msg = L.T("Aynı iki malzeme lazım. Bahçe Sepeti'ne dokunmaya devam et."); }
                     break;
-                case 3:
+                case "deliver":
                     target = GM.Orders.ReadyGiveButton();
                     if (target) msg = L.T("Hayaletin istediği masada! 'Ver'e bas, altın ve Pati Mührü kazan.");
                     else { target = GM.Orders.FirstReqTile(); msg = L.T("Hayaletlerin istediklerini birleştirerek yap. Hazır olunca 'Ver' yeşil yanar."); }
                     break;
-                case 4:
+                case "pot":
                     if (B.FindFirst(d => Chains.IsStation(d.chain), out var p))
                     {
                         target = B.ViewRect(p);
@@ -167,7 +182,7 @@ namespace KaraPati
                                    : L.T("Bu mor Simya Kazanı. Seçip 'Tarifler'e bak: iki malzeme = bir iksir!");
                     break;
             }
-            stepText.text = hint ? L.T("İpucu") : L.F("Rehber {0}/{1}", Step, LastStep);
+            stepText.text = hint || (GM.Ftue && Step == LastStep) ? L.T("İpucu") : L.F("Rehber {0}/{1}", Step, GM.Ftue ? LastStep - 1 : LastStep);
             text.text = msg;
 
             if (!target) { paw.gameObject.SetActive(false); ring.gameObject.SetActive(false); PlaceBubble(new Vector2(0f, 2000f)); return; }

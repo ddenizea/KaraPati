@@ -18,7 +18,7 @@ namespace KaraPati
         public bool IsOpen => gameObject.activeSelf;
 
         static readonly Color Ink = new Color(0.32f, 0.2f, 0.12f);
-        static readonly Color Dim = new Color(0.32f, 0.2f, 0.12f, 0.6f);
+        static readonly Color Dim = new Color(0.32f, 0.2f, 0.12f, 0.88f);
 
         public void Build()
         {
@@ -98,7 +98,7 @@ namespace KaraPati
 
                 if (i >= cols.Length)
                 {
-                    var empty = UIKit.Txt("Empty", rt, L.T("Boş\n\n<size=26>Masadaki bir yavruyu\nKedi Evi'ne sürükle.</size>"), 40, Dim, TextAnchor.MiddleCenter, false);
+                    var empty = UIKit.Txt("Empty", rt, L.T("Boş\n\n<size=28>Masadaki bir yavruyu\nKedi Evi'ne sürükle.</size>"), 40, Dim, TextAnchor.MiddleCenter, false);
                     empty.fontStyle = FontStyle.Bold;
                     UIKit.Stretch(empty.rectTransform, 20f, 20f, 20f, 20f);
                     continue;
@@ -106,17 +106,17 @@ namespace KaraPati
 
                 int col = Mathf.Clamp(cols[i] - '0', 0, KittenColors.Count - 1);
                 var cat = UIKit.Img("Cat", rt, ProcArt.SideCat(1, 4, col), Color.white);
-                cat.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(0f, -120f), new Vector2(190f, 190f));
+                cat.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(0f, -110f), new Vector2(190f, 190f));
                 var name = UIKit.Txt("Name", rt, KittenColors.Name(col) + " Yavru", 32, Ink, TextAnchor.MiddleCenter, false);
                 name.fontStyle = FontStyle.Bold;
-                name.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(0f, -245f), new Vector2(390f, 46f));
+                name.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(0f, -232f), new Vector2(390f, 46f));
 
                 var adopt = UIKit.Btn("Adopt", rt, L.T("Sahiplendir  +3"), UIKit.Orange, () =>
                 {
                     GM.Cats.AdoptFromHouse(house, idx);
                     Fill();
                 }, 30);
-                ((RectTransform)adopt.transform).Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f)).At(new Vector2(0f, 120f), new Vector2(350f, 84f));
+                ((RectTransform)adopt.transform).Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f)).At(new Vector2(0f, 128f), new Vector2(370f, 100f));
 
                 var train = UIKit.Btn("Train", rt, L.T("Usta'ya Eğit"), trainWhy == null ? new Color(0.42f, 0.28f, 0.6f) : UIKit.Disabled, () =>
                 {
@@ -125,7 +125,7 @@ namespace KaraPati
                     GM.Cats.TrainFromHouse(house, idx);
                     Close();
                 }, 30);
-                ((RectTransform)train.transform).Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f)).At(new Vector2(0f, 24f), new Vector2(350f, 84f));
+                ((RectTransform)train.transform).Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f)).At(new Vector2(0f, 18f), new Vector2(370f, 100f));
             }
 
             bool full = cols.Length >= KittenChaos.HouseSlots;

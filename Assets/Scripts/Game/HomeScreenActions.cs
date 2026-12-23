@@ -67,8 +67,8 @@ namespace KaraPati
             if (def == null || GM.Stamps < task.cost) { GM.DoTask(idx); return; }   // DoTask also says how many seals are missing
             if (GM.StoryTalking) return;   // let the last task finish speaking
 
-            settings.gameObject.SetActive(false);
-            foreach (var b in roundButtons) b.SetActive(false);
+            GM.CloseSettings();
+            ShowRound(false);
             clueLayers[view].gameObject.SetActive(false);
             headerCg.alpha = bottomCg.alpha = 0.35f;
             tasksCg.alpha = 0f;
@@ -143,7 +143,7 @@ namespace KaraPati
             actionLayer.gameObject.SetActive(false);
             Destroy(actionLayer.gameObject);
             PutBack();
-            foreach (var b in roundButtons) b.SetActive(titleCards == 0);
+            ShowRound(titleCards == 0);
             foreach (var c in clueLayers) c.gameObject.SetActive(true);
             headerCg.alpha = bottomCg.alpha = tasksCg.alpha = 1f;
             headerCg.blocksRaycasts = bottomCg.blocksRaycasts = tasksCg.blocksRaycasts = true;

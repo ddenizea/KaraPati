@@ -224,6 +224,9 @@ namespace KaraPati
         // ------------------------------------------------------------------ flow
         public void Open()
         {
+            // clear of a camera hole, like the rest of the game
+            content.localScale = GM.Root.localScale;
+            content.anchoredPosition = GM.Root.anchoredPosition;
             Sfx.Play("page");
             gameObject.SetActive(true);
             transform.SetAsLastSibling();

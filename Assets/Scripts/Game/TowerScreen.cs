@@ -36,6 +36,7 @@ namespace KaraPati
         RectTransform foodBowl, waterBowl;
         Text moodText, foodText, waterText;
         Vector2 catHome = new Vector2(-170f, -205f);
+        public float CatHomeX => catHome.x;
         float careTick, catIdle;
 
         public RectTransform Floor(int i) => i >= 0 && i < floors.Length ? floors[i] : null;
@@ -52,7 +53,7 @@ namespace KaraPati
             title.rectTransform.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f)).At(Vector2.zero, new Vector2(700f, 70f));
 
             // scroll view: a masked window onto a tall column of floors
-            var view = UIKit.Section(root, "TowerView", 258f, 1782f);
+            var view = UIKit.Section(root, "TowerView", 258f, 1640f);
             var viewImg = view.gameObject.AddComponent<Image>();
             viewImg.color = new Color(0f, 0f, 0f, 0.001f);   // catches drags anywhere in the view
             view.gameObject.AddComponent<RectMask2D>();
@@ -86,18 +87,13 @@ namespace KaraPati
             friendsVisit.Init(this);
 
             // L.T("Süsle") button: opens the ornament shop / inventory for the floor in view
-            var btn = UIKit.Img("Decorate", root, ProcArt.Circle, new Color(0.1f, 0.07f, 0.15f, 0.9f));
-            btn.raycastTarget = true;
-            btn.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(0.5f, 0.5f)).At(new Vector2(110f, 120f), new Vector2(170f, 170f));
-            var ring = UIKit.Img("Ring", btn.transform, ProcArt.Circle, new Color(1f, 0.66f, 0.3f, 0.7f));
-            ring.rectTransform.sizeDelta = new Vector2(180f, 180f);
-            ring.transform.SetAsFirstSibling();
-            var ic = UIKit.Img("Icon", btn.transform, ProcArt.Brush, Color.white);
-            ic.rectTransform.At(new Vector2(0f, 14f), new Vector2(100f, 100f));
-            var lbl = UIKit.Txt("Label", btn.transform, L.T("Süsle"), 30, UIKit.Cream);
-            lbl.rectTransform.At(new Vector2(0f, -54f), new Vector2(170f, 40f));
-            var b = btn.gameObject.AddComponent<Button>();
-            b.onClick.AddListener(() => { Sfx.Play("click"); Deselect(); GM.OpenTowerDecor(FloorInView()); });
+            // in its own bar under the floors, never over them
+            var bar = UIKit.Section(root, "TowerBar", 1908f, 140f);
+            var b = UIKit.Btn("Decorate", bar, L.T("Süsle"), UIKit.Orange, () => { Deselect(); GM.OpenTowerDecor(FloorInView()); }, 46);
+            ((RectTransform)b.transform).At(Vector2.zero, new Vector2(520f, 120f));
+            var ic = UIKit.Img("Icon", b.transform, ProcArt.Brush, Color.white);
+            ic.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(40f, 2f), new Vector2(88f, 88f));
+            b.Label().rectTransform.offsetMin = new Vector2(110f, 4f);
         }
 
         RectTransform BuildFloor(int i)
@@ -142,7 +138,7 @@ namespace KaraPati
             friendLayers[i] = UIKit.Rect("Friends", f).At(Vector2.zero, new Vector2(FloorW, FloorH));
 
             // name plaque
-            var plaque = P("Plaque", f, ProcArt.Rounded, new Color(0.15f, 0.1f, 0.2f, 0.85f), new Vector2(i % 2 == 0 ? -300f : 300f, FloorH / 2f - 80f), new Vector2(360f, 64f), true);
+            var plaque = P("Plaque", f, ProcArt.Rounded, new Color(0.15f, 0.1f, 0.2f, 0.85f), new Vector2(i % 2 == 0 ? -290f : 290f, FloorH / 2f - 80f), new Vector2(390f, 64f), true);
             var name = UIKit.TxtRaw("Name", plaque.transform, L.F("{0}. Kat  •  {1}", i + 1, Tower.FloorNames[i]), 28, UIKit.Cream, TextAnchor.MiddleCenter, false);
             UIKit.Stretch(name.rectTransform);
 
@@ -152,16 +148,14 @@ namespace KaraPati
             dark.raycastTarget = true;
             P("Web", cover, ProcArt.Classic(Chains.Ag, 1), new Color(1f, 1f, 1f, 0.35f), new Vector2(-420f, 300f), new Vector2(170f, 170f));
             P("Web", cover, ProcArt.Classic(Chains.Ag, 1), new Color(1f, 1f, 1f, 0.25f), new Vector2(420f, 300f), new Vector2(150f, 150f));
-            P("Lock", cover, ProcArt.Lock, Color.white, new Vector2(0f, 120f), new Vector2(120f, 120f));
-            var lt = UIKit.TxtRaw("Name", cover, L.F("{0}. Kat: {1}", i + 1, Tower.FloorNames[i]), 40, UIKit.Cream);
-            lt.fontStyle = FontStyle.Bold;
-            lt.rectTransform.At(new Vector2(0f, 20f), new Vector2(900f, 60f));
-            lockTexts[i] = UIKit.TxtRaw("Hint", cover, "", 28, new Color(1f, 1f, 1f, 0.7f));
-            lockTexts[i].rectTransform.At(new Vector2(0f, -36f), new Vector2(900f, 44f));
+            P("Lock", cover, ProcArt.Lock, Color.white, new Vector2(0f, 90f), new Vector2(120f, 120f));
+            lockTexts[i] = UIKit.TxtRaw("Hint", cover, "", 32, UIKit.Cream);
+            lockTexts[i].rectTransform.At(new Vector2(0f, -16f), new Vector2(900f, 50f));
             int fi = i;
             unlockBtns[i] = UIKit.Btn("Unlock", cover, "", UIKit.Green, () => OnUnlock(fi), 36);
             ((RectTransform)unlockBtns[i].transform).At(new Vector2(0f, -130f), new Vector2(420f, 110f));
             lockedCovers[i] = cover.gameObject;
+            plaque.transform.SetAsLastSibling();   // a closed floor can be read too
             return f;
         }
 
@@ -232,13 +226,13 @@ namespace KaraPati
             waterBowl = MakeBowl(f, "Water", new Vector2(330f, floorY - 30f), new Color(0.45f, 0.7f, 1f), ProcArt.Water, out waterBowlFill, out waterText, FillWater);
 
             // happiness bar under the plaque
-            var panel = P("Mood", f, ProcArt.Rounded, new Color(0.12f, 0.08f, 0.18f, 0.85f), new Vector2(-250f, 175f), new Vector2(420f, 120f), true);
+            var panel = P("Mood", f, ProcArt.Rounded, new Color(0.12f, 0.08f, 0.18f, 0.85f), new Vector2(-240f, 175f), new Vector2(470f, 120f), true);
             P("Heart", panel.transform, ProcArt.Heart, Color.white, new Vector2(-160f, 14f), new Vector2(60f, 60f));
             var barBg = P("Bar", panel.transform, ProcArt.Rounded, new Color(0f, 0f, 0f, 0.4f), new Vector2(40f, 14f), new Vector2(300f, 30f), true);
             moodFill = UIKit.Img("Fill", barBg.transform, ProcArt.Rounded, new Color(1f, 0.45f, 0.6f), true);
             moodFill.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(Vector2.zero, new Vector2(300f, 30f));
-            moodText = UIKit.TxtRaw("Text", panel.transform, "", 24, UIKit.Cream, TextAnchor.MiddleCenter, false);
-            moodText.rectTransform.At(new Vector2(0f, -32f), new Vector2(400f, 36f));
+            moodText = UIKit.TxtRaw("Text", panel.transform, "", 28, UIKit.Cream, TextAnchor.MiddleCenter, false);
+            moodText.rectTransform.At(new Vector2(0f, -32f), new Vector2(460f, 38f));
             BuildUstaShelf(f);
         }
 
@@ -264,7 +258,7 @@ namespace KaraPati
             var b = ustaImg.gameObject.AddComponent<Button>();
             b.transition = Selectable.Transition.None;
             b.onClick.AddListener(TapUsta);
-            ustaLabel = UIKit.TxtRaw("Name", ustaShelf, "", 26, UIKit.Cream, TextAnchor.MiddleCenter, false);
+            ustaLabel = UIKit.TxtRaw("Name", ustaShelf, "", 28, UIKit.Cream, TextAnchor.MiddleCenter, false);
             ustaLabel.fontStyle = FontStyle.Bold;
             ustaLabel.rectTransform.At(ustaHome + new Vector2(0f, -56f), new Vector2(300f, 34f));
             ustaLabel.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.6f);
@@ -372,7 +366,7 @@ namespace KaraPati
             P("Bowl", root, ProcArt.Bowl, tint, new Vector2(0f, -4f), new Vector2(160f, 110f));
             bool water = content == ProcArt.Water;
             fill = P("Fill", root, content, Color.white, water ? new Vector2(0f, 3f) : new Vector2(0f, 22f), water ? new Vector2(112f, 26f) : new Vector2(120f, 70f));
-            label = UIKit.TxtRaw("Label", root, "", 24, UIKit.Cream, TextAnchor.MiddleCenter, true);
+            label = UIKit.TxtRaw("Label", root, "", 28, UIKit.Cream, TextAnchor.MiddleCenter, true);
             label.rectTransform.At(new Vector2(0f, -78f), new Vector2(200f, 34f));
             return root;
         }
@@ -575,7 +569,7 @@ namespace KaraPati
 
         void BuildToolbar()
         {
-            toolbar = UIKit.Rect("Toolbar", content).At(Vector2.zero, new Vector2(520f, 86f));
+            toolbar = UIKit.Rect("Toolbar", content).At(Vector2.zero, new Vector2(640f, 116f));
             toolbar.anchorMin = toolbar.anchorMax = new Vector2(0.5f, 0f);
             var bg = UIKit.Img("Bg", toolbar, ProcArt.Rounded, new Color(0.1f, 0.07f, 0.15f, 0.92f), true);
             UIKit.Stretch(bg.rectTransform);
@@ -584,8 +578,8 @@ namespace KaraPati
             for (int i = 0; i < labels.Length; i++)
             {
                 int k = i;
-                var b = UIKit.Btn(labels[i], toolbar, labels[i], colors[i], () => OnTool(k), 26);
-                ((RectTransform)b.transform).Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(8f + i * 128f, 0f), new Vector2(120f, 70f));
+                var b = UIKit.Btn(labels[i], toolbar, labels[i], colors[i], () => OnTool(k), 28);
+                ((RectTransform)b.transform).Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(8f + i * 157f, 0f), new Vector2(151f, 100f));
             }
             toolbar.gameObject.SetActive(false);
         }
@@ -611,7 +605,7 @@ namespace KaraPati
             if (!selected || !toolbar) return;
             var p = selected.data;
             float y = GroundH + p.floor * FloorH + FloorH / 2f + p.y + (p.y > FloorH / 2f - 220f ? -150f : 150f);
-            toolbar.anchoredPosition = new Vector2(Mathf.Clamp(p.x, -FloorW / 2f + 270f, FloorW / 2f - 270f), y);
+            toolbar.anchoredPosition = new Vector2(Mathf.Clamp(p.x, -FloorW / 2f + 330f, FloorW / 2f - 330f), y);
         }
 
         void OnTool(int k)
@@ -643,9 +637,6 @@ namespace KaraPati
                     break;
             }
         }
-
-        /// <summary>The tower is scrolled so far up that more than half of its roof is seen.</summary>
-        public bool RoofInView => ((RectTransform)scroll.transform).rect.height - content.anchoredPosition.y > GroundH + Tower.Floors * FloorH + RoofH * 0.5f;
 
         /// <summary>Scroll so floor i is in view.</summary>
         public void ScrollToFloor(int i, bool instant)

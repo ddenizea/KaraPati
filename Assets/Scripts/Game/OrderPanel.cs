@@ -44,6 +44,7 @@ namespace KaraPati
             public Text name, heartText;
             public RectTransform bubble;
             public RectTransform[] tiles = new RectTransform[MaxReqs];
+            public Image[] tileImgs = new Image[MaxReqs];
             public Image[] icons = new Image[MaxReqs];
             public Image[] checks = new Image[MaxReqs];
             public Button give;
@@ -55,7 +56,8 @@ namespace KaraPati
             public Image tag;            // the price tag that shows the reward while the order is not ready
             public RectTransform reward; // coin and seal with their numbers: on the tag, or inside the button that shows
             public Image coin, seal;
-            public Text coinText, sealText;
+            public Text coinText, sealText, extraText;   // extra: the first five orders of the day
+            public int gold = -1, seals = -1, extra = -1;    // what the numbers say now
         }
 
         /// <summary>Knows whether a finger is on the button, so it can be drawn pushed in.</summary>
@@ -97,6 +99,7 @@ namespace KaraPati
         // the counter is the same drawing in every theme, so what lies on it keeps its own colours too
         static readonly Color Paper = new Color(1f, 0.97f, 0.9f);
         static readonly Color PaperInk = new Color(0.35f, 0.22f, 0.13f);
+        static readonly Color ExtraInk = new Color(0.78f, 0.33f, 0.08f);
 
         RectTransform NewLayer(string name, int i)
         {
@@ -167,6 +170,7 @@ namespace KaraPati
                 // invisible tap area around the item: tap what the customer wants and its info sheet opens
                 var tile = UIKit.ImgArt("Req" + k, card.bubble, null, new Color(1f, 1f, 1f, 0f));
                 card.tiles[k] = tile.rectTransform;
+                card.tileImgs[k] = tile;
                 tile.raycastTarget = true;
                 var tb = tile.gameObject.AddComponent<Button>();
                 tb.transition = Selectable.Transition.None;
@@ -208,7 +212,7 @@ namespace KaraPati
             card.name.verticalOverflow = VerticalWrapMode.Truncate;   // long names get smaller, never a second line
 
             card.tag = UIKit.ImgArt("Tag", card.desk, ProcArt.Rounded, Paper, true);
-            card.tag.rectTransform.Anchor(top, mid).At(new Vector2(0f, PanelY), new Vector2(218f, 60f));
+            card.tag.rectTransform.Anchor(top, mid).At(new Vector2(0f, PanelY), new Vector2(236f, 60f));
 
             // "Yaptır" / "Hazırla" and "Ver" share the panel: only one of them shows at a time
             card.make = DeskButton("Make", card.desk, L.T("Yaptır"), UIKit.Orange, () => MakePotion(slot));
@@ -226,13 +230,14 @@ namespace KaraPati
             card.seal = UIKit.Img("Stamp", card.reward, ProcArt.Stamp, Color.white);
             card.coinText = RewardNumber(card.reward);
             card.sealText = RewardNumber(card.reward);
+            card.extraText = RewardNumber(card.reward);
         }
 
         static Button DeskButton(string name, Transform parent, string label, Color bg, System.Action onClick)
         {
             var b = UIKit.Btn(name, parent, label, bg, onClick, 38);
             ((RectTransform)b.transform).Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(0f, PanelY), ButtonSize);
-            b.GetComponent<Image>().raycastPadding = new Vector4(-12f, -10f, -12f, -10f);   // touch area: the whole panel
+            MinTouch.Manual(b, new Vector4(-12f, -16f, -12f, -16f));   // touch area: the whole panel
             var t = b.Label();
             UIKit.Stretch(t.rectTransform, 12f, 12f, 8f, 54f);   // the reward is under it
             t.resizeTextForBestFit = true;
@@ -253,9 +258,13 @@ namespace KaraPati
         /// <summary>Coin, number, seal, number: one centred row, as wide as its numbers need.</summary>
         static void LayReward(Card card)
         {
-            const float icon = 44f, gap = 5f, between = 18f;
+            const float icon = 44f, gap = 5f, between = 18f, room = 232f;
             float a = card.coinText.preferredWidth, b = card.sealText.preferredWidth;
-            float x = -(icon + gap + a + between + icon + gap + b) * 0.5f;
+            float e = card.extra > 0 ? card.extraText.preferredWidth + gap : 0f;
+            float wide = icon + gap + a + between + icon + gap + b + e;
+            float x = -wide * 0.5f;
+            card.reward.localScale = Vector3.one * Mathf.Min(1f, room / wide);
+            card.tag.rectTransform.sizeDelta = new Vector2(card.extra > 0 ? 258f : 236f, 60f);
             card.coin.rectTransform.At(new Vector2(x + icon * 0.5f, 0f), new Vector2(icon, icon));
             x += icon + gap;
             card.coinText.rectTransform.At(new Vector2(x + a * 0.5f, 1f), new Vector2(a + 1f, 44f));
@@ -263,6 +272,26 @@ namespace KaraPati
             card.seal.rectTransform.At(new Vector2(x + icon * 0.5f, 0f), new Vector2(icon, icon));
             x += icon + gap;
             card.sealText.rectTransform.At(new Vector2(x + b * 0.5f, 1f), new Vector2(b + 1f, 44f));
+            x += b;
+            card.extraText.gameObject.SetActive(card.extra > 0);
+            if (card.extra > 0) card.extraText.rectTransform.At(new Vector2(x + e * 0.5f, 1f), new Vector2(e + 1f, 44f));
+        }
+
+        /// <summary>Writes what the order pays right now, so the card always says what is paid.</summary>
+        void ShowPay(int i)
+        {
+            var o = orders[i];
+            if (o == null) return;
+            var card = cards[i];
+            int gold = Reward(o), seals = StampReward(o), extra = GM.FiveBonus;
+            if (gold == card.gold && seals == card.seals && extra == card.extra) return;
+            card.gold = gold;
+            card.seals = seals;
+            card.extra = extra;
+            card.coinText.text = gold.ToString();
+            card.sealText.text = seals.ToString();
+            card.extraText.text = "+" + extra;
+            LayReward(card);
         }
 
         /// <summary>What the panel shows: the green "Ver" when everything is on the table, else the Mini Apprentice's
@@ -285,6 +314,8 @@ namespace KaraPati
                 t.color = onTag ? PaperInk : UIKit.Cream;
                 t.GetComponent<Outline>().enabled = !onTag;
             }
+            card.extraText.color = onTag ? ExtraInk : UIKit.Cream;
+            card.extraText.GetComponent<Outline>().enabled = !onTag;
         }
 
         /// <summary>The panel button: breathes while the order can be given, sinks under the finger.</summary>
@@ -328,7 +359,7 @@ namespace KaraPati
             float t = Time.time;
             // the Mini Apprentice comes, goes and gets busy without the board changing: check now and then
             makeTick -= Time.unscaledDeltaTime;
-            if (makeTick <= 0f) { makeTick = 0.5f; for (int i = 0; i < SlotCount; i++) RefreshMake(i); CountessIntro(); }
+            if (makeTick <= 0f) { makeTick = 0.5f; for (int i = 0; i < SlotCount; i++) { RefreshMake(i); ShowPay(i); } CountessIntro(); }
             for (int i = 0; i < SlotCount; i++)
             {
                 if (cards[i] == null) continue;
@@ -516,11 +547,12 @@ namespace KaraPati
         OrderSave Generate()
         {
             int served = GM.Served;
+            if (GM.Ftue && GM.Stat("first_orders") < FirstSteps.Orders.Length) return FirstOrder(GM.Stat("first_orders"));
             int maxLvl = Mathf.Clamp(2 + served / 3, 2, 5);
             int minLvl = Mathf.Max(1, maxLvl - 2);
             int count = (served >= 2 && Random.value < 0.45f) ? 2 : 1;
             // a seasoned shop sometimes gets a big single wish (level 6); level 7 is only for the collection
-            bool big = served >= 24 && Random.value < 0.15f;
+            bool big = served >= Economy.HardFrom && Random.value < Economy.HardChance;
             if (big) { count = 1; minLvl = maxLvl = 6; }
 
             // only customers that already visit at the player's level, and not one already waiting
@@ -545,7 +577,7 @@ namespace KaraPati
             int unlocked = Recipes.UnlockedCount(GM.TasksDone);
             if (cust.id == Customers.NightOwl)
             {
-                if (unlocked > 0)
+                if (unlocked > 0 && GM.PotLit)
                 {
                     var open = new List<int>();
                     foreach (var r in Recipes.All) if (Recipes.Unlocked(r, GM.TasksDone)) open.Add(r.id);
@@ -555,7 +587,7 @@ namespace KaraPati
                 return order;
             }
             // sometimes a ghost wants a potion instead (only recipes the player has unlocked)
-            if (served >= 4 && unlocked > 0 && Random.value < 0.25f)
+            if (served >= 4 && unlocked > 0 && GM.PotLit && Random.value < 0.25f)
             {
                 var open = new List<int>();
                 foreach (var r in Recipes.All) if (Recipes.Unlocked(r, GM.TasksDone)) open.Add(r.id);
@@ -567,7 +599,59 @@ namespace KaraPati
             // with the Kara Kazan on the table some customers want a magic ingredient (and pay extra for it)
             if (Recipes.MagicOpen && !big && Random.value < Generators.MagicOrderChance)
                 order.reqs[0] = new ReqSave { chain = Chains.Sihir, level = Random.Range(1, Mathf.Min(maxLvl, 4) + 1) };
+            // an ordinary order is never too much work (so never two of level 5 either)
+            while (!big && UnitsOf(order) > Economy.NormalUnits)
+                foreach (var q in order.reqs)
+                    q.level = q.chain == Chains.Sihir ? Random.Range(1, Mathf.Min(maxLvl, 4) + 1) : Random.Range(minLvl, maxLvl + 1);
             return order;
+        }
+
+        static int UnitsOf(OrderSave o)
+        {
+            int n = 0;
+            foreach (var q in o.reqs) n += Economy.Units(q.level);
+            return n;
+        }
+
+        /// <summary>A chain some customer still waits for (also for its potion), or null.</summary>
+        public string RandomWantedChain()
+        {
+            var list = new List<string>();
+            void Add(string c) { if (Chains.IsIngredient(c) && c != Chains.Sihir && !list.Contains(c)) list.Add(c); }
+            for (int i = 0; i < SlotCount; i++)
+            {
+                if (orders[i] == null || ready[i]) continue;
+                foreach (var q in orders[i].reqs)
+                {
+                    var r = Chains.IsPotion(q.chain) ? Recipes.Get(q.level) : null;
+                    if (r == null) Add(q.chain); else { Add(r.aChain); Add(r.bChain); }
+                }
+            }
+            return list.Count > 0 ? list[Random.Range(0, list.Count)] : null;
+        }
+
+        /// <summary>The first three customers of a new game: always the same wishes, for what lies ready and for the first taps.</summary>
+        OrderSave FirstOrder(int n)
+        {
+            GM.SetStat("first_orders", n + 1);
+            var c = Customers.All[n];   // the first three visit from level 1
+            var want = FirstSteps.Orders[n];
+            var o = new OrderSave { cust = c.id, ghost = c.name, tint = 0, line = n };
+            o.reqs.Add(new ReqSave { chain = want.chain, level = want.level });
+            return o;
+        }
+
+        /// <summary>The chains customers are waiting for, those whose order is not on the table yet first.</summary>
+        public List<string> WantedChains()
+        {
+            var list = new List<string>();
+            for (int pass = 0; pass < 2; pass++)
+                for (int i = 0; i < SlotCount; i++)
+                {
+                    if (orders[i] == null || ready[i] != (pass == 1)) continue;
+                    foreach (var q in orders[i].reqs) if (Chains.IsIngredient(q.chain) && q.chain != Chains.Sihir && !list.Contains(q.chain)) list.Add(q.chain);
+                }
+            return list;
         }
 
         static readonly TrList ThankLines = new TrList
@@ -615,9 +699,9 @@ namespace KaraPati
         static int StampReward(OrderSave o)
         {
             int r = 0;
-            foreach (var q in o.reqs) r += Chains.IsPotion(q.chain) ? Recipes.PotionStamps : (q.level >= 6 ? 3 : q.level >= 4 ? 2 : 1) + (q.chain == Chains.Sihir ? 1 : 0);
-            if (IsBestFriend(o)) r += 1;   // a best friend tips one extra stamp
-            if (o.cust == Customers.NightOwl) r += 2;
+            foreach (var q in o.reqs) r += Chains.IsPotion(q.chain) ? Economy.PotionSeals(Recipes.Get(q.level)) : Economy.Seals(q.level) + (q.chain == Chains.Sihir ? Economy.MagicExtra : 0);
+            if (IsBestFriend(o)) r += Economy.BestFriendExtra;
+            if (o.cust == Customers.NightOwl) r += Economy.CountessExtra;
             return r;
         }
 
@@ -675,6 +759,9 @@ namespace KaraPati
                 if (!on) continue;
                 var q = o.reqs[k];
                 card.icons[k].sprite = ProcArt.Item(q.chain, q.level);
+                // a thumb's room: up and down, and outward (between two things the middle is the border)
+                bool alone = o.reqs.Count == 1;
+                card.tileImgs[k].raycastPadding = new Vector4(alone ? -20f : k == 0 ? -38f : 0f, -18f, alone ? -20f : k > 0 ? -38f : 0f, -18f);
                 card.tiles[k].anchoredPosition = new Vector2((k - (Mathf.Min(o.reqs.Count, MaxReqs) - 1) * 0.5f) * ReqStep, 0f);
             }
             if (has)
@@ -697,9 +784,7 @@ namespace KaraPati
                 card.name.text = c == null ? o.ghost : st == 0 ? "???" : c.name;
                 card.heartText.text = st.ToString();
                 card.glow.gameObject.SetActive(best);
-                card.coinText.text = Reward(o).ToString();
-                card.sealText.text = StampReward(o).ToString();
-                LayReward(card);
+                ShowPay(i);
             }
         }
 
@@ -740,10 +825,15 @@ namespace KaraPati
             foreach (var c in cells) GM.Board.FlyAway(c, target);
             GM.Tut?.Notify("deliver");
 
-            int reward = Reward(o);
+            int reward = Reward(o), extra = GM.FiveBonus;
             Sfx.Play("coin");
             GM.AddGold(reward);
-            GM.AddStamps(StampReward(o));
+            GM.AddStamps(StampReward(o) + extra, true);
+            if (extra > 0)
+            {
+                GM.CountFive();
+                for (int k = 0; k < SlotCount; k++) if (k != i) ShowPay(k);
+            }
             GM.AddPumpkins(o.reqs.Count + (o.reqs.Count > 1 ? 1 : 0));
             GM.RegisterServed();
             if (o.cust == Customers.NightOwl) GM.AddStat("kontes");
@@ -751,7 +841,9 @@ namespace KaraPati
             string who = cust != null && GM.FriendStage(cust) == 0 ? "???" : o.ghost;
             // every third customer you know talks about the last repair instead
             string news = who == "???" || GM.Served % 3 != 0 ? null : Story.NewsFor(cust, GM.TasksDone);
-            GM.Toast(who + ": \"" + (news ?? ThankLines[o.line % ThankLines.Length]) + "\"", UIKit.Cream, 4f);
+            if (extra > 0 && GM.FirstTime("five_tip")) GM.Toast(L.F("Yeni: her günün ilk {0} siparişi +{1} Pati Mührü daha getirir!", Economy.FiveOrders, Economy.FiveSeals), UIKit.Orange, 5f);
+            else if (extra > 0 && GM.FiveLeft == 0) GM.Toast(L.T("Günün ilk beşi tamam! Yarın ilk siparişler yine fazladan mühür getirir."), UIKit.Orange, 4f);
+            else GM.Toast(who + ": \"" + (news ?? ThankLines[o.line % ThankLines.Length]) + "\"", UIKit.Cream, 4f);
 
             GM.OnOrderDelivered(Random.Range(0, Ghosts.Names.Length));   // the old ghost sticker set stays collectable
             if (cust != null) GM.AddFriendship(cust.id, FriendPointsOf(o));

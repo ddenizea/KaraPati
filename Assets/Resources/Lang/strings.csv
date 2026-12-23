@@ -64,7 +64,6 @@ Gri Çırak,Grey Apprentice
 Beyaz Çırak,White Apprentice
 Siyah-Beyaz Çırak,Tuxedo Apprentice
 Üç Renkli Çırak,Calico Apprentice
-"Cadı ortadan kayboldu, dükkân da toz içinde kaldı. Hayaletlere iksir malzemesi verip Pati Mührü kazanalım, dükkânı adım adım toparlayalım. İlk iş: şu örümcek ağları!","The Witch has vanished and the shop is buried in dust. Let's sell potion ingredients to the ghosts, earn Paw Seals and fix up the shop step by step. First job: those spider webs!"
 Cadı Hanım,Madam Witch
 "Dükkânım! Ne kadar güzel olmuş... Kara Pati, hayaletler, sizi çok özledim.","My shop! It looks wonderful... Kara Pati, ghosts, I missed you all so much."
 Gölge,Shadow
@@ -469,10 +468,9 @@ Bu süsten yok. Dükkân sekmesinden alabilirsin.,You don't have this ornament. 
 {0} için {1} altın gerekiyor.,{0} costs {1} gold.
 "Siparişler ve dükkân görevleri balkabağı verir. Topla, yoldaki ödülleri aç!",Orders and shop tasks give pumpkins. Collect them to open the rewards along the path!
 Bitmesine: {0},Ends in: {0}
-Etkinlik sona erdi. Toplanan ödüller senin!,The event is over. The rewards you collected are yours!
+Etkinlik sona erdi. Toplanan ödüller senin!,The event is over. The rewards are yours!
 {0} balkabağı,{0} pumpkins
 Usta'yı Keşfe Gönder,Send the Master Exploring
-"Enerji harcar. Keşifteyken malzeme getirmez, yavrulara tıslamaz.","Costs energy. While exploring, the Master doesn't bring ingredients or hiss at kittens."
 Getirir: {0},Brings: {0}
 Gönder,Send
 Bu keşif için {0} enerji gerekiyor.,This trip needs {0} energy.
@@ -671,10 +669,8 @@ YENİ,NEW
 Ayarlar,Settings
 Dil,Language
 Tema,Theme
-Müzik: {0},Music: {0}
 Açık,On
 Kapalı,Off
-Efektler: {0},Effects: {0}
 "Şimdilik gizli bir şey yok. Görevleri ilerlet, yenileri belirir.",Nothing hidden here for now. Do more tasks and new ones will appear.
 Buradaki bütün ipuçlarını buldun!,You've found every clue here!
 Parlayan yerlere dokun! ({0} ipucu),Tap the glowing spots! (clues: {0})
@@ -683,7 +679,7 @@ Bu sandığı zaten açtın.,You already opened this chest.
 Bu sandık için {0} görev daha yap. İçinde: {1},Do {0} more tasks for this chest. Inside: {1}
 Yap,Do
 Sırada,Next
-Boş\n\n<size=26>Masadaki bir yavruyu\nKedi Evi'ne sürükle.</size>,Empty\n\n<size=26>Drag a kitten from the\ntable into the Cat House.</size>
+Boş\n\n<size=28>Masadaki bir yavruyu\nKedi Evi'ne sürükle.</size>,Empty\n\n<size=28>Drag a kitten from the\ntable into the Cat House.</size>
 Sahiplendir  +3,Adopt  +3
 Usta'ya Eğit,Train to Master
 İki yavru toplanınca birleşip Çırak Kedi olurlar.,"When two kittens are inside, they merge into an Apprentice Cat."
@@ -717,7 +713,7 @@ Kapı gıcırdadı... bir yavru masaya hopladı!,The door creaked... a kitten ho
 "Bacadan minik bir yavru düştü, pıt diye masaya!","A tiny kitten fell down the chimney, plop onto the table!"
 Peşinde minik bir kelebekle bir yavru geldi! {0} saat kalacak. Usta'nın üstüne bırakırsan Kelebekli Minik Çırak olur. Beklerken topun yanına sürükleyebilirsin.,"A kitten has arrived with a little butterfly fluttering after it! It will stay {0} hours. Drop it on the Master and it becomes a Butterfly Little Apprentice. While it waits, you can drag it next to the ball."
 Parıl parıl bir yavru geldi! {0} saat kalacak. Usta'nın üstüne bırakırsan Yıldızlı Minik Çırak olur. Beklerken topun yanına sürükleyebilirsin.,"A sparkling kitten has arrived! It will stay {0} hours. Drop it on the Master and it becomes a Star Little Apprentice. While it waits, you can drag it next to the ball."
-Onu tezgahtaki Kedi Evi'ne sürükle: iki yavru toplanınca Çırak Kedi olurlar!,Drag it into the Cat House on the counter: two kittens together become an Apprentice Cat!
+Onu tezgahtaki Kedi Evi'ne sürükle: iki yavru toplanınca Çırak Kedi olurlar!,Drag it into the Cat House: two kittens make an Apprentice Cat!
 Kovalanmasın diye onu Kedi Evi'ne sürükle!,Drag it into the Cat House so it doesn't get chased!
 Hop! Yavru patisiyle itti: {0},Hop! The kitten pushed it with its paw: {0}
 "Yavru, {0} üstüne kıvrılıp uyudu. Dokunup okşa!",The kitten curled up on {0} and fell asleep. Tap to pet it!
@@ -837,9 +833,7 @@ Masa temiz! +3,Table clear! +3
 Başla!,Go!
 Ezberle!,Memorize!
 Tarif Defteri,Recipe Book
-{0}/{1} tarif açık.,{0}/{1} recipes unlocked.
 Minik Çırak'a 'Yaptır' de!,Ask the Apprentice to 'Make' it!
-İki malzemeyi kazana sürükle!,Drag two ingredients into the pot!
 {0}. seviyede Kara Kazan ile açılır,Opens with the Black Cauldron at level {0}
 {0}. bölümde açılır,Unlocks in chapter {0}
 Süre: {0},Time: {0}
@@ -884,7 +878,7 @@ Rehber {0}/{1},Guide {0}/{1}
 Usta Kedim,My Master Cat
 Siyah,Black
 Adı,Name
-Rengi  <size=24>(istediğin zaman ücretsiz değiştirebilirsin)</size>,Color  <size=24>(change it for free any time)</size>
+Rengi  <size=28>(istediğin zaman ücretsiz değiştirebilirsin)</size>,Color  <size=28>(change it for free any time)</size>
 Bir isim yaz...,Type a name...
 Bir Çırak'ı Usta yapınca burada seni bekleyecek.,Make an Apprentice a Master and it will be waiting for you here.
 Seviye {0}  {1},Level {0}  {1}
@@ -1252,3 +1246,54 @@ Tacı Prens'in başına koy.,Put the crown on the Prince's head.
 "Büyüler, 1. cilt","Spells, volume 1"
 Feri... kurbağa... prens... gece yarısı.,Feri... a frog... a prince... midnight.
 Vırak,Ribbit
+{0} enerji {1} altın tutuyor. Beklersen her {2} dakikada 1 enerji kendiliğinden gelir.,"{0} energy costs {1} gold. If you wait, 1 energy comes by itself every {2} minutes."
+{0} altına al,Buy for {0} gold
+Müzik,Music
+Efektler,Effects
+"Cadı ortadan kayboldu, dükkân da toz içinde kaldı. İlk iş: şu örümcek ağları!",The Witch has vanished and the shop is buried in dust. First job: those spider webs!
+"Hayaletlere iksir malzemesi verip Pati Mührü kazanalım, dükkânı adım adım toparlayalım.","Let's give the ghosts potion ingredients, earn Paw Seals and fix up the shop step by step."
+Masa doluyor! Bir malzemeyi sol alttaki depo kutusuna sürükleyip saklayabilirsin.,The table is filling up! You can drag an ingredient into the storage box at the bottom left.
+Kazan soğuk. Dükkândaki ateşi yakınca burada da iksir kaynar.,The cauldron is cold. Light the fire in the shop and potions will brew here too.
+Kedi Evi'ne dokun: iki yavru bir Çırak olsun!,Tap the Cat House: two kittens become an Apprentice!
+Yavruyu Kedi Evi'ne sürükle. İki yavru bir Çırak olur!,Drag the kitten into the Cat House. Two kittens make an Apprentice!
+Miyav!,Meow!
+Çırak sana yardım eder!,Your Apprentice will help you!
+Harika! Mühür kazandıkça dükkânı onarabilirsin.,"Great! The more seals you earn, the more of the shop you can fix."
+"Seviye {0}! +{1} altın, +{2} Pati Mührü, enerjin doldu.","Level {0}! +{1} gold, +{2} Paw Seals, energy refilled."
+Gece Sepeti,Night Basket
+Büyük Dilek,Big Wish
+Teşekkürler!,Thank you!
+Sen yokken kediler {0} malzeme topladı. Hepsi masanda!,While you were away the cats gathered {0} ingredients. They are all on your table!
+"Oyun kapalıyken her {0} dakikada bir tane, en çok {1}. Masada yer bırakmayı unutma.","One every {0} minutes while the game is closed, {1} at most. Remember to leave room on the table."
+kedi otu,catnip
+balık,fish
+süt,milk
+yün,yarn
+İstediği: {0},Wants: {0}
+"Masada bu dileğe uygun bir şey yok. Sepetine dokun, çıkanı buraya getir.",Nothing on the table fits this wish. Tap your basket and bring what comes out.
+Hepsini ver,Give all
+"Büyük bir dileğim var! Acelesi yok, parça parça da getirebilirsin. Rafta, kazanla Kedi Evi'nin arasında bekliyorum.","I have a big wish! There is no hurry, and you can bring it bit by bit. I am waiting on the shelf, between the pot and the Cat House."
+{0} bir Büyük Dilek tuttu! Raftaki resmine dokun.,{0} has a Big Wish! Tap the picture on the shelf.
+{0} etiketi,the sticker {0}
+"Dileğim gerçek oldu, inanamıyorum! Bunlar senin: +{0} Pati Mührü, {1}.","My wish came true, I can hardly believe it! These are for you: +{0} Paw Seals, {1}."
+Devam edelim,Keep going
+Bu bir hediye. Dilek için sepetten kendin çıkardıkların sayılır.,"This was a gift. For the wish, only what you take out of a basket yourself counts."
+"Dileğe bu değil, resimdeki malzemeden lazım.",Not this one. The wish needs the ingredient in the picture.
+Yeni: her günün ilk {0} siparişi +{1} Pati Mührü daha getirir!,New: the first {0} orders of every day bring +{1} more Paw Seals!
+Günün ilk beşi tamam! Yarın ilk siparişler yine fazladan mühür getirir.,The first five of the day are done! Tomorrow the first orders bring extra seals again.
+Kara Pati doydu ve sana can kattı: +{0} enerji! Siparişlerden de +%{1} altın.,Kara Pati is full and cheers you up: +{0} energy! And +{1}% gold from orders.
+Şimdi biraz mama... İkisi de dolunca +{0} enerji!,Now some food... When both are full: +{0} energy!
+Şimdi biraz su... İkisi de dolunca +{0} enerji!,Now some water... When both are full: +{0} energy!
+"Onarım bedelleri değişti. Mühürlerin de aynı oranda çoğaldı, hiçbir şey kaybetmedin!","The repairs have new prices. Your seals grew by the same share, so you lost nothing!"
+"Kısa gezinti bedava. Keşifteyken malzeme getirmez, yavrulara tıslamaz.","The short trip is free. While exploring, the Master doesn't bring ingredients or hiss at kittens."
+Bedava gönder,Send for free
+Tarif,Recipe
+{0}/{1} tarif açık.,{0}/{1} unlocked.
+İki malzemeyi kazana sürükle!,Drag two into the pot.
+Vazgeç ,Give up
+Vazgeçiyor muyuz? Verdiğin {0} puan geri gelmez.,Shall we give up? The {0} points you gave do not come back.
+Bu dilekten vazgeçelim mi? Yenisi biraz sonra gelir.,Shall we give up this wish? A new one comes a little later.
+"Yalnızca sepetlerden kendin çıkardıkların sayılır, birleştirince puanları toplanır. Kedilerin getirdikleri sayılmaz.","Only what you take out of the baskets yourself counts, and merging adds up the points. What the cats bring does not count."
++{0} eşya daha,+{0} more items
+Masadakiler kedilerin hediyesi. Bu dilek için sepetten kendin çıkar.,"What is on the table is a gift of the cats. For this wish, take it out of the basket yourself."
+Ödül: {0} Pati Mührü ve bir etiket ya da kule süsü,Reward: {0} Paw Seals and a sticker or an ornament

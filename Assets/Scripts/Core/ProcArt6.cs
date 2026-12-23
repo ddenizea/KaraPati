@@ -16,6 +16,9 @@ namespace KaraPati
             }
         }
 
+        /// <summary>The basket full of what the cats found at night.</summary>
+        public static Sprite NightBasket => LoadArtCached("Icons/night_basket", "icon_night_basket") ?? Item(Chains.KediEvi, 1);
+
         /// <summary>Gold trophy cup with a star (home screen achievements button).</summary>
         public static Sprite Trophy => Make("ui_trophy", Size, p =>
         {

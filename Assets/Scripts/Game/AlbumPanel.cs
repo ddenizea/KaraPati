@@ -175,8 +175,8 @@ namespace KaraPati
                 }
             }
 
-            var hint = UIKit.Txt("Hint", overview, L.T("Etiketler siparişlerden, görevlerden ve kedilerden gelir. Bir sete dokun, içine bak."), 26,
-                new Color(1f, 1f, 1f, 0.6f));
+            var hint = UIKit.Txt("Hint", overview, L.T("Etiketler siparişlerden, görevlerden ve kedilerden gelir. Bir sete dokun, içine bak."), 28,
+                new Color(1f, 1f, 1f, 0.85f));
             hint.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, -940f), new Vector2(880f, 80f));
         }
 

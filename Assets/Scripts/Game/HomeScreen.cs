@@ -61,17 +61,18 @@ namespace KaraPati
         readonly List<Image> candleGlows = new List<Image>();
 
         RectTransform taskList;
-        Image albumBadge, caseBadge, dailyBadge, chaptersBadge, towerBadge, ustaBadge, ustaIcon;
-        Image gameBadge, gameIcon, gameLock, friendBadge, achBadge;
-        RectTransform gameNew, friendNew;   // "YENİ" tags until the feature is opened once
-        Text caseBadgeText;
+        Image ustaIcon, gameIcon, gameLock;
+        Button playBtn;
+        GameObject progressBar;
+        readonly HomeMarks marks = new HomeMarks();   // every "!" and "YENİ" of this screen
+        RectTransform friendNew;
         readonly List<RectTransform> floatingGhosts = new List<RectTransform>();
         readonly Dictionary<string, Image> clueSpots = new Dictionary<string, Image>();
         int shownDone = -1;
         float eyeUntil;
         ReunionScene reunion;             // the end of chapter 9, over the lighthouse (null: no pictures)
         Button reunionBtn;                // from the reunion to the lighthouse and back
-        Image reunionIcon, reunionBadge;
+        Image reunionIcon;
         bool reunionOn, atLighthouse;     // it plays right now; the player went back to look at the lighthouse
         readonly RectTransform[] rightColumn = new RectTransform[4];
 
@@ -110,11 +111,13 @@ namespace KaraPati
             var header = UIKit.Section(root, "Header", 140f, 120f);
             headerCg = header.gameObject.AddComponent<CanvasGroup>();
             chapterTitle = UIKit.Txt("Chapter", header, "", 40, UIKit.Orange);
+            chapterTitle.gameObject.AddComponent<MinTouch>();
             chapterTitle.fontStyle = FontStyle.Bold;
             chapterTitle.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, -4f), new Vector2(800f, 56f));
             var barBg = UIKit.Img("Bar", header, ProcArt.Rounded, UIKit.PanelDark, true);
             barBg.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(-50f, -74f), new Vector2(ProgressW + 12f, 36f));
             var fill = UIKit.Img("Fill", barBg.transform, ProcArt.Rounded, UIKit.Orange, true);
+            progressBar = barBg.gameObject;
             progressFill = fill.rectTransform;
             progressFill.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(6f, 0f), new Vector2(40f, 24f));
             progressText = UIKit.Txt("Count", header, "0/8", 36, UIKit.Cream);
@@ -130,6 +133,7 @@ namespace KaraPati
                 gifts[g] = UIKit.Img("Gift", barBg.transform, ProcArt.Classic(Chains.Sandik, 1), Color.white);
                 gifts[g].rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f)).At(new Vector2(x, 4f), new Vector2(70f, 70f));
                 gifts[g].raycastTarget = true;
+                gifts[g].gameObject.AddComponent<MinTouch>();
                 var gb = gifts[g].gameObject.AddComponent<Button>();
                 gb.transition = Selectable.Transition.None;
                 gb.onClick.AddListener(() => OnGiftTapped(gi));
@@ -171,73 +175,38 @@ namespace KaraPati
             frame.rectTransform.At(Vector2.zero, new Vector2(1020f, 940f));
 
             // investigation buttons on top of the scene
-            var caseBtn = RoundButton(sceneArea, "CaseFile", ProcArt.CaseFile, new Vector2(0f, 1f), new Vector2(85f, -76f), () => GM.OpenCaseFile());
-            caseBadge = UIKit.Img("Badge", caseBtn.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
-            caseBadge.rectTransform.At(new Vector2(36f, 36f), new Vector2(44f, 44f));
-            caseBadgeText = UIKit.Txt("N", caseBadge.transform, "0", 26, Color.white, TextAnchor.MiddleCenter, false);
-            UIKit.Stretch(caseBadgeText.rectTransform);
+            RoundButton(sceneArea, "CaseFile", ProcArt.CaseFile, new Vector2(0f, 1f), new Vector2(85f, -76f), () => GM.OpenCaseFile());
             rightColumn[0] = (RectTransform)RoundButton(sceneArea, "Eye", ProcArt.Eye, new Vector2(1f, 1f), new Vector2(-85f, -76f), UseEye).transform;
             // settings: music and effects as two separate switches, and the language
-            rightColumn[1] = (RectTransform)RoundButton(sceneArea, "Settings", ProcArt.Gear, new Vector2(1f, 1f), new Vector2(-85f, -200f), ToggleSettings).transform;
+            rightColumn[1] = (RectTransform)RoundButton(sceneArea, "Settings", ProcArt.Gear, new Vector2(1f, 1f), new Vector2(-85f, -200f), () => GM.OpenSettings()).transform;
             // Friendship Book: every customer, how good friends you are, the story lines they told you
             var book = RoundButton(sceneArea, "FriendBook", ProcArt.Heart, new Vector2(1f, 1f), new Vector2(-85f, -324f), () => GM.OpenFriendBook());
             rightColumn[2] = (RectTransform)book.transform;
-            friendBadge = UIKit.Img("Badge", book.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
-            friendBadge.rectTransform.At(new Vector2(36f, 36f), new Vector2(44f, 44f));
-            var fbt = UIKit.Txt("!", friendBadge.transform, "!", 30, Color.white, TextAnchor.MiddleCenter, false);
-            UIKit.Stretch(fbt.rectTransform);
-            friendNew = NewTag(book.transform);
             // Achievements: "!" while a reward is waiting
             var trophy = RoundButton(sceneArea, "Achievements", ProcArt.Trophy, new Vector2(1f, 1f), new Vector2(-85f, -448f), () => GM.OpenAchievements());
             rightColumn[3] = (RectTransform)trophy.transform;
-            achBadge = UIKit.Img("Badge", trophy.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
-            achBadge.rectTransform.At(new Vector2(36f, 36f), new Vector2(44f, 44f));
-            var abt = UIKit.Txt("!", achBadge.transform, "!", 30, Color.white, TextAnchor.MiddleCenter, false);
-            UIKit.Stretch(abt.rectTransform);
-            BuildSettings();
-            var daily = RoundButton(sceneArea, "Daily", ProcArt.Calendar, new Vector2(0f, 1f), new Vector2(85f, -200f), () => GM.OpenDaily());
-            dailyBadge = UIKit.Img("Badge", daily.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
-            dailyBadge.rectTransform.At(new Vector2(36f, 36f), new Vector2(44f, 44f));
-            var db = UIKit.Txt("!", dailyBadge.transform, "!", 30, Color.white, TextAnchor.MiddleCenter, false);
-            UIKit.Stretch(db.rectTransform);
+            RoundButton(sceneArea, "Daily", ProcArt.Calendar, new Vector2(0f, 1f), new Vector2(85f, -200f), () => GM.OpenDaily());
             // chapter list (like a map of the story), red dot when a gift chest is waiting
-            var chapters = RoundButton(sceneArea, "Chapters", ProcArt.Classic(Chains.Sandik, 1), new Vector2(0f, 1f), new Vector2(85f, -324f), () => GM.OpenChapters());
-            chaptersBadge = UIKit.Img("Badge", chapters.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
-            chaptersBadge.rectTransform.At(new Vector2(36f, 36f), new Vector2(44f, 44f));
-            var cbt = UIKit.Txt("!", chaptersBadge.transform, "!", 30, Color.white, TextAnchor.MiddleCenter, false);
-            UIKit.Stretch(cbt.rectTransform);
+            RoundButton(sceneArea, "Chapters", ProcArt.Classic(Chains.Sandik, 1), new Vector2(0f, 1f), new Vector2(85f, -324f), () => GM.OpenChapters());
             // "Usta Kedim": name and colour of the Master Cat
             var usta = RoundButton(sceneArea, "UstaKedim", ProcArt.SideCat(3, 4, KittenColors.Turuncu), new Vector2(0f, 1f), new Vector2(85f, -448f), () => GM.OpenUstaPanel());
             ustaIcon = usta.transform.Find("Icon").GetComponent<Image>();
             ustaIcon.rectTransform.sizeDelta = new Vector2(92f, 92f);
-            ustaBadge = UIKit.Img("Badge", usta.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
-            ustaBadge.rectTransform.At(new Vector2(36f, 36f), new Vector2(44f, 44f));
-            var ubt = UIKit.Txt("!", ustaBadge.transform, "!", 30, Color.white, TextAnchor.MiddleCenter, false);
-            UIKit.Stretch(ubt.rectTransform);
-            // Game Room: mini games (opens at level 5; "!" while a free play is waiting)
+            // Game Room: mini games (opens at level 5)
             var games = RoundButton(sceneArea, "GameRoom", ProcArt.GameRoomIcon, new Vector2(0f, 1f), new Vector2(85f, -572f), () => GM.OpenGameRoom());
             gameIcon = games.transform.Find("Icon").GetComponent<Image>();
             gameLock = UIKit.Img("Lock", games.transform, ProcArt.Lock, Color.white);
             gameLock.rectTransform.At(new Vector2(30f, -30f), new Vector2(46f, 46f));
-            gameBadge = UIKit.Img("Badge", games.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
-            gameBadge.rectTransform.At(new Vector2(36f, 36f), new Vector2(44f, 44f));
-            var gbt = UIKit.Txt("!", gameBadge.transform, "!", 30, Color.white, TextAnchor.MiddleCenter, false);
-            UIKit.Stretch(gbt.rectTransform);
-            gameNew = NewTag(games.transform);
             // after the story of chapter 9: the lighthouse, with its clues, and the reunion picture
             reunionBtn = RoundButton(sceneArea, "Reunion", ProcArt.ClueIcon("c7_pul"), new Vector2(1f, 0f), new Vector2(-85f, 76f), () => { atLighthouse = !atLighthouse; Refresh(false); });
             roundButtons.Remove(reunionBtn.gameObject);   // Refresh alone says when it is there
             reunionIcon = reunionBtn.transform.Find("Icon").GetComponent<Image>();
             reunionIcon.preserveAspect = true;
-            reunionBadge = UIKit.Img("Badge", reunionBtn.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
-            reunionBadge.rectTransform.At(new Vector2(36f, 36f), new Vector2(44f, 44f));
-            var rbt = UIKit.Txt("!", reunionBadge.transform, "!", 30, Color.white, TextAnchor.MiddleCenter, false);
-            UIKit.Stretch(rbt.rectTransform);
             // the chapter title also opens the list
             chapterTitle.raycastTarget = true;
             var titleBtn = chapterTitle.gameObject.AddComponent<Button>();
             titleBtn.transition = Selectable.Transition.None;
-            titleBtn.onClick.AddListener(() => GM.OpenChapters());
+            titleBtn.onClick.AddListener(() => { if (GM.Shows("chapters")) GM.OpenChapters(); });
 
             // tasks
             var tasks = UIKit.Section(root, "Tasks", 1228f, 515f);
@@ -253,7 +222,7 @@ namespace KaraPati
             // bottom buttons
             var bottom = UIKit.Section(root, "Bottom", 1765f, 170f);
             bottomCg = bottom.gameObject.AddComponent<CanvasGroup>();
-            var album = UIKit.Btn("Album", bottom, "", UIKit.Panel, () => GM.OpenAlbum());
+            var album = UIKit.Btn("Album", bottom, "", UIKit.Panel, () => { GM.Touched("album"); GM.OpenAlbum(); });
             ((RectTransform)album.transform).Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(30f, 0f), new Vector2(270f, 150f));
             var aIcon = UIKit.Img("Icon", album.transform, ProcArt.AlbumIcon, Color.white);
             aIcon.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(18f, 0f), new Vector2(100f, 100f));
@@ -261,12 +230,7 @@ namespace KaraPati
             aLabel.text = L.T("Albüm");
             aLabel.fontSize = 34;
             aLabel.rectTransform.offsetMin = new Vector2(110f, 4f);
-            albumBadge = UIKit.Img("Badge", album.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
-            albumBadge.rectTransform.Anchor(new Vector2(1f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(-14f, -14f), new Vector2(46f, 46f));
-            var bt = UIKit.Txt("!", albumBadge.transform, "!", 32, Color.white);
-            UIKit.Stretch(bt.rectTransform);
-
-            // witch's tower: Kara Pati's home (red dot when the bowls run low)
+            // witch's tower: Kara Pati's home ("!" when the bowls run low)
             var towerBtn = UIKit.Btn("Tower", bottom, "", new Color(0.42f, 0.28f, 0.6f), () => GM.GoTower());
             ((RectTransform)towerBtn.transform).Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(315f, 0f), new Vector2(240f, 150f));
             var tIcon = UIKit.Img("Icon", towerBtn.transform, ProcArt.TowerIcon, Color.white);
@@ -275,12 +239,7 @@ namespace KaraPati
             tLabel.text = L.T("Kule");
             tLabel.fontSize = 34;
             tLabel.rectTransform.offsetMin = new Vector2(100f, 4f);
-            towerBadge = UIKit.Img("Badge", towerBtn.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
-            towerBadge.rectTransform.Anchor(new Vector2(1f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(-14f, -14f), new Vector2(46f, 46f));
-            var tbt = UIKit.Txt("!", towerBadge.transform, "!", 32, Color.white);
-            UIKit.Stretch(tbt.rectTransform);
-
-            var play = UIKit.Btn("Play", bottom, L.T("Dükkânı Aç"), UIKit.Green, () => GM.GoBoard(), 46);
+            var play = playBtn = UIKit.Btn("Play", bottom, L.T("Dükkânı Aç"), UIKit.Green, () => GM.GoBoard(), 46);
             ((RectTransform)play.transform).Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f)).At(new Vector2(-30f, 0f), new Vector2(460f, 150f));
             play.Label().fontStyle = FontStyle.Bold;
             play.Label().rectTransform.offsetMin = new Vector2(110f, 4f);
@@ -288,18 +247,125 @@ namespace KaraPati
             pIcon.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(14f, 4f), new Vector2(100f, 100f));
         }
 
-        /// <summary>A small orange "YENİ" tag under a round button.</summary>
-        RectTransform NewTag(Transform parent)
+        /// <summary>Every mark of the home screen, in order of importance. A new feature joins this list or stays without a mark.</summary>
+        public void BuildMarks(GameObject eventBadge)
         {
-            var tag = UIKit.Img("New", parent, ProcArt.Rounded, UIKit.Orange, true);
-            tag.raycastTarget = false;
-            tag.rectTransform.At(new Vector2(0f, -58f), new Vector2(96f, 38f));
-            var tt = UIKit.Txt("T", tag.transform, L.T("YENİ"), 24, Color.white, TextAnchor.MiddleCenter, false);
-            tt.fontStyle = FontStyle.Bold;
-            tt.raycastTarget = false;
-            UIKit.Stretch(tt.rectTransform);
-            tag.gameObject.SetActive(false);
-            return tag.rectTransform;
+            GameObject Bang(string button) => HomeMarks.MakeBang(FindButton(button), new Vector2(38f, 38f));
+            GameObject BigBang(string button) { var b = HomeMarks.MakeBang(FindButton(button), Vector2.zero); ((RectTransform)b.transform).Anchor(new Vector2(1f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(-16f, -16f), new Vector2(48f, 48f)); return b; }
+            var tower = BigBang("Tower");
+            marks.AddBang("Event", eventBadge, () => GM.EventClaimable && GM.EventLastDay);
+            marks.AddBang("Chapters", Bang("Chapters"), () => GM.GiftReadyOutside(view));   // a chest of this chapter glows on the bar already
+            marks.AddBang("Daily", Bang("Daily"), () => GM.DailyAvailable);
+            marks.AddBang("Tower", tower, () => GM.TowerKnown && GM.CatNeedsCare);
+            marks.AddBang("Event", eventBadge, () => GM.EventClaimable);
+            marks.AddBang("Album", BigBang("Album"), () => GM.AnyClaimableSet);
+            marks.AddBang("Achievements", Bang("Achievements"), () => GM.AnyAchReady);
+            marks.AddBang("FriendBook", Bang("FriendBook"), () => GM.AnyFriendNew);
+            marks.AddBang("UstaKedim", Bang("UstaKedim"), () => GM.UstaNew && GM.Cats != null && GM.Cats.HasAnyMaster);
+            marks.AddBang("CaseFile", Bang("CaseFile"), () => GM.CluesUnseen > 0);
+
+            var tag = new Vector2(0f, -42f);
+            var book = HomeMarks.MakeNew(FindButton("FriendBook"), tag);
+            friendNew = (RectTransform)book.transform;
+            // a new game's buttons, the latest first: that is the one the player has just seen arrive
+            void Door(string id, string button, Vector2 at) => marks.AddDoor(id, button, HomeMarks.MakeNew(FindButton(button), at), () => GM.Untouched(id));
+            Door("usta", "UstaKedim", tag);
+            Door("achievements", "Achievements", tag);
+            Door("chapters", "Chapters", tag);
+            Door("album", "Album", new Vector2(0f, -62f));
+            Door("daily", "Daily", tag);
+            Door("clues", "CaseFile", tag);
+            marks.AddDoor("gameroom", "GameRoom", HomeMarks.MakeNew(FindButton("GameRoom"), tag), () => GM.GameRoomNew);
+            marks.AddDoor("friendbook", "FriendBook", book, () => GM.FriendBookNew);
+            marks.AddDoor("tower", "Tower", HomeMarks.MakeNew(FindButton("Tower"), new Vector2(0f, -62f)), () => GM.TowerNew);
+        }
+
+        Transform FindButton(string name)
+        {
+            foreach (var b in GetComponentsInChildren<Button>(true)) if (b.name == name) return b.transform;
+            throw new System.Exception("no home button " + name);
+        }
+
+        /// <summary>Which marks show now; also asked once a second while this screen is open (the bowls run empty by the clock).</summary>
+        public void RefreshMarks()
+        {
+            if (GM == null) return;
+            marks.Refresh(GM);
+            GM.NextStep();   // may bring a new game's next button
+        }
+
+        /// <summary>Nothing plays or waits for the player here: no hands-on task, no chapter title.</summary>
+        public bool Quiet => !action && titleCards == 0;
+
+        /// <summary>Which step of a new game a button belongs to (null: always there).</summary>
+        static string StepOf(string button)
+        {
+            switch (button)
+            {
+                case "CaseFile": case "Eye": return "clues";
+                case "FriendBook": return "friendbook";
+                case "Daily": return "daily";
+                case "Album": return "album";
+                case "Chapters": return "chapters";
+                case "Tower": return "tower";
+                case "Achievements": return "achievements";
+                case "UstaKedim": return "usta";
+                case "GameRoom": return "gameroom";
+                default: return null;
+            }
+        }
+
+        bool Has(string button) { var id = StepOf(button); return id == null || GM.Shows(id); }
+
+        void ShowRound(bool on) { foreach (var b in roundButtons) b.SetActive(on && Has(b.name)); }
+
+        /// <summary>A new game starts with few buttons; each keeps its place for good, only "Dükkânı Aç" fills the room of the ones that are not there yet.</summary>
+        void LayButtons()
+        {
+            if (Quiet) ShowRound(true);
+            bool begun = !GM.Ftue || GM.TasksDone >= FirstSteps.PlayAt;
+            playBtn.gameObject.SetActive(begun || GM.Stamps < Story.TaskAt(GM.TasksDone).cost);
+            progressBar.SetActive(begun);
+            progressText.gameObject.SetActive(begun);
+            float left = 30f;
+            foreach (var (name, width) in new[] { ("Album", 270f), ("Tower", 240f) })
+            {
+                var rt = (RectTransform)FindButton(name);
+                rt.gameObject.SetActive(Has(name));
+                if (!Has(name)) continue;
+                rt.anchoredPosition = new Vector2(left, 0f);
+                left += width + 15f;
+            }
+            ((RectTransform)playBtn.transform).sizeDelta = new Vector2(left < 540f ? 1080f - 30f - left : 460f, 150f);
+        }
+
+        /// <summary>The button of a step flies from the middle of the picture to its place and flashes once.</summary>
+        public void FlyIn(string id, RectTransform other)
+        {
+            var list = new List<RectTransform>();
+            if (other) list.Add(other);
+            foreach (var b in GetComponentsInChildren<Button>()) if (StepOf(b.name) == id) list.Add((RectTransform)b.transform);
+            foreach (var rt in list)
+            {
+                var r = rt;
+                var to = r.anchoredPosition;
+                r.position = sceneArea.position;
+                var from = r.anchoredPosition;
+                Tween.Run(0.7f, t =>
+                {
+                    if (!r) return;
+                    float e = Tween.OutCubic(t);
+                    r.anchoredPosition = Vector2.Lerp(from, to, e) + Vector2.up * Mathf.Sin(t * Mathf.PI) * 60f;
+                    r.localScale = Vector3.one * Mathf.Lerp(1.7f, 1f, e);
+                }, () =>
+                {
+                    if (!r) return;
+                    r.anchoredPosition = to;
+                    r.localScale = Vector3.one;
+                    Tween.Punch(r, 0.2f, 0.35f);
+                    FX.Burst(GM.Root, GM.Root.InverseTransformPoint(r.position), UIKit.Orange, 12);
+                }, Tween.Key(r, "fly"));
+            }
         }
 
         Button RoundButton(RectTransform parent, string name, Sprite icon, Vector2 anchor, Vector2 pos, System.Action onClick)
@@ -310,9 +376,10 @@ namespace KaraPati
             bg.rectTransform.Anchor(anchor, new Vector2(0.5f, 0.5f)).At(pos, new Vector2(104f, 104f));
             var ic = UIKit.Img("Icon", bg.transform, icon, Color.white);
             ic.rectTransform.sizeDelta = new Vector2(70f, 70f);
+            bg.gameObject.AddComponent<MinTouch>();
             roundButtons.Add(bg.gameObject);
             var b = bg.gameObject.AddComponent<Button>();
-            b.onClick.AddListener(() => { Tween.Punch(bg.transform, 0.12f, 0.25f); Sfx.Play("click"); onClick(); });
+            b.onClick.AddListener(() => { Tween.Punch(bg.transform, 0.12f, 0.25f); Sfx.Play("click"); var step = StepOf(name); if (step != null) GM.Touched(step); onClick(); });
             return b;
         }
 
@@ -481,6 +548,7 @@ namespace KaraPati
         void MakeCatTappable(Image cat)
         {
             cat.raycastTarget = true;
+            cat.gameObject.AddComponent<MinTouch>().Reach(134f);
             var catBtn = cat.gameObject.AddComponent<Button>();
             catBtn.transition = Selectable.Transition.None;
             catBtn.onClick.AddListener(() =>
@@ -606,6 +674,7 @@ namespace KaraPati
                 if (clue.chapter != ch) continue;
                 var c = clue;
                 var img = Part("Clue_" + c.id, clueLayers[ch], ProcArt.Sparkle, new Color(1f, 0.95f, 0.75f, 0.3f), new Vector2(c.x, c.y), new Vector2(70f, 70f));
+                img.gameObject.AddComponent<MinTouch>().Reach(134f);
                 img.raycastTarget = true;
                 // a little light around it, until it is found
                 Part("Glow", img.transform, ProcArt.GlowSprite, new Color(1f, 0.88f, 0.5f, 0.38f), Vector2.zero, new Vector2(120f, 120f));
@@ -649,11 +718,6 @@ namespace KaraPati
                     img.rectTransform.localScale = Vector3.one;
                 }
             }
-            int found2 = 0;
-            foreach (var c in Story.Clues) if (GM.HasClue(c.id)) found2++;
-            int fresh = found2 - GM.CluesSeen;   // only clues not looked at yet
-            caseBadge.gameObject.SetActive(fresh > 0);
-            caseBadgeText.text = fresh.ToString();
         }
 
         public void RefreshUstaButton()
@@ -662,73 +726,7 @@ namespace KaraPati
             bool has = GM.Cats.HasAnyMaster;
             ustaIcon.sprite = ProcArt.SideCat(3, 4, has ? GM.Cats.MasterColor : KittenColors.Turuncu);
             ustaIcon.color = has ? Color.white : new Color(1f, 1f, 1f, 0.35f);   // no Master yet: a faded hint
-            ustaBadge.gameObject.SetActive(has && GM.UstaNew);
-        }
-
-        // ------------------------------------------------------------------ settings menu
-        RectTransform settings;
-        Button musicBtn, fxBtn;
-        readonly Button[] langBtns = new Button[L.Codes.Length];
-        readonly Button[] themeBtns = new Button[Theme.Choices.Length];
-
-        void BuildSettings()
-        {
-            var bg = UIKit.Img("SettingsMenu", sceneArea, ProcArt.Rounded, new Color(0.1f, 0.07f, 0.15f, 0.96f), true);
-            bg.raycastTarget = true;
-            settings = bg.rectTransform;
-            settings.Anchor(new Vector2(1f, 1f), new Vector2(1f, 1f)).At(new Vector2(-170f, -150f), new Vector2(380f, 556f));
-            var title = UIKit.Txt("Title", settings, L.T("Ayarlar"), 32, UIKit.Orange, TextAnchor.MiddleCenter, false);
-            title.fontStyle = FontStyle.Bold;
-            title.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, -8f), new Vector2(340f, 44f));
-            musicBtn = UIKit.Btn("Music", settings, "", UIKit.Green, () => { Sfx.SetMusic(!Sfx.MusicOn); RefreshSettings(); }, 28);
-            ((RectTransform)musicBtn.transform).Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, -58f), new Vector2(340f, 66f));
-            fxBtn = UIKit.Btn("Effects", settings, "", UIKit.Green, () => { Sfx.SetEffects(!Sfx.EffectsOn); RefreshSettings(); }, 28);
-            ((RectTransform)fxBtn.transform).Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, -134f), new Vector2(340f, 66f));
-
-            var langTitle = UIKit.Txt("Lang", settings, L.T("Dil"), 28, UIKit.Cream, TextAnchor.MiddleCenter, false);
-            langTitle.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, -212f), new Vector2(340f, 40f));
-            for (int i = 0; i < L.Codes.Length; i++)
-            {
-                string code = L.Codes[i];
-                // each language is written in its own language, so a player who can't read the current one still finds theirs
-                langBtns[i] = UIKit.Btn("Lang_" + code, settings, L.Names[i], UIKit.Disabled, () => GM.ChangeLanguage(code), 28);
-                float w = 340f / L.Codes.Length - 8f;
-                ((RectTransform)langBtns[i].transform).Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f))
-                    .At(new Vector2(-170f + w * 0.5f + 4f + i * (w + 8f), -254f), new Vector2(w, 66f));
-            }
-
-            var themeTitle = UIKit.Txt("Theme", settings, L.T("Tema"), 28, UIKit.Cream, TextAnchor.MiddleCenter, false);
-            themeTitle.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, -332f), new Vector2(340f, 40f));
-            for (int i = 0; i < Theme.Choices.Length; i++)
-            {
-                var id = Theme.Choices[i];
-                themeBtns[i] = UIKit.Btn("Theme_" + id, settings, Theme.Name(id), UIKit.Disabled, () => GM.ChangeTheme(id), 28);
-                // two per row: light themes on top, dark ones below
-                const float w = 166f;
-                int col = i % 2, row = i / 2;
-                ((RectTransform)themeBtns[i].transform).Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f))
-                    .At(new Vector2(-170f + w * 0.5f + 4f + col * (w + 8f), -374f - row * 74f), new Vector2(w, 66f));
-            }
-            settings.gameObject.SetActive(false);
-        }
-
-        void ToggleSettings()
-        {
-            bool open = !settings.gameObject.activeSelf;
-            settings.gameObject.SetActive(open);
-            if (open) { settings.SetAsLastSibling(); RefreshSettings(); Tween.Pop(settings, 0.2f); }
-        }
-
-        void RefreshSettings()
-        {
-            musicBtn.Label().text = L.F("Müzik: {0}", Sfx.MusicOn ? L.T("Açık") : L.T("Kapalı"));
-            musicBtn.GetComponent<Image>().color = Theme.Ui(Sfx.MusicOn ? UIKit.Green : UIKit.Disabled);
-            fxBtn.Label().text = L.F("Efektler: {0}", Sfx.EffectsOn ? L.T("Açık") : L.T("Kapalı"));
-            fxBtn.GetComponent<Image>().color = Theme.Ui(Sfx.EffectsOn ? UIKit.Green : UIKit.Disabled);
-            for (int i = 0; i < langBtns.Length; i++)
-                langBtns[i].GetComponent<Image>().color = Theme.Ui(L.Codes[i] == L.Lang ? UIKit.Orange : UIKit.Disabled);
-            for (int i = 0; i < themeBtns.Length; i++)
-                themeBtns[i].GetComponent<Image>().color = Theme.Ui(Theme.Choices[i] == Theme.Current ? UIKit.Orange : UIKit.Disabled);
+            RefreshMarks();
         }
 
         /// <summary>Clues of the chapter on screen that can be found now.</summary>
@@ -746,7 +744,7 @@ namespace KaraPati
         /// <summary>The end of chapter 9: the lighthouse scene changes softly into the reunion; "then" starts the talking.</summary>
         public void PlayReunion(System.Action then)
         {
-            settings.gameObject.SetActive(false);
+            GM.CloseSettings();
             view = Story.ReunionChapter;
             atLighthouse = false;
             reunionOn = true;
@@ -766,7 +764,6 @@ namespace KaraPati
             reunion.Show(here && !atLighthouse);
             reunionBtn.gameObject.SetActive(here && !reunionOn);
             reunionIcon.sprite = atLighthouse ? ProcArt.Room("reunion_pair") : ProcArt.ClueIcon("c7_pul");   // where it leads
-            reunionBadge.gameObject.SetActive(!atLighthouse && WaitingClues() > 0);
         }
 
         /// <summary>Four buttons under each other on the right. In the harbour they stand closer, above the last pier lamp.</summary>
@@ -778,7 +775,7 @@ namespace KaraPati
                 rightColumn[i].anchoredPosition = new Vector2(narrow ? -66f : -85f, close ? -64f - i * 108f : -76f - i * 124f);
                 rightColumn[i].sizeDelta = Vector2.one * (narrow ? 96f : close ? 100f : 104f);
             }
-            friendNew.anchoredPosition = close ? new Vector2(-30f, -36f) : new Vector2(0f, -39f);   // its tag stays clear of the next button and of the "!" on it
+            friendNew.anchoredPosition = close ? new Vector2(-34f, -36f) : new Vector2(0f, -42f);   // its tag stays clear of the next button and of the "!" on it
         }
         const int HarborView = 6, LibraryView = 9;
 
@@ -846,8 +843,8 @@ namespace KaraPati
             };
             setA(0f);
             titleCards++;
-            foreach (var b in roundButtons) b.SetActive(false);   // the title has the picture for itself
-            settings.gameObject.SetActive(false);
+            ShowRound(false);   // the title has the picture for itself
+            GM.CloseSettings();
             Tween.Run(0.45f, t =>
             {
                 setA(t);
@@ -861,7 +858,7 @@ namespace KaraPati
                     {
                         if (!curtain) return;
                         Destroy(curtain.gameObject);
-                        if (--titleCards == 0 && !action) foreach (var b in roundButtons) b.SetActive(true);
+                        if (--titleCards == 0 && !action) ShowRound(true);
                     });
                 });
             });
@@ -920,8 +917,9 @@ namespace KaraPati
             else progressFill.sizeDelta = new Vector2(fw, 24f);
 
             RefreshUstaButton();
-            prevBtn.gameObject.SetActive(view > 0);
-            bool hasNext = view < Story.Chapters.Length - 1;
+            LayButtons();
+            prevBtn.gameObject.SetActive(view > 0 && GM.Shows("chapters"));
+            bool hasNext = view < Story.Chapters.Length - 1 && GM.Shows("chapters");
             nextBtn.gameObject.SetActive(hasNext);
             nextLock.gameObject.SetActive(hasNext && view + 1 > current);
             RefreshGifts();
@@ -938,19 +936,11 @@ namespace KaraPati
             RefreshClues();
             RefreshReunion();
             LayRightColumn();
-            albumBadge.gameObject.SetActive(GM.AnyClaimableSet);
-            dailyBadge.gameObject.SetActive(GM.DailyAvailable);
-            chaptersBadge.gameObject.SetActive(GM.AnyGiftReady);
-            towerBadge.gameObject.SetActive(GM.CatNeedsCare);
             bool room = GM.GameRoomUnlocked;
             gameIcon.color = room ? Color.white : new Color(1f, 1f, 1f, 0.4f);
             gameLock.gameObject.SetActive(!room);
-            gameBadge.gameObject.SetActive(GM.AnyMiniFree);
-            friendBadge.gameObject.SetActive(GM.AnyFriendNew);
-            achBadge.gameObject.SetActive(GM.AnyAchReady);
             GM.CheckIntros();   // may introduce a feature that just opened (and start its "YENİ" tag)
-            gameNew.gameObject.SetActive(GM.GameRoomNew);
-            friendNew.gameObject.SetActive(GM.FriendBookNew);
+            RefreshMarks();
         }
 
         bool Done(string id, int done) => Story.IsDone(id, done);
@@ -1440,9 +1430,6 @@ namespace KaraPati
                     candleGlows[i].rectTransform.localScale = Vector3.one * (1f + Mathf.Sin(t * 7f + i * 2f) * 0.06f + Mathf.Sin(t * 13f + i) * 0.03f);
             if (circleGlow && circleGlow.gameObject.activeSelf)
                 circleGlow.color = new Color(0.7f, 0.4f, 1f, 0.45f + Mathf.Sin(t * 2f) * 0.12f);
-            float pulse = 1f + Mathf.Sin(t * 4f) * 0.08f;
-            if (gameNew && gameNew.gameObject.activeSelf) gameNew.localScale = Vector3.one * pulse;
-            if (friendNew && friendNew.gameObject.activeSelf) friendNew.localScale = Vector3.one * pulse;
             if (!shopArt && karaPati && GM != null && Story.IsDone("yatak", GM.TasksDone))
                 karaPati.rectTransform.localScale = new Vector3(1f, 1f + Mathf.Sin(t * 2f) * 0.02f, 1f);
 

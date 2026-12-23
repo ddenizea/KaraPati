@@ -9,6 +9,7 @@ namespace KaraPati
         GameManager GM => GameManager.I;
         RectTransform panel, grid;
         Text sub;
+        Button claim;
 
         public bool IsOpen => gameObject.activeSelf;
 
@@ -41,6 +42,8 @@ namespace KaraPati
 
             grid = UIKit.Rect("Grid", panel);
             grid.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, -190f), new Vector2(920f, 860f));
+            claim = UIKit.Btn("Claim", panel, L.T("Al!"), UIKit.Green, Claim, 48);
+            ((RectTransform)claim.transform).Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f)).At(new Vector2(0f, 26f), new Vector2(520f, 120f));
             gameObject.SetActive(false);
         }
 
@@ -63,6 +66,8 @@ namespace KaraPati
         {
             for (int i = grid.childCount - 1; i >= 0; i--) Destroy(grid.GetChild(i).gameObject);
             bool can = GM.DailyAvailable;
+            claim.gameObject.SetActive(can);
+            panel.sizeDelta = new Vector2(1000f, can ? 1000f : 860f);
             int today = GM.DailyIndex;
             // after claiming, show the claimed day as done; a full loop restarts from day 1
             if (!can && today == 0) today = DailyRewards.Days.Length;
@@ -98,20 +103,15 @@ namespace KaraPati
                     st.rectTransform.At(new Vector2(70f, 10f), new Vector2(120f, 120f));
                 }
 
-                var t = UIKit.Txt("Text", rt, DailyRewards.Text(m), 26, past ? new Color(1f, 1f, 1f, 0.5f) : Color.white);
-                t.rectTransform.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f)).At(new Vector2(0f, 64f), new Vector2(size.x - 16f, 40f));
+                var t = UIKit.Txt("Text", rt, DailyRewards.Text(m), 28, past ? new Color(1f, 1f, 1f, 0.5f) : Color.white);
+                t.rectTransform.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f)).At(new Vector2(0f, 24f), new Vector2(size.x - 8f, 44f));
 
                 if (past)
                 {
                     var ok = UIKit.Img("Done", rt, ProcArt.Check, Color.white);
                     ok.rectTransform.At(new Vector2(0f, 10f), new Vector2(80f, 80f));
                 }
-                else if (current && can)
-                {
-                    var b = UIKit.Btn("Claim", rt, L.T("Al!"), UIKit.Green, Claim, 34);
-                    ((RectTransform)b.transform).Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f)).At(new Vector2(0f, 10f), new Vector2(Mathf.Min(180f, size.x - 30f), 56f));
-                    Tween.Punch(rt, 0.06f, 0.5f);
-                }
+                else if (current && can) Tween.Punch(rt, 0.06f, 0.5f);
             }
         }
 

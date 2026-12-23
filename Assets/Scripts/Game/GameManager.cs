@@ -14,7 +14,7 @@ namespace KaraPati
     /// (gold, energy, Pati Mührü), stickers, story progress, dialogs, toasts and saving.
     /// It spawns itself in any scene, so pressing Play is enough.
     /// </summary>
-    public class GameManager : MonoBehaviour
+    public partial class GameManager : MonoBehaviour   // the first hour of a new game is in GameManagerSteps.cs
     {
         public static GameManager I { get; private set; }
 
@@ -81,7 +81,7 @@ namespace KaraPati
         public bool OnBoard { get; private set; }
         public bool OnTower { get; private set; }
         public TowerScreen TowerUI => tower;
-        public bool ModalOpen => (album && album.IsOpen) || (caseFile && caseFile.IsOpen) || (storagePanel && storagePanel.IsOpen) || (eventPanel && eventPanel.IsOpen) || (dailyPanel && dailyPanel.IsOpen) || (recipePanel && recipePanel.IsOpen) || (itemInfo && itemInfo.IsOpen) || (chapterPanel && chapterPanel.IsOpen) || (decorPanel && decorPanel.IsOpen) || (expeditionPanel && expeditionPanel.IsOpen) || (housePanel && housePanel.IsOpen) || (ustaColorPanel && ustaColorPanel.IsOpen) || (gameRoom && gameRoom.IsOpen) || (friendBook && friendBook.IsOpen) || (achPanel && achPanel.IsOpen) || (dialogRoot && dialogRoot.activeSelf);
+        public bool ModalOpen => (album && album.IsOpen) || (caseFile && caseFile.IsOpen) || (storagePanel && storagePanel.IsOpen) || (eventPanel && eventPanel.IsOpen) || (dailyPanel && dailyPanel.IsOpen) || (recipePanel && recipePanel.IsOpen) || (itemInfo && itemInfo.IsOpen) || (chapterPanel && chapterPanel.IsOpen) || (decorPanel && decorPanel.IsOpen) || (expeditionPanel && expeditionPanel.IsOpen) || (housePanel && housePanel.IsOpen) || (ustaColorPanel && ustaColorPanel.IsOpen) || (gameRoom && gameRoom.IsOpen) || (friendBook && friendBook.IsOpen) || (achPanel && achPanel.IsOpen) || (settingsPanel && settingsPanel.IsOpen) || (nightPanel && nightPanel.IsOpen) || (wishPanel && wishPanel.IsOpen) || (dialogRoot && dialogRoot.activeSelf);
 
         HomeScreen home;
         AlbumPanel album;
@@ -93,6 +93,7 @@ namespace KaraPati
         HousePanel housePanel;
         UstaColorPanel ustaColorPanel;
         GameRoomPanel gameRoom;
+        SettingsPanel settingsPanel;
         int miniDay;
         readonly int[] miniUsed = new int[MiniGames.Count];
         readonly int[] miniBest = new int[MiniGames.Count];
@@ -115,16 +116,19 @@ namespace KaraPati
         // The first time a feature opens, Kara Pati explains it in a dialog; its home button wears a "YENİ" tag until opened.
         public bool GameRoomNew => GameRoomUnlocked && !Seen("open_gameroom");
         public bool FriendBookNew => Seen("intro_friendbook") && !Seen("open_friendbook");
+        /// <summary>The player has been in the tower; before that nobody asks for full bowls.</summary>
+        public bool TowerKnown => Seen("open_tower");
+        public bool TowerNew => TasksDone >= Story.ChapterEnd(0) && Shows("tower") && !TowerKnown;
 
         /// <summary>Called when the home screen refreshes: introduce features that just became available.</summary>
         public void CheckIntros()
         {
-            if (OnBoard || OnTower || (Tut != null && Tut.Active)) return;
+            if (OnBoard || OnTower || (Tut != null && Tut.Teaching)) return;
             ResumeEnding();
             OpenChapter(0.8f);
-            if (GameRoomUnlocked && FirstTime("intro_gameroom"))
+            if (GameRoomUnlocked && Shows("gameroom") && FirstTime("intro_gameroom"))
                 ShowDialog(L.T("Kara Pati"), L.T("Oyun Odası açıldı! Fare Avı, Yumak Atma ve İksir Hafızası seni bekliyor. Her oyunu günde 2 kez bedava oynarsın, sonrası enerjiyle. Soldaki yeni düğmeye dokun!"));
-            if (AnyFriendNew && FirstTime("intro_friendbook"))
+            if (AnyFriendNew && Shows("friendbook") && FirstTime("intro_friendbook"))
                 ShowDialog(L.T("Kara Pati"), L.T("Müşterilerinle dost oluyorsun! Sağdaki kalp düğmesi Dostluk Defteri'ni açar, herkesin hikâyesi orada. Bir müşteri Can Dostun olunca her gün kuleye uğrar ve hediye bırakır."));
         }
 
@@ -134,6 +138,14 @@ namespace KaraPati
 
         public int Stat(string key) => stats.TryGetValue(key, out var v) ? v : 0;
 
+        /// <summary>Writes a counter that is no achievement (days, places, times).</summary>
+        public void SetStat(string key, int value)
+        {
+            if (stats.TryGetValue(key, out var v) && v == value) return;
+            stats[key] = value;
+            MarkDirty();
+        }
+
         /// <summary>Counts something for the achievements; a toast when it just reached a step.</summary>
         public void AddStat(string key, int amount = 1)
         {
@@ -141,7 +153,7 @@ namespace KaraPati
             stats[key] = before + amount;
             MarkDirty();
             var d = Achievements.Get(key);
-            if (d == null) return;
+            if (d == null || !Shows("achievements")) return;   // counted all the same
             for (int k = 0; k < d.steps.Length; k++)
                 if (before < d.steps[k] && before + amount >= d.steps[k])
                 {
@@ -246,7 +258,7 @@ namespace KaraPati
         long lastFed, lastWatered;
         Button homeBtn;
         RectTransform storageBtn, levelBadge;
-        RectTransform tripBtn, infoPanelRt;   // Master's expedition button next to the storage box
+        RectTransform tripBtn, infoPanelRt, plusBtn;   // Master's expedition button next to the storage box
         Image tripIcon;
         Text tripText;
         int tripIconColor = -1;
@@ -320,6 +332,8 @@ namespace KaraPati
         void Update()
         {
             UpdateScalerMatch();
+            LaySafe();
+            PlayTick(Time.unscaledDeltaTime);
 
             if (wallet.Regen(Time.deltaTime, MaxEnergy, EnergyRegenSec) > 0) { RefreshHud(); MarkDirty(); }
             int left = wallet.SecondsToNext(EnergyRegenSec);
@@ -356,7 +370,7 @@ namespace KaraPati
         void LayInfo()
         {
             float right = actionBtn.gameObject.activeSelf ? 188f : 20f;
-            infoDesc.rectTransform.offsetMax = new Vector2(-right, -59f);
+            infoDesc.rectTransform.offsetMax = new Vector2(-right, -50f);
             var small = infoBtn.gameObject.activeSelf ? infoBtn : popBtn.gameObject.activeSelf ? popBtn : null;
             if (small)
             {
@@ -364,10 +378,10 @@ namespace KaraPati
                 rt.anchoredPosition = new Vector2(-right - 4f, -10f);
                 right += 10f + rt.sizeDelta.x;
             }
-            infoTitle.rectTransform.offsetMax = new Vector2(-right, -14f);
+            infoTitle.rectTransform.offsetMax = new Vector2(-right, -8f);
         }
 
-        void OnApplicationPause(bool paused) { if (paused) Save(); }
+        void OnApplicationPause(bool paused) { if (paused) { Save(); WentAway(); } else CameBack(); }
         void OnApplicationQuit() => Save();
 #if UNITY_WEBGL && !UNITY_EDITOR
         // a browser tab is closed without a pause or a quit message, but it loses the focus first
@@ -394,8 +408,36 @@ namespace KaraPati
         void UpdateScalerMatch()
         {
             if (!scaler) return;
-            float aspect = Screen.height > 0 ? (float)Screen.width / Screen.height : RefW / RefH;
+            float aspect = aspectTest > 0f ? aspectTest : Screen.height > 0 ? (float)Screen.width / Screen.height : RefW / RefH;
             scaler.matchWidthOrHeight = aspect > RefW / RefH ? 1f : 0f;
+        }
+
+        Vector4 safeSeen;
+        Rect? safeTest = null;     // these two are set by the tests only
+        float aspectTest = 0f;
+
+        /// <summary>Keeps the game clear of a notch and of the system bar: it moves into the free part of the screen and gets a little smaller if that part is too low.</summary>
+        void LaySafe()
+        {
+            if (!Root || Screen.height <= 0) return;
+            float h = ((RectTransform)Root.parent).rect.height;
+            var safe = safeTest ?? Screen.safeArea;
+            var key = new Vector4(h, safe.yMin, safe.yMax, Screen.height);
+            if (key == safeSeen) return;
+            safeSeen = key;
+            float top = Mathf.Clamp01(1f - safe.yMax / Screen.height) * h;
+            float bottom = Mathf.Clamp01(safe.yMin / Screen.height) * h;
+            FitRoot(h, top, bottom, out float scale, out float y);
+            Root.localScale = new Vector3(scale, scale, 1f);
+            Root.anchoredPosition = new Vector2(0f, y);
+        }
+
+        /// <summary>Where the game's column goes on a canvas of this height with this much covered at the top and at the bottom.</summary>
+        public static void FitRoot(float canvasH, float top, float bottom, out float scale, out float y)
+        {
+            scale = Mathf.Min(1f, (canvasH - top - bottom) / RefH);
+            float half = RefH * scale * 0.5f;
+            y = Mathf.Clamp(0f, bottom + half - canvasH * 0.5f, canvasH * 0.5f - top - half);
         }
 
         void BuildUI()
@@ -477,6 +519,12 @@ namespace KaraPati
             storagePanel = storeRt.gameObject.AddComponent<StoragePanel>();
             storagePanel.Build();
 
+            nightPanel = UIKit.Rect("NightBasket", canvasRt).gameObject.AddComponent<NightBasketPanel>();
+            nightPanel.Build();
+            wishPanel = UIKit.Rect("WishPanel", canvasRt).gameObject.AddComponent<WishPanel>();
+            wishPanel.Build();
+            wishBadge = Board.AddWishBadge();
+
             var eventRt = UIKit.Rect("EventPanel", canvasRt);
             eventPanel = eventRt.gameObject.AddComponent<EventPanel>();
             eventPanel.Build();
@@ -525,7 +573,12 @@ namespace KaraPati
             decorPanel = decorRt.gameObject.AddComponent<DecorPanel>();
             decorPanel.Build();
 
+            var setRt = UIKit.Rect("SettingsPanel", canvasRt);
+            settingsPanel = setRt.gameObject.AddComponent<SettingsPanel>();
+            settingsPanel.Build();
+
             BuildDialog(canvasRt);
+            home.BuildMarks(eventBadge);
 
             Cats = gameObject.AddComponent<KittenChaos>();
             Cats.Init(Board.CatsLayer);
@@ -551,6 +604,7 @@ namespace KaraPati
             // player level ring
             // a cream hand-drawn disc; the XP ring fills inside its line
             var lvBg = UIKit.Img("Level", bar, ProcArt.RoundInk, new Color(1f, 0.96f, 0.88f));
+            lvBg.gameObject.AddComponent<MinTouch>();
             lvBg.raycastTarget = true;
             levelBadge = lvBg.rectTransform;
             levelBadge.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(30f, 0f), new Vector2(100f, 100f));
@@ -597,16 +651,13 @@ namespace KaraPati
             eventTimerText = UIKit.Txt("Timer", ev.transform, "", 32, UIKit.Cream);
             eventTimerText.rectTransform.At(new Vector2(0f, -26f), new Vector2(122f, 44f));
             eventTimerText.resizeTextForBestFit = true;
-            eventTimerText.resizeTextMinSize = 24;
+            eventTimerText.resizeTextMinSize = 28;
             eventTimerText.resizeTextMaxSize = 32;
             eventTimerText.verticalOverflow = VerticalWrapMode.Truncate;
-            var evB = UIKit.Img("Badge", ev.transform, ProcArt.RoundInk, new Color(0.9f, 0.3f, 0.3f));
-            evB.rectTransform.At(new Vector2(54f, 42f), new Vector2(40f, 40f));
-            var evBt = UIKit.Txt("!", evB.transform, "!", 28, Color.white);
-            UIKit.Stretch(evBt.rectTransform);
-            eventBadge = evB.gameObject;
+            eventBadge = HomeMarks.MakeBang(ev.transform, new Vector2(52f, 38f));
+            ev.gameObject.AddComponent<MinTouch>();
             var evBtn = ev.gameObject.AddComponent<Button>();
-            evBtn.onClick.AddListener(() => eventPanel.Open());
+            evBtn.onClick.AddListener(() => { Touched("event"); eventPanel.Open(); });
 
             var en = Pill(bar, "Energy", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-30f, 0f), 330f);
             var bolt = UIKit.Img("Bolt", en.transform, ProcArt.Bolt, Color.white);
@@ -615,14 +666,15 @@ namespace KaraPati
             energyText.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(82f, 14f), new Vector2(170f, 50f));
             energyTimerText = UIKit.Txt("Timer", en.transform, "", 33, UIKit.Cream, TextAnchor.MiddleLeft);
             energyTimerText.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(84f, -21f), new Vector2(150f, 42f));
-            var plus = UIKit.Btn("Buy", en.transform, "+", UIKit.Green, BuyEnergy, 48);
-            ((RectTransform)plus.transform).Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f)).At(new Vector2(-10f, 0f), new Vector2(76f, 76f));
+            var plus = UIKit.Btn("Buy", en.transform, "+", UIKit.Green, AskEnergy, 48);
+            plusBtn = (RectTransform)plus.transform;
+            plusBtn.Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f)).At(new Vector2(-10f, 0f), new Vector2(76f, 76f));
         }
 
         void BuildInfoBar(RectTransform area)
         {
             // storage box (bottom-left) and back-to-shop (bottom-right), like a classic merge layout
-            var store = UIKit.Btn("Storage", area, "", new Color(0.3f, 0.55f, 0.6f), () => storagePanel.Open(), 26);
+            var store = UIKit.Btn("Storage", area, "", new Color(0.3f, 0.55f, 0.6f), () => storagePanel.Open(), 30);
             storageBtn = (RectTransform)store.transform;
             storageBtn.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(22f, 0f), new Vector2(150f, 134f));
             var sIcon = UIKit.Img("Icon", storageBtn, ProcArt.Crate, Color.white);
@@ -632,7 +684,7 @@ namespace KaraPati
             storageText.text = "0/4";
 
             // the Master's expedition: shown next to the storage box only while it is away
-            var trip = UIKit.Btn("Trip", area, "", new Color(0.42f, 0.28f, 0.6f), () => Cats.TripButton(), 27);
+            var trip = UIKit.Btn("Trip", area, "", new Color(0.42f, 0.28f, 0.6f), () => Cats.TripButton(), 28);
             tripBtn = (RectTransform)trip.transform;
             tripBtn.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(182f, 0f), new Vector2(120f, 134f));
             tripIcon = UIKit.Img("Icon", tripBtn, ProcArt.SideCat(3, 4), Color.white);
@@ -641,8 +693,8 @@ namespace KaraPati
             tripText = trip.Label();
             tripText.alignment = TextAnchor.LowerCenter;
             tripText.resizeTextForBestFit = true;
-            tripText.resizeTextMinSize = 20;
-            tripText.resizeTextMaxSize = 27;
+            tripText.resizeTextMinSize = 24;
+            tripText.resizeTextMaxSize = 28;
             tripBtn.gameObject.SetActive(false);
 
             homeBtn = UIKit.Btn("Home", area, "", new Color(0.3f, 0.55f, 0.6f), GoHome);
@@ -663,7 +715,7 @@ namespace KaraPati
             infoDesc = UIKit.Txt("Desc", panel.transform, "", 28, UIKit.Cream, TextAnchor.UpperLeft);
             infoDesc.rectTransform.anchorMin = new Vector2(0f, 0f);
             infoDesc.rectTransform.anchorMax = new Vector2(1f, 1f);
-            infoDesc.rectTransform.offsetMin = new Vector2(24f, 13f);
+            infoDesc.rectTransform.offsetMin = new Vector2(24f, 6f);
             infoDesc.rectTransform.offsetMax = new Vector2(-196f, -51f);
             // long texts shrink to fit instead of running over each other (the bar gets narrower when the trip button shows)
             infoTitle.resizeTextForBestFit = true;
@@ -674,18 +726,20 @@ namespace KaraPati
             infoDesc.resizeTextMinSize = 16;
             infoDesc.resizeTextMaxSize = 28;
             infoDesc.verticalOverflow = VerticalWrapMode.Truncate;
+            infoDesc.lineSpacing = 0.86f;   // two full-size lines fit
             actionBtn = UIKit.Btn("Action", panel.transform, "", UIKit.Orange, OnAction, 28);
             ((RectTransform)actionBtn.transform).Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f)).At(new Vector2(-12f, 0f), new Vector2(168f, 100f));
             // "i" button: opens the merge chain / source info for the selected item
             infoBtn = UIKit.Btn("Info", panel.transform, "i", new Color(0.35f, 0.55f, 0.85f), OpenSelectedInfo, 36);
-            infoBtn.GetComponent<Image>().raycastPadding = new Vector4(-14f, -20f, -14f, -20f);
+            MinTouch.Manual(infoBtn, new Vector4(-52f, -58f, -6f, -16f));   // to the left and down, away from the button beside it
             ((RectTransform)infoBtn.transform).Anchor(new Vector2(1f, 1f), new Vector2(1f, 1f)).At(new Vector2(-204f, -10f), new Vector2(64f, 48f));
             infoBtn.Label().fontStyle = FontStyle.Bold;
             infoBtn.gameObject.SetActive(false);
             // L.T("Patlat"): a ghost bubble can be popped right away to free its cell
-            popBtn = UIKit.Btn("Pop", panel.transform, L.T("Patlat"), new Color(0.85f, 0.3f, 0.35f), () => Board.PopBubble(Board.Selected), 24);
+            popBtn = UIKit.Btn("Pop", panel.transform, L.T("Patlat"), new Color(0.85f, 0.3f, 0.35f), () => Board.PopBubble(Board.Selected), 28);
             ((RectTransform)popBtn.transform).Anchor(new Vector2(1f, 1f), new Vector2(1f, 1f)).At(new Vector2(-200f, -10f), new Vector2(110f, 48f));
             popBtn.Label().fontStyle = FontStyle.Bold;
+            MinTouch.Manual(popBtn, new Vector4(-10f, -50f, -4f, -14f));
             popBtn.gameObject.SetActive(false);
         }
 
@@ -756,14 +810,17 @@ namespace KaraPati
             Cross(homeCg, boardCg);
             Orders.Refresh();
             ShowInfo(null);
-            Tut.Begin();
+            ShowNeeds();
+            WakePot();
+            Cats.EnterBoard();
+            if (Ftue && Tut.Step == 0) StartCoroutine(FirstCustomers()); else Tut.Begin();
             CheckKaraKazan();
         }
 
         /// <summary>From level 5 the Kara Kazan joins the table, once. If the table is full it waits for a free cell.</summary>
         void CheckKaraKazan()
         {
-            if (Level < Generators.KaraKazanLevel || Seen("got_karakazan") || (Tut != null && Tut.Active)) return;
+            if (Level < Generators.KaraKazanLevel || Seen("got_karakazan") || (Tut != null && Tut.Teaching)) return;
             if (Board.FindFirst(d => d.chain == Chains.KaraKazan, out _)) { FirstTime("got_karakazan"); Recipes.MagicOpen = true; return; }
             if (!Board.NearestEmpty(new Vector2Int(3, 4), out var e))
             {
@@ -786,6 +843,7 @@ namespace KaraPati
             Board.HideSelector();
             Cats.Deselect();
             infoKitten = null;
+            NewVisit();
             home.Refresh(false);
             Cross(boardCg, homeCg);
             Save();
@@ -796,6 +854,7 @@ namespace KaraPati
             if (OnBoard || OnTower) return;
             OnTower = true;
             Sfx.Play("whoosh", 1.1f);
+            FirstTime("open_tower");
             tower.Refresh();
             Cross(homeCg, towerCg);
             tower.ScrollToFloor(0, true);
@@ -807,6 +866,7 @@ namespace KaraPati
             OnTower = false;
             tower.Deselect();
             Sfx.Play("whoosh", 0.85f);
+            NewVisit();
             home.Refresh(false);
             Cross(towerCg, homeCg);
             Save();
@@ -833,35 +893,42 @@ namespace KaraPati
         public bool FillFood()
         {
             if (FoodLevel > 0.95f) { Toast(L.T("Mama kabı zaten dolu.")); return false; }
-            bool wasHappy = CatHappy;
+            bool wasHappy = CatHappy, empty = FoodLevel <= 0f, both = empty && WaterLevel <= 0f;
             lastFed = DateTime.UtcNow.Ticks;
             Sfx.Play("spawn", 0.9f);
             Sfx.Play("paw", 1.15f, 0.8f);
-            AnnounceCare(wasHappy);
+            AnnounceCare(wasHappy, CareEnergy(empty, both));
             return true;
         }
 
         public bool FillWater()
         {
             if (WaterLevel > 0.95f) { Toast(L.T("Su kabı zaten dolu.")); return false; }
-            bool wasHappy = CatHappy;
+            bool wasHappy = CatHappy, empty = WaterLevel <= 0f, both = empty && FoodLevel <= 0f;
             lastWatered = DateTime.UtcNow.Ticks;
             Sfx.Play("bubble", 0.9f);
             Sfx.Play("paw", 1.15f, 0.8f);
-            AnnounceCare(wasHappy);
+            AnnounceCare(wasHappy, CareEnergy(empty, both));
             return true;
         }
 
-        void AnnounceCare(bool wasHappy)
+        void AnnounceCare(bool wasHappy, int energy)
         {
-            if (!wasHappy && CatHappy) Toast(L.F("Kara Pati mutlu! Siparişlerden +%{0} altın kazanırsın.", Mathf.RoundToInt(Tower.HappyBonus * 100f)), UIKit.Orange, 4f);
+            if (energy > 0) Toast(L.F("Kara Pati doydu ve sana can kattı: +{0} enerji! Siparişlerden de +%{1} altın.", energy, Mathf.RoundToInt(Tower.HappyBonus * 100f)), UIKit.Orange, 4f);
+            else if (!CatHappy && CareWaits) Toast(FoodLevel <= Tower.HappyAbove ? L.F("Şimdi biraz mama... İkisi de dolunca +{0} enerji!", Economy.BowlEnergy) : L.F("Şimdi biraz su... İkisi de dolunca +{0} enerji!", Economy.BowlEnergy));
+            else if (!wasHappy && CatHappy) Toast(L.F("Kara Pati mutlu! Siparişlerden +%{0} altın kazanırsın.", Mathf.RoundToInt(Tower.HappyBonus * 100f)), UIKit.Orange, 4f);
             else if (!CatHappy) Toast(FoodLevel <= Tower.HappyAbove ? L.T("Şimdi biraz mama...") : L.T("Şimdi biraz su..."));
             else Toast(L.T("Afiyet olsun Kara Pati!"));
             Save();
         }
 
+        Action crossEnd;   // finishes the screen change that is still running
+
         void Cross(CanvasGroup from, CanvasGroup to)
         {
+            // there and back at once: the first change ends before the next begins, or both screens would be gone
+            Tween.Stop("cross");
+            crossEnd?.Invoke();
             to.gameObject.SetActive(true);
             to.alpha = 0f;
             from.blocksRaycasts = false;
@@ -870,15 +937,19 @@ namespace KaraPati
             {
                 if (from) from.alpha = 1f - t;
                 if (to) to.alpha = t;
-            }, () =>
+            }, () => crossEnd?.Invoke(), "cross");
+            crossEnd = () =>
             {
+                crossEnd = null;
                 if (from) { from.gameObject.SetActive(false); from.alpha = 1f; from.blocksRaycasts = true; }
-                if (to) to.blocksRaycasts = true;
-            });
+                if (to) { to.alpha = 1f; to.blocksRaycasts = true; }
+            };
         }
 
         public void OpenAlbum() => album.Open();
-        public void OpenDaily() => dailyPanel.Open();
+        public void OpenDaily() { ShowStep("daily"); Touched("daily"); dailyPanel.Open(); }
+        public void OpenSettings() => settingsPanel.Open();
+        public void CloseSettings() { if (settingsPanel && settingsPanel.IsOpen) settingsPanel.Close(); }
         public void OnDailyClosed() { if (!OnBoard) home.Refresh(false); }
 
         public bool ClaimDaily()
@@ -931,11 +1002,21 @@ namespace KaraPati
         {
             // never over a hands-on task or before its last words
             do yield return new WaitForSeconds(0.6f); while (home.Working || StoryTalking);
-            if (!ModalOpen && !OnBoard && DailyAvailable) dailyPanel.Open();
+            if (!ModalOpen && !OnBoard && DailyAvailable) { OpenDaily(); home.Refresh(false); }   // back again: the reward says hello, and its button is there from now on
         }
 
         /// <summary>How many found clues the player has already seen in the case file.</summary>
         public int CluesSeen { get; private set; }
+        /// <summary>Found clues the player has not looked at in the case file yet.</summary>
+        public int CluesUnseen
+        {
+            get
+            {
+                int found = 0;
+                foreach (var c in Story.Clues) if (HasClue(c.id)) found++;
+                return found - CluesSeen;
+            }
+        }
 
         public void OpenCaseFile()
         {
@@ -1061,15 +1142,13 @@ namespace KaraPati
             return done >= ChapterGifts.TasksNeeded(chapter, gift);
         }
 
-        public bool AnyGiftReady
+        /// <summary>A gift chest waits in another chapter than this one.</summary>
+        public bool GiftReadyOutside(int chapter)
         {
-            get
-            {
-                for (int c = 0; c < Story.Chapters.Length; c++)
-                    for (int g = 0; g < ChapterGifts.At.Length; g++)
-                        if (GiftReady(c, g)) return true;
-                return false;
-            }
+            for (int c = 0; c < Story.Chapters.Length; c++)
+                for (int g = 0; g < ChapterGifts.At.Length; g++)
+                    if (c != chapter && GiftReady(c, g)) return true;
+            return false;
         }
 
         public void ClaimChapterGift(int chapter, int gift)
@@ -1324,6 +1403,7 @@ namespace KaraPati
         {
             if (amount <= 0) return;
             wallet.AddEnergy(amount);
+            AddStat("free_en", amount);
             RefreshHud();
             MarkDirty();
         }
@@ -1467,6 +1547,29 @@ namespace KaraPati
             }
         }
 
+        Action confirmYes;   // the open dialog waits for a yes or no; closing it is a no
+
+        /// <summary>A question about spending something: nothing happens unless the first button is pressed.
+        /// With "stay" the no is the bright button (the yes gives something up).</summary>
+        void Confirm(string speaker, string text, string yes, string no, Action then, bool stay = false)
+        {
+            if (dialogRoot.activeSelf) return;
+            ShowDialog(speaker, text);
+            confirmYes = then;
+            dialogNext.SetActive(false);
+            dialogAnswers[0].Label().text = yes;
+            dialogAnswers[1].Label().text = no;
+            dialogAnswers[stay ? 0 : 1].GetComponent<Image>().color = Theme.Ui(UIKit.Disabled);   // a cancel button like the others; story questions keep two equal answers
+            foreach (var b in dialogAnswers) b.gameObject.SetActive(true);
+        }
+
+        void EndConfirm()
+        {
+            confirmYes = null;
+            foreach (var b in dialogAnswers) { b.GetComponent<Image>().color = Theme.Ui(UIKit.Orange); b.gameObject.SetActive(false); }
+            dialogNext.SetActive(true);
+        }
+
         IEnumerator AskLater(Pick p, Action then)
         {
             while (dialogRoot.activeSelf) yield return null;
@@ -1475,6 +1578,13 @@ namespace KaraPati
 
         void Answer(int i)
         {
+            if (confirmYes != null)
+            {
+                var yes = confirmYes;
+                CloseDialog();
+                if (i == 0) yes();
+                return;
+            }
             if (asking == null) return;
             var p = asking;
             var then = afterPick;
@@ -1491,6 +1601,7 @@ namespace KaraPati
         void CloseDialog()
         {
             if (asking != null) return;   // it waits for an answer
+            if (confirmYes != null) EndConfirm();
             dialogRoot.SetActive(false);
             var d = dialogDone;
             dialogDone = null;
@@ -1544,6 +1655,8 @@ namespace KaraPati
             int chapter = Story.CurrentChapter(idx);
             wallet.SpendStamps(task.cost);
             TasksDone++;
+            NewVisit();
+            CountRepair(chapter, TasksDone == Story.ChapterEnd(chapter));
             StoryTalking = true;   // from here on, so that the refresh below starts no other talk
             Sfx.Play("stamp");
             Sfx.Play("ready", 1f, 0.6f);
@@ -1732,7 +1845,7 @@ namespace KaraPati
             if (!AllStickersCollected || IsGrandClaimed) return false;
             claimedSets.Add(Stickers.GrandId);
             wallet.AddGold(Stickers.GrandGold);
-            wallet.AddEnergy(Stickers.GrandEnergy);
+            AddEnergy(Stickers.GrandEnergy);
             AddStamps(Stickers.GrandStamps);
             Toast(L.F("Büyük ödül! +{0} altın, +{1} mühür, +{2} enerji", Stickers.GrandGold, Stickers.GrandStamps, Stickers.GrandEnergy), UIKit.Orange, 4.5f);
             Save();
@@ -1769,7 +1882,7 @@ namespace KaraPati
             ShowStickerPopup(id);
             var set = Stickers.SetOf(id);
             if (set != null && IsSetClaimable(set))
-                StartCoroutine(After(2.6f, () => Toast(L.F("\"{0}\" seti tamamlandı! Albümden ödülünü al.", set.name), UIKit.Orange, 4f)));
+                StartCoroutine(After(2.6f, () => { if (Shows("album")) Toast(L.F("\"{0}\" seti tamamlandı! Albümden ödülünü al.", set.name), UIKit.Orange, 4f); }));   // before that its button brings the news
         }
 
         /// <summary>The stickers of a finished task go into the album at once; the caller shows them later.</summary>
@@ -1807,7 +1920,7 @@ namespace KaraPati
             for (int st = before + 1; st <= after; st++)
             {
                 int en = Customers.StageEnergy(st), sp = Customers.StageStamps(c, st);
-                wallet.AddEnergy(en);
+                AddEnergy(en);
                 AddStamps(sp);
                 string title = Customers.StageName(c, st);
                 string extra = st >= c.MaxStage ? " " + L.T("Siparişleri artık +1 Pati Mührü verir!") : "";
@@ -1848,7 +1961,7 @@ namespace KaraPati
             Sfx.Play("ready", 1.25f, 0.7f);
             stickerPopIcon.sprite = ProcArt.StickerIcon(id);
             var set = Stickers.SetOf(id);
-            stickerPopText.text = L.T("<b>Yeni etiket!</b>") + "\n" + Stickers.Name(id) + (set != null ? "  <size=24>(" + set.name + ")</size>" : "");
+            stickerPopText.text = L.T("<b>Yeni etiket!</b>") + "\n" + Stickers.Name(id) + (set != null ? "  <size=28>(" + set.name + ")</size>" : "");
             // on the table it lies on the info bar, clear of the customers, the board and the messages over the bar
             stickerPop.anchoredPosition = new Vector2(0f, OnBoard ? -1922f : OnTower ? -140f : -Mathf.Min(2114f, Root.rect.height - 60f));
             stickerPop.SetAsLastSibling();
@@ -1859,8 +1972,10 @@ namespace KaraPati
         IEnumerator StickerPopCo()
         {
             stickerPopCg.alpha = 1f;
+            infoTitle.enabled = infoDesc.enabled = !OnBoard;   // it lies over them
             Tween.Pop(stickerPop, 0.35f);
             yield return new WaitForSecondsRealtime(2.4f);
+            infoTitle.enabled = infoDesc.enabled = true;
             float t = 0f;
             while (t < 0.35f) { t += Time.unscaledDeltaTime; stickerPopCg.alpha = 1f - t / 0.35f; yield return null; }
             stickerPopCg.alpha = 0f;
@@ -1884,7 +1999,7 @@ namespace KaraPati
                 return;
             }
 
-            infoTitle.text = d.Name + (Chains.IsSpecial(d.chain) ? "" : "  <size=26>(" + L.F("Sv. {0}", d.level) + ")</size>");
+            infoTitle.text = d.Name + (Chains.IsSpecial(d.chain) ? "" : "  <size=28>(" + L.F("Sv. {0}", d.level) + ")</size>");
             if (d.reserved)
             {
                 infoDesc.text = L.T("Minik Çırak bunu kazana taşıyacak. Vazgeçmek için Minik Çırak'a dokun.");
@@ -1902,7 +2017,7 @@ namespace KaraPati
             if (d.bubble)
             {
                 int left = Mathf.Max(0, Mathf.CeilToInt((float)TimeSpan.FromTicks(d.bubbleUntil - DateTime.UtcNow.Ticks).TotalSeconds));
-                infoTitle.text = d.Name + "  <size=26>(Baloncuk)</size>";
+                infoTitle.text = d.Name + "  <size=28>(Baloncuk)</size>";
                 infoDesc.text = L.F("Bedava kopya! {0} sn içinde açmazsan uçup gider.", left);
                 int price = Bubbles.Price(d.level);
                 actionBtn.gameObject.SetActive(true);
@@ -1912,7 +2027,8 @@ namespace KaraPati
             }
             if (Chains.IsStation(d.chain))
             {
-                actionBtn.gameObject.SetActive(true);
+                actionBtn.gameObject.SetActive(PotLit);
+                if (!PotLit) { infoDesc.text = L.T("Kazan soğuk. Dükkândaki ateşi yakınca burada da iksir kaynar."); return; }
                 if (d.BrewReady)
                 {
                     infoDesc.text = L.F("{0} hazır! Kazana dokun ya da al.", Chains.Name(Chains.Iksir, d.brew));
@@ -1960,7 +2076,7 @@ namespace KaraPati
             if (Chains.IsPotion(d.chain))
             {
                 var r = Recipes.Get(d.level);
-                infoDesc.text = L.F("Hayaletler bu iksiri sipariş eder: {0} altın + {1} mühür!", r != null ? r.Gold : 0, Recipes.PotionStamps);
+                infoDesc.text = L.F("Hayaletler bu iksiri sipariş eder: {0} altın + {1} mühür!", r != null ? r.Gold : 0, Economy.PotionSeals(r));
                 actionBtn.gameObject.SetActive(true);
                 actionBtn.Label().text = L.F("Sat  +{0}", BoardController.PotionSellPrice(d.level));
                 return;
@@ -1968,7 +2084,7 @@ namespace KaraPati
             if (Chains.IsGenerator(d.chain))
             {
                 int gl = GeneratorLevel(d.chain);
-                infoTitle.text = d.Name + "  <size=26>(" + L.F("Sv. {0}/{1}", gl, Generators.MaxLevel) + ")</size>";
+                infoTitle.text = d.Name + "  <size=28>(" + L.F("Sv. {0}/{1}", gl, Generators.MaxLevel) + ")</size>";
                 infoDesc.text = (d.chain == Chains.Kazan ? L.T("Kedi otu ve balık çıkarır.") : d.chain == Chains.Sandik ? L.T("Süt ve yün çıkarır.") : L.T("Sihir malzemeleri çıkarır, bazen iki tane birden.")) + " " + L.T("Dokun: 1 enerji.") + "\n" + Generators.ChanceText(gl);
                 actionBtn.gameObject.SetActive(true);
                 if (gl < Generators.MaxLevel)
@@ -2012,21 +2128,21 @@ namespace KaraPati
                     if (a.Training)
                     {
                         var tl = TimeSpan.FromTicks(Math.Max(0L, a.trainUntil - DateTime.UtcNow.Ticks));
-                        infoTitle.text = L.T("Eğitimdeki Yavru") + "  <size=24>(" + colName + ")</size>";
+                        infoTitle.text = L.T("Eğitimdeki Yavru") + "  <size=28>(" + colName + ")</size>";
                         infoDesc.text = L.F("Usta'dan ders alıyor. {0} dk {1} sn sonra Minik Çırak olacak.", tl.Minutes, tl.Seconds);
                         break;
                     }
                     if (a.star)
                     {
                         var sl = TimeSpan.FromTicks(Math.Max(0L, a.starUntil - DateTime.UtcNow.Ticks));
-                        infoTitle.text = Theme.Rich((a.butterfly ? "<color=#8FD3FF>" : "<color=#FFD24D>") + KittenChaos.RareKittenName(a.butterfly) + "</color>  <size=24>(" + colName + ")</size>");
+                        infoTitle.text = Theme.Rich((a.butterfly ? "<color=#8FD3FF>" : "<color=#FFD24D>") + KittenChaos.RareKittenName(a.butterfly) + "</color>  <size=28>(" + colName + ")</size>");
                         infoDesc.text = (a.butterfly
                             ? L.T("Usta'nın üstüne bırak: Kelebekli Minik Çırak olur. Beklerken topun yanına sürükle, orada oynasın.")
                             : L.T("Usta'nın üstüne bırak: Yıldızlı Minik Çırak olur. Beklerken topun yanına sürükle, orada oynasın."))
                             + "\n" + L.F("{0} sonra gidecek.", sl.TotalHours >= 1.0 ? L.F("{0} sa {1} dk", (int)sl.TotalHours, sl.Minutes) : L.F("{0} dk {1} sn", sl.Minutes, sl.Seconds));
                         break;   // no "Sahiplendir": a star kitten is never given away by mistake
                     }
-                    infoTitle.text = L.T("Yaramaz Yavru") + "  <size=24>(" + colName + ")</size>";
+                    infoTitle.text = L.T("Yaramaz Yavru") + "  <size=28>(" + colName + ")</size>";
                     if (a.state == KittenAgent.State.Napping) infoDesc.text = L.T("Mışıl mışıl uyuyor. Dokun, kalksın.");
                     else if (Cats.TrainBlock() == null) infoDesc.text = L.T("Usta'nın üstüne bırak: Minik Çırak olur. Kedi Evi'nde de güvende kalır.");
                     else if (Cats.FindHouse(out _)) infoDesc.text = L.T("Kedi Evi'ne sürükle: orada kovalanmaz, iki yavru Çırak olur.");
@@ -2052,7 +2168,7 @@ namespace KaraPati
                 }
                 case 4:
                 {
-                    infoTitle.text = Theme.Rich(a.star ? (a.butterfly ? "<color=#8FD3FF>" : "<color=#FFD24D>") + KittenChaos.RareMiniName(a.butterfly) + "</color>  <size=24>(" + colName + ")</size>" : L.F("{0} Minik Çırak", colName));
+                    infoTitle.text = Theme.Rich(a.star ? (a.butterfly ? "<color=#8FD3FF>" : "<color=#FFD24D>") + KittenChaos.RareMiniName(a.butterfly) + "</color>  <size=28>(" + colName + ")</size>" : L.F("{0} Minik Çırak", colName));
                     var left = TimeSpan.FromTicks(Math.Max(0L, a.expires - DateTime.UtcNow.Ticks));
                     infoDesc.text = (Cats.MiniBusy ? Cats.MiniStatus
                         : a.star ? L.T("Siparişlerde 'Hazırla'ya bas: iksiri ve malzemeleriyle siparişi baştan sona kendisi hazırlar.")
@@ -2112,7 +2228,10 @@ namespace KaraPati
                 int g = Levels.GoldReward(Level);
                 wallet.AddGold(g);
                 wallet.AddStamps(1);
+                AddStat("free_seal");
+                if (Energy < MaxEnergy) AddStat("free_en", MaxEnergy - Energy);
                 wallet.FillEnergy(MaxEnergy);
+                if (Level < Levels.NewsFrom) { quietGold += g; quietUps++; continue; }   // nothing opens yet: a line is enough
                 news.Add((L.F("Seviye {0}!", Level),
                     L.F("Tebrikler! Ödül: +{0} altın, +1 Pati Mührü ve enerjin doldu. Maksimum enerji artık {1}, depoda {2} yer var.", g, MaxEnergy, StorageSlots) +
                     (Level == MiniGames.UnlockLevel ? "\n\n" + L.T("Yeni: Oyun Odası açıldı! Ana ekrandaki yumak düğmesine dokun.") : "") +
@@ -2129,10 +2248,17 @@ namespace KaraPati
         // new levels, told at once, or after the end of a chapter
         readonly List<(string title, string text)> news = new List<(string, string)>();
         bool holdNews;
+        int quietGold, quietUps;
 
         void TellNews()
         {
             holdNews = false;
+            if (quietUps > 0)
+            {
+                Toast(L.F("Seviye {0}! +{1} altın, +{2} Pati Mührü, enerjin doldu.", Level, quietGold, quietUps), UIKit.Orange, 4.5f);
+                quietGold = quietUps = 0;
+                if (news.Count == 0) Sfx.Play("levelup");
+            }
             if (news.Count == 0) return;
             Sfx.Play("levelup");
             var now = news.ToArray();
@@ -2142,7 +2268,7 @@ namespace KaraPati
 
         // ------------------------------------------------------------------ storage box
         public bool IsOverStorage(Vector2 screen) =>
-            OnBoard && storageBtn && RectTransformUtility.RectangleContainsScreenPoint(storageBtn, screen, null);
+            OnBoard && storageBtn && storageBtn.gameObject.activeSelf && RectTransformUtility.RectangleContainsScreenPoint(storageBtn, screen, UIKit.CameraOf(storageBtn));
 
         /// <summary>Called when an item is dropped on the storage button. Returns true if it was handled.</summary>
         public bool TryStore(Vector2Int cell)
@@ -2159,7 +2285,7 @@ namespace KaraPati
                 Toast(L.F("Depo dolu! ({0} yer) Seviye atladıkça büyür.", StorageSlots));
                 return false;
             }
-            Storage.Add(new ItemData(d.chain, d.level));
+            Storage.Add(new ItemData(d.chain, d.level) { own = d.own });
             Board.Remove(cell);
             Board.HideSelector();
             ShowInfo(null);
@@ -2192,13 +2318,21 @@ namespace KaraPati
         {
             if (!eventTimerText) return;
             eventTimerText.text = EventActive ? EventTimeLeftText : L.T("bitti");
-            bool claimable = EventClaimed < PumpkinEvent.Path.Length && Pumpkins >= PumpkinEvent.Path[EventClaimed].need;
-            eventBadge.SetActive(claimable);
+            // over and nothing left to take: the button leaves the bar
+            bool show = Shows("event") && (EventActive || EventClaimable);
+            if (eventBtn.gameObject.activeSelf != show) eventBtn.gameObject.SetActive(show);
+            if (OnBoard || OnTower) eventBadge.SetActive(EventClaimable);
+            else if (home) home.RefreshMarks();
         }
+
+        public bool EventClaimable => EventClaimed < PumpkinEvent.Path.Length && Pumpkins >= PumpkinEvent.Path[EventClaimed].need;
+        public bool EventLastDay => EventActive && EventEnd - DateTime.UtcNow.Ticks < TimeSpan.TicksPerDay;
 
         public void AddPumpkins(int n)
         {
-            if (n <= 0 || !EventActive) return;
+            if (n <= 0) return;
+            if (!Shows("event")) { Pumpkins += n; MarkDirty(); return; }   // they wait for the festival to begin
+            if (!EventActive) return;
             Pumpkins += n;
             if (eventBtn)
             {
@@ -2283,9 +2417,10 @@ namespace KaraPati
             return true;
         }
 
-        public void AddStamps(int amount)
+        public void AddStamps(int amount, bool earned = false)
         {
             wallet.AddStamps(amount);
+            if (!earned) AddStat("free_seal", amount);
             RefreshHud();
             if (stampIcon) Tween.Punch(stampIcon, 0.3f, 0.35f);
             MarkDirty();
@@ -2301,7 +2436,7 @@ namespace KaraPati
             {
                 tripBtn.gameObject.SetActive(away);
                 // make room: the info panel starts after the trip button while it is visible
-                infoPanelRt.offsetMin = new Vector2(away ? 312f : 186f, infoPanelRt.offsetMin.y);
+                LayInfoPanel();
             }
             if (!away) return;
             bool ready = Cats.TripReady;
@@ -2338,11 +2473,25 @@ namespace KaraPati
             return true;
         }
 
+        /// <summary>The "+" beside the energy: says the price first, and what comes for free.</summary>
+        void AskEnergy()
+        {
+            if (Gold < EnergyPackCost) { NoGoldForEnergy(); return; }
+            Confirm(L.T("Kara Pati"), L.F("{0} enerji {1} altın tutuyor. Beklersen her {2} dakikada 1 enerji kendiliğinden gelir.", EnergyPackAmount, EnergyPackCost, Mathf.RoundToInt(EnergyRegenSec / 60f)),
+                L.F("{0} altına al", EnergyPackCost), L.T("Vazgeç"), BuyEnergy);
+        }
+
+        void NoGoldForEnergy()
+        {
+            Toast(L.F("{0} enerji için {1} altın gerekiyor.", EnergyPackAmount, EnergyPackCost), new Color(1f, 0.6f, 0.5f));
+            Sfx.Play("error");
+        }
+
         void BuyEnergy()
         {
             if (!wallet.SpendGold(EnergyPackCost))
             {
-                Toast(L.F("{0} enerji için {1} altın gerekiyor.", EnergyPackAmount, EnergyPackCost), new Color(1f, 0.6f, 0.5f));
+                NoGoldForEnergy();
                 return;
             }
             wallet.AddEnergy(EnergyPackAmount);
@@ -2355,6 +2504,8 @@ namespace KaraPati
         {
             Served++;
             tipIndex++;
+            FirstSec("first_order_sec");
+            MaybeWish();
             MarkDirty();
         }
 
@@ -2366,11 +2517,13 @@ namespace KaraPati
             levelText.text = Level.ToString();
             levelRing.fillAmount = Mathf.Clamp01(Xp / (float)Levels.XpToNext(Level));
             storageText.text = Storage.Count + "/" + StorageSlots;
+            NeedSteps();
         }
 
         public void OnBoardChanged()
         {
             Orders.Refresh();
+            NeedSteps();
             MarkDirty();
         }
 
@@ -2391,9 +2544,8 @@ namespace KaraPati
             if (!toastText) return;
             // on the table the messages show at the bottom, just above the info bar, so they don't cover
             // the counter where the cats say their words; on the home screen they lie on the strip under the scene,
-            // so the piece that was just restored stays in sight; in the tower right under its title, where only the edge of a floor is,
-            // or, with the roof in sight, at the bottom above the round button
-            if (toastRt) toastRt.anchoredPosition = new Vector2(0f, OnBoard ? -1862f : !OnTower ? HomeToastY : tower.RoofInView ? 300f - Root.rect.height : -258f);
+            // so the piece that was just restored stays in sight; in the tower just above its bottom bar
+            if (toastRt) toastRt.anchoredPosition = new Vector2(0f, OnBoard ? -1836f : OnTower ? -1830f : HomeToastY);
             toastText.text = msg;
             toastText.color = color ?? UIKit.Cream;
             if (toastCo != null) StopCoroutine(toastCo);
@@ -2421,7 +2573,7 @@ namespace KaraPati
             EventClaimed = 0;
             DailyIndex = 0;
             lastDailyDay = -1;
-            eventStart = DateTime.UtcNow.Ticks;
+            eventStart = 0;   // the festival begins when its button comes
             wallet.Load(20, 1, MaxEnergy, 0f);   // a new game: 20 gold, 1 stamp, full energy
             Served = 0;
             TasksDone = 0;
@@ -2446,9 +2598,15 @@ namespace KaraPati
             friendGiftDay = 0;
             TowerFriendsOn = true;
             stats.Clear();
+            nightAt = 0;
+            pausedAt = 0;
+            AddStat("session");
+            RefreshWish();
             achClaimed.Clear();
             UstaName = "";
             hintsSeen.Clear();
+            hintsSeen.Add(FirstSteps.Flag);
+            NewVisit();
             Recipes.MagicOpen = false;
             UstaNew = false;
             UstaPlayAt = 0;
@@ -2485,7 +2643,7 @@ namespace KaraPati
         void ShowIntro()
         {
             if (introSeen) return;
-            ShowDialog("Kara Pati", Story.IntroLine, () => { introSeen = true; MarkDirty(); MaybeShowDaily(); });
+            ShowDialog("Kara Pati", Story.IntroLine, () => { introSeen = true; MarkDirty(); });
         }
 
         void Save()
@@ -2494,6 +2652,8 @@ namespace KaraPati
             if (Board == null || Orders == null || Cats == null) return;
             var s = new SaveData
             {
+                econ = 1,
+                nightAt = nightAt,
                 gold = Gold,
                 energy = Energy,
                 energyTimer = wallet.RegenTimer,
@@ -2539,7 +2699,7 @@ namespace KaraPati
             // (e.g. Unity reloaded scripts mid-play), so never overwrite a good save with it
             if (s.cells.Count == 0) { Debug.LogWarning("KaraPati: masa boş görünüyor, kayıt atlandı."); return; }
             Orders.WriteSave(s.orders);
-            foreach (var it in Storage) s.storage.Add(new ReqSave { chain = it.chain, level = it.level });
+            foreach (var it in Storage) s.storage.Add(new ReqSave { chain = it.chain, level = it.level, own = it.own });
             Cats.WriteSave(s.kittens);
             s.ustaTrip = Cats.Trip + 1;
             s.ustaTripUntil = Cats.TripUntil;
@@ -2589,6 +2749,11 @@ namespace KaraPati
                 Served = s.served;
                 KittenHintShown = s.kittenHint;
                 TasksDone = Mathf.Clamp(s.tasksDone, 0, Story.TotalTasks);
+                // first of all: they say how this game shows itself (table and home screen ask for it below)
+                hintsSeen.Clear();
+                if (s.hints != null) foreach (var h in s.hints) hintsSeen.Add(h);
+                if (!Ftue && (s.served > 0 || s.tasksDone > 0)) hintsSeen.Add("first_cirak");   // its kittens stay as they are
+                NewVisit();
                 clues.Clear();
                 if (s.clues != null) foreach (var id in s.clues) clues.Add(id);
                 CluesSeen = Mathf.Min(s.cluesSeen, clues.Count);
@@ -2617,7 +2782,7 @@ namespace KaraPati
                         if (p != null && Decor.ParseItem(p.id, out _, out _) && p.floor >= 0 && p.floor < towerFloors) placed.Add(p);
                 MigrateSceneDecor(s.decorOwned);
                 // players from before the guide existed already know the basics
-                if (Tut.Step == 0 && (s.served > 0 || s.tasksDone > 0)) Tut.Step = Tutorial.Done;
+                if (Tut.Step == 0 && !Ftue && (s.served > 0 || s.tasksDone > 0)) Tut.Step = Tutorial.Done;
                 stickers.Clear();
                 if (s.stickers != null) foreach (var id in s.stickers) stickers.Add(id);
                 claimedSets.Clear();
@@ -2634,7 +2799,7 @@ namespace KaraPati
                     for (int k = 0; k < s.statKeys.Count && k < s.statVals.Count; k++) stats[s.statKeys[k]] = s.statVals[k];
                 if (s.achClaimed != null) achClaimed.AddRange(s.achClaimed);
 
-                eventStart = s.eventStart > 0 ? s.eventStart : DateTime.UtcNow.Ticks;
+                eventStart = s.eventStart > 0 || Ftue ? s.eventStart : DateTime.UtcNow.Ticks;
                 Pumpkins = s.pumpkins;
                 EventClaimed = s.eventClaimed;
                 DailyIndex = Mathf.Clamp(s.dailyIndex, 0, DailyRewards.Days.Length - 1);
@@ -2644,8 +2809,11 @@ namespace KaraPati
                 Storage.Clear();
                 if (s.storage != null)
                     foreach (var it in s.storage)
-                        if (!string.IsNullOrEmpty(it.chain)) Storage.Add(new ItemData(it.chain, it.level));
-                wallet.Load(s.gold, s.stamps, s.energy, s.energyTimer);
+                        if (!string.IsNullOrEmpty(it.chain)) Storage.Add(new ItemData(it.chain, it.level) { own = it.own });
+                int seals = s.econ == 0 ? Economy.Convert(s.stamps, TasksDone) : s.stamps;   // the repairs cost more now: once, the save says so afterwards
+                bool converted = seals != s.stamps;
+                nightAt = s.nightAt;
+                wallet.Load(s.gold, seals, s.energy, s.energyTimer);
                 if (s.stamp > 0)
                 {
                     // the energy that refilled while the game was closed
@@ -2659,8 +2827,7 @@ namespace KaraPati
                 Cats.SetTrip(s.ustaTrip - 1, s.ustaTripUntil, s.ustaTripColor > 0 ? s.ustaTripColor - 1 : KittenColors.Gece);
                 UstaName = s.ustaName ?? "";
                 UstaXp = s.ustaXp;
-                hintsSeen.Clear();
-                if (s.hints != null) foreach (var h in s.hints) hintsSeen.Add(h);
+                if (s.lastFed > 0 || s.lastWatered > 0 || s.towerFloors > 1 || placed.Count > 0) hintsSeen.Add("open_tower");   // older saves: she has been there
                 Recipes.MagicOpen = hintsSeen.Contains("got_karakazan");
                 UstaNew = s.ustaNew;
                 UstaPlayAt = s.ustaPlayAt;
@@ -2671,6 +2838,9 @@ namespace KaraPati
                     miniBest[i] = s.miniBest != null && i < s.miniBest.Count ? s.miniBest[i] : 0;
                 }
                 Orders.ReadSave(s.orders);
+                AddStat("session");
+                RefreshWish();
+                if (s.stamp > 0) NightBasket(s.stamp);
                 RefreshHud();
                 ShowInfo(null);
                 home.Refresh(false);
@@ -2678,8 +2848,9 @@ namespace KaraPati
                 if (!introSeen) ShowIntro();
                 else
                 {
-                    Toast(L.T("Tekrar hoş geldin, Kara Pati!"));
-                    MaybeShowDaily();
+                    if (converted) Toast(L.T("Onarım bedelleri değişti. Mühürlerin de aynı oranda çoğaldı, hiçbir şey kaybetmedin!"), UIKit.Orange, 6f);
+                    else Toast(L.T("Tekrar hoş geldin, Kara Pati!"));
+                    if (TasksDone > 0) MaybeShowDaily();   // by itself only from the second visit on, and after the first repair
                 }
             }
             catch (Exception e)

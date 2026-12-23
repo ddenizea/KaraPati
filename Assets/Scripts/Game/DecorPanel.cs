@@ -13,6 +13,7 @@ namespace KaraPati
         RectTransform sheet, rows;
         Text title, goldText;
         Button tabInv, tabShop, prevFloor, nextFloor, friendsToggle;
+        const float SheetH = 1240f;
         bool shopTab;
         int floor;
         int armedSlot = -1, armedVariant = -1;
@@ -37,44 +38,44 @@ namespace KaraPati
             sheet.anchorMin = new Vector2(0f, 0f);
             sheet.anchorMax = new Vector2(1f, 0f);
             sheet.pivot = new Vector2(0.5f, 0f);
-            sheet.sizeDelta = new Vector2(-20f, 1080f);
+            sheet.sizeDelta = new Vector2(-20f, SheetH);
             sheet.anchoredPosition = new Vector2(0f, 10f);
 
             var icon = UIKit.Img("Icon", sheet, ProcArt.Brush, Color.white);
             icon.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(26f, -18f), new Vector2(84f, 84f));
             // floor picker: < 1. Kat > decides where a placed ornament goes
-            prevFloor = UIKit.Btn("PrevFloor", sheet, "<", UIKit.PanelDark, () => ChangeFloor(-1), 36);
-            ((RectTransform)prevFloor.transform).Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(122f, -14f), new Vector2(60f, 56f));
+            prevFloor = UIKit.Btn("PrevFloor", sheet, "<", UIKit.PanelDark, () => ChangeFloor(-1), 48);
+            ((RectTransform)prevFloor.transform).Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(126f, -12f), new Vector2(88f, 92f));
             title = UIKit.Txt("Title", sheet, "", 34, UIKit.Orange, TextAnchor.MiddleCenter, false);
             title.fontStyle = FontStyle.Bold;
             title.resizeTextForBestFit = true;   // long floor names shrink instead of wrapping
-            title.resizeTextMinSize = 20;
+            title.resizeTextMinSize = 28;
             title.resizeTextMaxSize = 34;
-            title.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(190f, -16f), new Vector2(440f, 50f));
-            nextFloor = UIKit.Btn("NextFloor", sheet, ">", UIKit.PanelDark, () => ChangeFloor(1), 36);
-            ((RectTransform)nextFloor.transform).Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(638f, -14f), new Vector2(60f, 56f));
-            var sub = UIKit.Txt("Sub", sheet, L.T("Oklarla katı seç, envanterden bir süse dokun."), 24, new Color(1f, 1f, 1f, 0.7f), TextAnchor.MiddleLeft, false);
-            sub.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(126f, -66f), new Vector2(640f, 34f));
+            title.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(222f, -14f), new Vector2(416f, 88f));
+            nextFloor = UIKit.Btn("NextFloor", sheet, ">", UIKit.PanelDark, () => ChangeFloor(1), 48);
+            ((RectTransform)nextFloor.transform).Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(646f, -12f), new Vector2(88f, 92f));
+            var sub = UIKit.Txt("Sub", sheet, L.T("Oklarla katı seç, envanterden bir süse dokun."), 28, new Color(1f, 1f, 1f, 0.8f), TextAnchor.MiddleCenter, false);
+            sub.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, -112f), new Vector2(1000f, 38f));
 
             var coin = UIKit.Img("Coin", sheet, ProcArt.Coin, Color.white);
-            coin.rectTransform.Anchor(new Vector2(1f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(-300f, -52f), new Vector2(50f, 50f));
+            coin.rectTransform.Anchor(new Vector2(1f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(-262f, -58f), new Vector2(50f, 50f));
             goldText = UIKit.Txt("Gold", sheet, "", 34, UIKit.Cream, TextAnchor.MiddleLeft, false);
-            goldText.rectTransform.Anchor(new Vector2(1f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(-190f, -52f), new Vector2(160f, 50f));
+            goldText.rectTransform.Anchor(new Vector2(1f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(-168f, -58f), new Vector2(130f, 50f));
 
             var close = UIKit.Btn("Close", sheet, "X", new Color(0.8f, 0.3f, 0.35f), Close, 40);
             ((RectTransform)close.transform).Anchor(new Vector2(1f, 1f), new Vector2(1f, 1f)).At(new Vector2(-18f, -18f), new Vector2(84f, 84f));
 
             tabInv = UIKit.Btn("TabInv", sheet, L.T("Envanter"), UIKit.PanelDark, () => SetTab(false), 32);
-            ((RectTransform)tabInv.transform).Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(-180f, -116f), new Vector2(340f, 76f));
+            ((RectTransform)tabInv.transform).Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(-250f, -158f), new Vector2(480f, 100f));
             tabShop = UIKit.Btn("TabShop", sheet, L.T("Dükkân"), UIKit.PanelDark, () => SetTab(true), 32);
-            ((RectTransform)tabShop.transform).Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(180f, -116f), new Vector2(340f, 76f));
+            ((RectTransform)tabShop.transform).Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(250f, -158f), new Vector2(480f, 100f));
 
             rows = UIKit.Rect("Rows", sheet);
-            UIKit.Stretch(rows, 20f, 20f, 210f, 116f);
+            UIKit.Stretch(rows, 20f, 20f, 270f, 130f);
 
             // best friends visiting the tower: on / off
             friendsToggle = UIKit.Btn("FriendsToggle", sheet, "", UIKit.PanelDark, () => { GM.SetTowerFriends(!GM.TowerFriendsOn); Fill(); }, 28);
-            ((RectTransform)friendsToggle.transform).Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f)).At(new Vector2(0f, 56f), new Vector2(720f, 76f));
+            ((RectTransform)friendsToggle.transform).Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f)).At(new Vector2(0f, 20f), new Vector2(760f, 100f));
             gameObject.SetActive(false);
         }
 
@@ -89,7 +90,7 @@ namespace KaraPati
             transform.SetAsLastSibling();
             Fill();
             var s = sheet;
-            Tween.Run(0.3f, t => { if (s) s.anchoredPosition = new Vector2(0f, Mathf.Lerp(-1080f, 10f, Tween.OutCubic(t))); });
+            Tween.Run(0.3f, t => { if (s) s.anchoredPosition = new Vector2(0f, Mathf.Lerp(-SheetH, 10f, Tween.OutCubic(t))); });
         }
 
         public void Close() => gameObject.SetActive(false);
@@ -144,15 +145,15 @@ namespace KaraPati
                 row.anchorMin = new Vector2(0f, 1f);
                 row.anchorMax = new Vector2(1f, 1f);
                 row.pivot = new Vector2(0.5f, 1f);
-                row.anchoredPosition = new Vector2(0f, -slot * 186f);
-                row.sizeDelta = new Vector2(0f, 176f);
+                row.anchoredPosition = new Vector2(0f, -slot * 210f);
+                row.sizeDelta = new Vector2(0f, 200f);
 
                 var label = UIKit.Txt("Label", row, Decor.SlotNames[slot], 30, UIKit.Cream, TextAnchor.MiddleLeft, false);
                 label.fontStyle = FontStyle.Bold;
                 label.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(12f, 10f), new Vector2(200f, 60f));
 
                 for (int v = 1; v < Decor.Variants; v++)
-                    Tile(row, slot, v, 230f + (v - 1) * 230f);
+                    Tile(row, slot, v, 214f + (v - 1) * 268f);
             }
         }
 
@@ -166,43 +167,42 @@ namespace KaraPati
 
             var bg = UIKit.Img("Tile", row, ProcArt.Rounded, armed ? UIKit.Orange : new Color(0.14f, 0.09f, 0.2f, 0.95f), true);
             var rt = bg.rectTransform;
-            rt.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(x, 0f), new Vector2(210f, 168f));
+            rt.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(x, 0f), new Vector2(260f, 200f));
             bg.raycastTarget = true;
             var b = bg.gameObject.AddComponent<Button>();
             b.transition = Selectable.Transition.None;
             int s0 = slot, v0 = v;
             b.onClick.AddListener(() => OnTile(s0, v0));
 
-            var tint = DecorArt.IconTint(slot, v);
-            if (dim) tint = new Color(tint.r, tint.g, tint.b, 0.3f);
+            var tint = dim ? new Color(1f, 1f, 1f, 0.45f) : Color.white;
             var ic = UIKit.Img("Icon", rt, DecorArt.Icon(slot, v), tint);
-            ic.rectTransform.At(new Vector2(0f, 3f), new Vector2(84f, 84f));   // clear of its name above and its price below
+            ic.rectTransform.At(new Vector2(0f, 39f), new Vector2(slot == 0 ? 236f : 150f, 106f));   // its name and its price stand below it
             ic.preserveAspect = true;
 
-            var name = UIKit.Txt("Name", rt, Decor.VariantNames[slot][v], 22, new Color(1f, 1f, 1f, dim ? 0.35f : 0.75f), TextAnchor.MiddleCenter, false);
-            name.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, -4f), new Vector2(200f, 28f));
+            var name = UIKit.Txt("Name", rt, Decor.VariantNames[slot][v], 28, new Color(1f, 1f, 1f, dim ? 0.85f : 1f), TextAnchor.MiddleCenter, false);
+            name.rectTransform.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f)).At(new Vector2(0f, 44f), new Vector2(256f, 36f));
 
             string caption;
             Color capColor;
             if (shopTab)
             {
                 caption = armed ? L.T("Emin misin?") : L.F("{0} altın", price);
-                capColor = armed ? Color.white : GM.Gold >= price ? new Color(1f, 0.85f, 0.4f) : new Color(1f, 0.55f, 0.5f);
+                capColor = armed ? Color.white : GM.Gold >= price ? UIKit.Cream : new Color(1f, 0.55f, 0.5f);
             }
             else
             {
                 caption = have > 0 ? L.F("x{0}  Yerleştir", have) : L.T("Yok");
-                capColor = have > 0 ? UIKit.Cream : new Color(1f, 1f, 1f, 0.35f);
+                capColor = have > 0 ? UIKit.Cream : new Color(1f, 1f, 1f, 0.85f);
             }
-            var cap = UIKit.Txt("Cap", rt, caption, 24, capColor, TextAnchor.MiddleCenter, false);
-            cap.rectTransform.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f)).At(new Vector2(0f, 6f), new Vector2(200f, 34f));
+            var cap = UIKit.Txt("Cap", rt, caption, 28, capColor, TextAnchor.MiddleCenter, false);
+            cap.rectTransform.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f)).At(new Vector2(0f, 10f), new Vector2(256f, 36f));
 
             // in the shop, show how many you already have in a corner badge
             if (shopTab && have > 0)
             {
                 var badge = UIKit.Img("Have", rt, ProcArt.Circle, UIKit.Green);
-                badge.rectTransform.At(new Vector2(80f, 50f), new Vector2(44f, 44f));
-                var bt = UIKit.Txt("N", badge.transform, have.ToString(), 24, Color.white, TextAnchor.MiddleCenter, false);
+                badge.rectTransform.At(new Vector2(104f, 74f), new Vector2(48f, 48f));
+                var bt = UIKit.Txt("N", badge.transform, have.ToString(), 28, Color.white, TextAnchor.MiddleCenter, false);
                 UIKit.Stretch(bt.rectTransform);
             }
         }

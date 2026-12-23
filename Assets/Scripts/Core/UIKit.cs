@@ -146,6 +146,7 @@ namespace KaraPati
         {
             var img = Img(name, parent, ProcArt.Rounded, bg, true);
             img.raycastTarget = true;
+            img.gameObject.AddComponent<MinTouch>();
             var b = img.gameObject.AddComponent<Button>();
             var colors = b.colors;
             colors.pressedColor = new Color(0.8f, 0.8f, 0.8f);
@@ -157,6 +158,13 @@ namespace KaraPati
             t.font = TitleFont;
             Stretch(t.rectTransform, 6, 6, 4, 4);
             return b;
+        }
+
+        /// <summary>The camera a canvas is drawn with (none for a plain overlay canvas), for turning screen points into places.</summary>
+        public static Camera CameraOf(Component c)
+        {
+            var canvas = c.GetComponentInParent<Canvas>();
+            return canvas && canvas.rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.rootCanvas.worldCamera : null;
         }
 
         public static Text Label(this Button b) => b.GetComponentInChildren<Text>();

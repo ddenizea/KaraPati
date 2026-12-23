@@ -218,7 +218,7 @@ namespace KaraPati
             name.raycastTarget = false;
             name.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(tx, -16f), new Vector2(tw, 80f));
 
-            var info = UIKit.Txt("Info", rt, "", 26, new Color(0.45f, 0.32f, 0.22f), TextAnchor.LowerLeft, false);
+            var info = UIKit.Txt("Info", rt, "", 28, new Color(0.45f, 0.32f, 0.22f), TextAnchor.LowerLeft, false);
             info.raycastTarget = false;
             info.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(0f, 0f)).At(new Vector2(tx, 14f), new Vector2(tw, 120f));
             if (!here) info.text = L.F("{0}. seviyede gelir", c.unlockLevel);
@@ -232,7 +232,7 @@ namespace KaraPati
                     heart.preserveAspect = true;
                     heart.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(0f, 0.5f)).At(new Vector2(tx + s * 32f, 60f), new Vector2(28f, 28f));
                 }
-                string next = bf ? "<color=#B0457A>" + L.T("Can Dostu!") + "</color>"
+                string next = bf ? "\u00a0"   // the stage above says it already
                                  : L.F("{0}/{1} puan", GM.FriendPoints(c) - c.PointsFor(st), c.steps[st]);
                 info.text = Customers.StageName(c, st) + "\n\n" + next;
             }

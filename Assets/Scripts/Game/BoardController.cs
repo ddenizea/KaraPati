@@ -30,6 +30,8 @@ namespace KaraPati
         public bool Ready { get; private set; }
         public RectTransform CatsLayer => catsLayer;
         public RectTransform FxLayer => fxLayer;
+        /// <summary>The shelf over the table, under everything that stands or walks on it (the Big Wish hangs there).</summary>
+        public WishBadge AddWishBadge() => WishBadge.Make(grid, itemsLayer.GetSiblingIndex());
 
         GameManager GM => GameManager.I;
 
@@ -108,7 +110,7 @@ namespace KaraPati
 
         public bool ScreenToCell(Vector2 screen, out Vector2Int cell)
         {
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(grid, screen, null, out var lp);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(grid, screen, UIKit.CameraOf(grid), out var lp);
             cell = LocalToCell(lp);
             return InBounds(cell);
         }
@@ -258,8 +260,13 @@ namespace KaraPati
             return all;
         }
 
+        HashSet<Vector2Int> neededCells = new HashSet<Vector2Int>();
+        /// <summary>A waiting customer asks for the item here (it wears the green tick).</summary>
+        public bool IsNeeded(Vector2Int c) => neededCells.Contains(c);
+
         public void MarkNeeded(HashSet<Vector2Int> cells)
         {
+            neededCells = cells;
             foreach (var c in AllCells())
             {
                 var v = views[c.x, c.y];
@@ -409,6 +416,7 @@ namespace KaraPati
                 if (!GM.TryStore(from)) Tween.Move(v.rt, CellPos(from), 0.15f);
                 return;
             }
+            if (a != null && !a.Locked && GM.WishDrop(from, screen)) return;
             bool movable = a != null && (!a.Locked || CanMoveBubble(a));
             if (!movable || !ScreenToCell(screen, out var to) || to == from)
             {
@@ -500,10 +508,17 @@ namespace KaraPati
             int level = Generators.Roll(GM.GeneratorLevel(gen.chain));
             if (v) Tween.Punch(v.rt, 0.15f, 0.25f);
             Sfx.Play("spawn", level > 1 ? 1.25f : 1f);
-            SpawnFrom(c, e, new ItemData(GeneratorDrop(gen.chain), level));
+            string drop = null;
+            if (GM.Ftue && (drop = FirstSteps.Drop(gen.chain, GM.Stat("drop_" + gen.chain))) != null) { GM.AddStat("drop_" + gen.chain); level = 1; }   // the first taps give what the first customers want
+            SpawnFrom(c, e, new ItemData(drop ?? GeneratorDrop(gen.chain), level) { own = Economy.Units(level) });
+            GM.AddStat("tap");
+            GM.FirstSec("first_tap_sec");
             // the Kara Kazan sometimes bubbles over: a second thing for free
             if (gen.chain == Chains.KaraKazan && Random.value < Generators.KaraKazanDouble && NearestEmpty(c, out var e2))
-                SpawnFrom(c, e2, new ItemData(GeneratorDrop(gen.chain), Generators.Roll(GM.GeneratorLevel(gen.chain))));
+            {
+                int extra = Generators.Roll(GM.GeneratorLevel(gen.chain));
+                SpawnFrom(c, e2, new ItemData(GeneratorDrop(gen.chain), extra) { own = Economy.Units(extra) });
+            }
             GM.OnBoardChanged();
             GM.Tut?.Notify("spawn");
         }
@@ -525,7 +540,7 @@ namespace KaraPati
             var tv = views[to.x, to.y];
             data[to.x, to.y] = null; views[to.x, to.y] = null;
             if (tv) Destroy(tv.gameObject);
-            var nd = new ItemData(carried.chain, carried.level + 1);
+            var nd = new ItemData(carried.chain, carried.level + 1) { own = carried.own + t.own };
             Set(to, nd, true);
             Sfx.Play("pop", 0.85f + 0.1f * nd.level);
             FX.Burst(fxLayer, CellPos(to), ProcArt.ChainColor(nd.chain), nd.level >= 4 ? 12 : 7);
@@ -559,7 +574,7 @@ namespace KaraPati
             data[from.x, from.y] = null; views[from.x, from.y] = null;
             if (fv) Destroy(fv.gameObject);
 
-            var nd = new ItemData(a.chain, a.level + 1);
+            var nd = new ItemData(a.chain, a.level + 1) { own = a.own + data[to.x, to.y].own };
             Set(to, nd, true);
             Sfx.Play("pop", 0.85f + 0.1f * nd.level);   // higher merges sound brighter
             FX.Burst(fxLayer, CellPos(to), ProcArt.ChainColor(nd.chain), nd.level >= 4 ? 12 : 7);
@@ -568,6 +583,7 @@ namespace KaraPati
             GM.AddStat("merge");
             if (nd.level == Chains.MaxLevel(nd.chain))
                 GM.Toast(L.F("Harika! {0} - en üst seviye!", nd.Name), UIKit.Orange);
+            GM.FirstSec("first_merge_sec");
             GM.OnBoardChanged();
             GM.Tut?.Notify("merge");
         }
@@ -611,6 +627,12 @@ namespace KaraPati
             var pot = data[potCell.x, potCell.y];
             var v = views[from.x, from.y];
             int done = GM.TasksDone;
+            if (!GM.PotLit)
+            {
+                Tween.Move(v.rt, CellPos(from), 0.15f);
+                GM.PotIsCold();
+                return;
+            }
             if (pot.brew > 0)
             {
                 Tween.Move(v.rt, CellPos(from), 0.15f);
@@ -626,6 +648,7 @@ namespace KaraPati
                     return;
                 }
                 pot.mix = Recipes.Key(a.chain, a.level);
+                pot.own = a.own;
                 Sfx.Play("spawn", 0.8f);
                 ConsumeInto(from, potCell);
                 var partners = Recipes.PartnersOf(a.chain, a.level, done);
@@ -668,7 +691,7 @@ namespace KaraPati
         /// Put an ingredient that is not on the table (the Mini Apprentice carried it) into the pot.
         /// First one waits in the pot, the matching second one starts the brew. False if the pot can't take it.
         /// </summary>
-        public bool FeedPot(Vector2Int potCell, string chain, int level)
+        public bool FeedPot(Vector2Int potCell, string chain, int level, int own = 0)
         {
             var pot = Get(potCell);
             if (pot == null || !Chains.IsStation(pot.chain) || pot.brew > 0) return false;
@@ -677,6 +700,7 @@ namespace KaraPati
             {
                 if (!Recipes.AnyUses(chain, level, done)) return false;
                 pot.mix = Recipes.Key(chain, level);
+                pot.own = own;
                 Sfx.Play("spawn", 0.8f);
             }
             else
@@ -704,6 +728,7 @@ namespace KaraPati
             var pot = data[c.x, c.y];
             var v = ViewAt(c);
             if (pot.BrewReady) { CollectPotion(c); return; }
+            if (!GM.PotLit) { if (v) Tween.Punch(v.rt, 0.06f, 0.2f); GM.PotIsCold(); return; }
             if (v) Tween.Punch(v.rt, 0.1f, 0.2f);
             if (pot.brew == 0 && string.IsNullOrEmpty(pot.mix)) GM.Toast(L.T("Kazana iki malzeme sürükle, iksir kaynasın! Tarifler için kazanı seç."));
         }
@@ -747,7 +772,7 @@ namespace KaraPati
                 if (!NearestEmpty(c, out var e)) { GM.Toast(L.T("Masa dolu!")); return; }
                 Recipes.ParseKey(pot.mix, out var mc, out var ml);
                 pot.mix = "";
-                SpawnFrom(c, e, new ItemData(mc, ml));
+                SpawnFrom(c, e, new ItemData(mc, ml) { own = pot.own });
                 RefreshView(c);
                 Select(c);
                 GM.OnBoardChanged();
@@ -817,7 +842,7 @@ namespace KaraPati
 
         void Stash(ItemData d)
         {
-            if (GM.Storage.Count < GM.StorageSlots) GM.Storage.Add(new ItemData(d.chain, d.level));
+            if (GM.Storage.Count < GM.StorageSlots) GM.Storage.Add(new ItemData(d.chain, d.level) { own = d.own });
             else GM.AddGold(Chains.Value(d.level));
         }
 
@@ -936,7 +961,7 @@ namespace KaraPati
             {
                 var d = data[c.x, c.y];
                 if (d == null) continue;
-                list.Add(new CellSave { x = c.x, y = c.y, chain = d.chain, level = d.level, nap = d.nap, cd = d.cd, bubble = d.bubble, bubbleUntil = d.bubbleUntil, mix = d.mix, brew = d.brew, brewUntil = d.brewUntil, cats = d.cats, catCols = d.catCols });
+                list.Add(new CellSave { x = c.x, y = c.y, chain = d.chain, level = d.level, nap = d.nap, cd = d.cd, bubble = d.bubble, bubbleUntil = d.bubbleUntil, mix = d.mix, brew = d.brew, brewUntil = d.brewUntil, cats = d.cats, catCols = d.catCols, own = d.own });
             }
         }
 
@@ -949,7 +974,7 @@ namespace KaraPati
                 // cats used to live on the grid in the first prototype; they walk freely now
                 if (!InBounds(c) || string.IsNullOrEmpty(s.chain) || s.chain == Chains.Kedi) continue;
                 if (s.bubble && s.bubbleUntil <= System.DateTime.UtcNow.Ticks) continue; // popped while away
-                var item = new ItemData(s.chain, s.level) { nap = s.nap, bubble = s.bubble, bubbleUntil = s.bubbleUntil, mix = s.mix ?? "", brew = s.brew, brewUntil = s.brewUntil, cats = s.cats, catCols = (s.catCols ?? "").PadRight(s.cats, '0') };   // houses from before colours: orange kittens
+                var item = new ItemData(s.chain, s.level) { nap = s.nap, bubble = s.bubble, bubbleUntil = s.bubbleUntil, mix = s.mix ?? "", brew = s.brew, brewUntil = s.brewUntil, own = s.own, cats = s.cats, catCols = (s.catCols ?? "").PadRight(s.cats, '0') };   // houses from before colours: orange kittens
                 item.readyNotified = item.BrewReady; // finished while away: no extra toast on load
                 Set(c, item);
             }

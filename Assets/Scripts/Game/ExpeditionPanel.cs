@@ -34,8 +34,8 @@ namespace KaraPati
             var title = UIKit.Txt("Title", panel, L.T("Usta'yı Keşfe Gönder"), 50, ink, TextAnchor.MiddleLeft, false);
             title.fontStyle = FontStyle.Bold;
             title.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(160f, -30f), new Vector2(640f, 64f));
-            var sub = UIKit.Txt("Sub", panel, L.T("Enerji harcar. Keşifteyken malzeme getirmez, yavrulara tıslamaz."), 26, new Color(0.4f, 0.28f, 0.2f), TextAnchor.MiddleLeft, false);
-            sub.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(162f, -94f), new Vector2(700f, 40f));
+            var sub = UIKit.Txt("Sub", panel, L.T("Kısa gezinti bedava. Keşifteyken malzeme getirmez, yavrulara tıslamaz."), 28, new Color(0.4f, 0.28f, 0.2f), TextAnchor.MiddleLeft, false);
+            sub.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(162f, -86f), new Vector2(680f, 72f));
 
             var close = UIKit.Btn("Close", panel, "X", new Color(0.75f, 0.3f, 0.35f), Close, 44);
             ((RectTransform)close.transform).Anchor(new Vector2(1f, 1f), new Vector2(1f, 1f)).At(new Vector2(-24f, -24f), new Vector2(90f, 90f));
@@ -90,6 +90,16 @@ namespace KaraPati
             cost.fontStyle = FontStyle.Bold;
             cost.raycastTarget = false;
             cost.rectTransform.Anchor(new Vector2(1f, 0.5f), new Vector2(0.5f, 0.5f)).At(new Vector2(-30f, 0f), new Vector2(60f, 50f));
+            if (Expeditions.Energy[k] == 0)
+            {
+                bolt.gameObject.SetActive(false);
+                cost.gameObject.SetActive(false);
+                var label = go.Label();
+                label.text = L.T("Bedava gönder");
+                label.fontSize = 32;
+                label.alignment = TextAnchor.MiddleCenter;
+                UIKit.Stretch(label.rectTransform, 6, 6, 4, 4);
+            }
             goImgs[k] = go.GetComponent<Image>();
         }
 

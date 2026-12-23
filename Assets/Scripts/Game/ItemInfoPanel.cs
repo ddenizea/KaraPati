@@ -21,7 +21,7 @@ namespace KaraPati
         static readonly Color Paper = new Color(0.93f, 0.86f, 0.72f);
         static readonly Color Card = new Color(1f, 0.96f, 0.88f);
         static readonly Color Ink = new Color(0.32f, 0.2f, 0.12f);
-        static readonly Color Dim = new Color(0.32f, 0.2f, 0.12f, 0.55f);
+        static readonly Color Dim = new Color(0.32f, 0.2f, 0.12f, 0.85f);
         static readonly Color TileBg = new Color(0.86f, 0.79f, 0.66f);
         static readonly Color TileUnknown = new Color(0.8f, 0.74f, 0.62f);
         static readonly Color TileCurrent = new Color(0.6f, 0.82f, 0.42f);
@@ -129,7 +129,7 @@ namespace KaraPati
                 ic.preserveAspect = true;
                 if (level > 0)
                 {
-                    var lt = UIKit.Txt("Lv", rt, level.ToString(), Mathf.RoundToInt(size * 0.15f), new Color(0.32f, 0.2f, 0.12f, 0.7f), TextAnchor.LowerRight, false);
+                    var lt = UIKit.Txt("Lv", rt, level.ToString(), Mathf.Max(28, Mathf.RoundToInt(size * 0.15f)), new Color(0.32f, 0.2f, 0.12f, 0.7f), TextAnchor.LowerRight, false);
                     lt.fontStyle = FontStyle.Bold;
                     UIKit.Stretch(lt.rectTransform, 8f, 10f, 8f, 4f);
                 }
@@ -145,7 +145,7 @@ namespace KaraPati
                 // how many of these are on the table right now
                 var b = UIKit.Img("Count", rt, ProcArt.Circle, Badge);
                 b.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(6f, -6f), new Vector2(48f, 48f));
-                var bt = UIKit.Txt("N", b.transform, count.ToString(), 26, Color.white, TextAnchor.MiddleCenter, false);
+                var bt = UIKit.Txt("N", b.transform, count.ToString(), 28, Color.white, TextAnchor.MiddleCenter, false);
                 bt.fontStyle = FontStyle.Bold;
                 UIKit.Stretch(bt.rectTransform);
             }
@@ -191,7 +191,7 @@ namespace KaraPati
         static void GridFor(int levels, out int columns, out float tile)
         {
             if (levels <= 4) { columns = levels; tile = 170f; }
-            else if (levels <= 16) { columns = 4; tile = 170f; }
+            else if (levels <= 16) { columns = 4; tile = 160f; }   // room for the arrow at the end of a row
             else { columns = 5; tile = 128f; }
         }
 
@@ -235,7 +235,7 @@ namespace KaraPati
             }
             var hint = UIKit.Txt("Hint", card,
                 found < max ? L.F("Birleştirdikçe gizli seviyeler açılır ({0}/{1}).", found, max) : L.T("Bütün seviyeleri keşfettin!"),
-                26, Dim, TextAnchor.MiddleCenter, false);
+                28, Dim, TextAnchor.MiddleCenter, false);
             hint.rectTransform.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f)).At(new Vector2(0f, 32f), new Vector2(800f, 44f));
             y += 20f;
 
@@ -247,12 +247,12 @@ namespace KaraPati
             var st = UIKit.Txt("Label", srow, L.T("Nereden çıkar:"), 40, Ink, TextAnchor.MiddleRight, false);
             st.fontStyle = FontStyle.Bold;
             st.rectTransform.Anchor(new Vector2(0.5f, 0.5f), new Vector2(1f, 0.5f)).At(new Vector2(-20f, 18f), new Vector2(420f, 60f));
-            var sd = UIKit.Txt("Desc", srow, L.T("dokun: 1 enerji"), 26, Dim, TextAnchor.MiddleRight, false);
+            var sd = UIKit.Txt("Desc", srow, L.T("dokun: 1 enerji"), 28, Dim, TextAnchor.MiddleRight, false);
             sd.rectTransform.Anchor(new Vector2(0.5f, 0.5f), new Vector2(1f, 0.5f)).At(new Vector2(-20f, -26f), new Vector2(420f, 40f));
             var icon = UIKit.Img("Src", srow, ProcArt.Item(src, 1), Color.white);
             icon.rectTransform.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(10f, 0f), new Vector2(150f, 150f));
             icon.preserveAspect = true;
-            var sn = UIKit.Txt("Name", srow, Chains.Name(src, 1), 26, Ink, TextAnchor.MiddleLeft, false);
+            var sn = UIKit.Txt("Name", srow, Chains.Name(src, 1), 28, Ink, TextAnchor.MiddleLeft, false);
             sn.rectTransform.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(170f, 0f), new Vector2(260f, 40f));
 
             // ---- which potions use it (only unlocked recipes)
@@ -272,8 +272,8 @@ namespace KaraPati
                 int need = r.aChain == d.chain ? r.aLevel : r.bLevel;
                 var pos = new Vector2((i - (n - 1) / 2f) * 170f, -64f);
                 Tile(urow, pos, 120f, ProcArt.Item(Chains.Iksir, r.id), true, need == d.level, 0, 0);
-                var cap = UIKit.Txt("Cap", urow, L.F("Sv. {0} lazım", need), 22, Dim, TextAnchor.UpperCenter, false);
-                cap.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(pos + new Vector2(0f, -70f), new Vector2(170f, 34f));
+                var cap = UIKit.Txt("Cap", urow, L.F("Sv. {0} lazım", need), 28, Dim, TextAnchor.UpperCenter, false);
+                cap.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(pos + new Vector2(0f, -70f), new Vector2(170f, 38f));
             }
         }
 
@@ -282,7 +282,7 @@ namespace KaraPati
             var r = Recipes.Get(d.level);
             if (r == null) return;
             var card = CardBox(300f);
-            CardTitle(card, "Tarif");
+            CardTitle(card, L.T("Tarif"));
             Tile(card, new Vector2(-300f, -170f), 160f, ProcArt.Item(r.aChain, r.aLevel), true, false, OnTable(r.aChain, r.aLevel), r.aLevel);
             Sign(card, "+", new Vector2(-150f, -170f));
             Tile(card, new Vector2(0f, -170f), 160f, ProcArt.Item(r.bChain, r.bLevel), true, false, OnTable(r.bChain, r.bLevel), r.bLevel);
@@ -290,7 +290,7 @@ namespace KaraPati
             Tile(card, new Vector2(300f, -170f), 160f, ProcArt.Item(Chains.Iksir, r.id), true, true, 0, 0);
             y += 20f;
             Line(L.F("Simya Kazanı'nda kaynar: {0}.", r.seconds >= 60 ? L.F("{0} dakika", (r.seconds / 60f).ToString("0.#")) : L.F("{0} saniye", r.seconds)), 50f);
-            Line(L.F("Siparişte {0} altın + {1} Pati Mührü. Satarsan {2} altın.", r.Gold, Recipes.PotionStamps, BoardController.PotionSellPrice(r.id)), 50f);
+            Line(L.F("Siparişte {0} altın + {1} Pati Mührü. Satarsan {2} altın.", r.Gold, r.Seals, BoardController.PotionSellPrice(r.id)), 50f);
         }
 
         void FillGenerator(ItemData d)

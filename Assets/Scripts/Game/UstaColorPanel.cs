@@ -66,12 +66,12 @@ namespace KaraPati
             ((RectTransform)nameField.transform).Anchor(new Vector2(0f, 1f), new Vector2(0f, 0.5f)).At(new Vector2(390f, -240f), new Vector2(500f, 84f));
             nameField.onEndEdit.AddListener(v => GM.SetUstaName(v));
 
-            status = UIKit.Txt("Status", panel, "", 26, new Color(0.4f, 0.28f, 0.2f), TextAnchor.UpperLeft, false);
+            status = UIKit.Txt("Status", panel, "", 28, new Color(0.4f, 0.28f, 0.2f), TextAnchor.UpperLeft, false);
             status.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(390f, -300f), new Vector2(520f, 250f));
             status.rectTransform.pivot = new Vector2(0f, 1f);
             status.rectTransform.anchoredPosition = new Vector2(390f, -300f);
 
-            var colLbl = UIKit.Txt("ColLbl", panel, L.T("Rengi  <size=24>(istediğin zaman ücretsiz değiştirebilirsin)</size>"), 30, new Color(0.45f, 0.32f, 0.22f), TextAnchor.MiddleLeft, false);
+            var colLbl = UIKit.Txt("ColLbl", panel, L.T("Rengi  <size=28>(istediğin zaman ücretsiz değiştirebilirsin)</size>"), 30, new Color(0.45f, 0.32f, 0.22f), TextAnchor.MiddleLeft, false);
             colLbl.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 0.5f)).At(new Vector2(40f, -575f), new Vector2(860f, 46f));
 
             grid = UIKit.Rect("Grid", panel);

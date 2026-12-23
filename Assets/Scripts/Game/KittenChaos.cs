@@ -167,6 +167,10 @@ namespace KaraPati
             houseCheck -= dt;
             if (houseCheck <= 0f) { houseCheck = 3f; EnsureHouse(); }
 
+            HelpTick(dt);
+            if (FirstLessons) { FirstTick(dt); return; }   // a new game's first two only help
+            if (GM.Ftue && GM.Tut.Teaching) return;
+
             // kittens keep coming even with an apprentice around - it's the one who shoos them
             if (WildCount < MaxWild && !B.AnyHeld)
             {
@@ -231,7 +235,7 @@ namespace KaraPati
         // ------------------------------------------------------------ mischief
         public void PlanMischief(KittenAgent a)
         {
-            if (B.AnyHeld) return;
+            if (FirstLessons || B.AnyHeld) return;
             var cands = B.Cells(d => !d.Locked && !Chains.IsStation(d.chain) && !Chains.IsHouse(d.chain)); // never nap on the cauldron or the cat house
             cands.RemoveAll(c => IsTargeted(c));
             if (cands.Count == 0) return;
@@ -495,6 +499,7 @@ namespace KaraPati
         void Release(KittenAgent a)
         {
             if (a.state == KittenAgent.State.Napping) WakeItem(a);
+            if (a.IsWild && !string.IsNullOrEmpty(a.carryChain)) PutDown(a, BoardController.LocalToCellClamped(a.Pos));   // it leaves its present first
             if (Selected == a) Selected = null;
             agents.Remove(a);
             Destroy(a.gameObject);
@@ -518,7 +523,8 @@ namespace KaraPati
             if (empty.Count == 0) return false;
             var e = empty[Random.Range(0, empty.Count)];
             int lvl = Random.value < UstaLevels.Level3Chance(GM.UstaLevel) ? 3 : 2;
-            B.SpawnFromPos(a.Pos, e, new ItemData(Chains.RandomIngredient(), lvl));
+            string chain = Random.value < Economy.ScentChance ? GM.Orders.RandomWantedChain() : null;
+            B.SpawnFromPos(a.Pos, e, new ItemData(chain ?? Chains.RandomIngredient(), lvl));
             GM.AddUstaXp(UstaLevels.XpIngredient);
             Tween.Punch(a.rt, 0.15f, 0.25f);
             GM.OnBoardChanged();
@@ -676,7 +682,7 @@ namespace KaraPati
                     napping = a.state == KittenAgent.State.Napping,
                     napX = a.napCell.x, napY = a.napCell.y,
                     expires = a.expires, cd = a.cd, colorPlus = a.color + 1,
-                    trainUntil = a.trainUntil, carryChain = a.carryChain, carryLevel = a.carryLevel,
+                    trainUntil = a.trainUntil, carryChain = a.carryChain, carryLevel = a.carryLevel, carryOwn = a.carryOwn,
                     stir = a.Stirring, stirX = a.stirCell.x, stirY = a.stirCell.y,
                     homeState = a.level == 3 ? (a.homed ? 2 : 1) : (a.level == 4 || a.level == 1) && a.parked ? 2 : 0,
                     star = a.star, starUntil = a.starUntil, butterfly = a.butterfly
@@ -703,9 +709,10 @@ namespace KaraPati
                     if (!string.IsNullOrEmpty(s.carryChain))
                     {
                         // it was carrying an ingredient when the game closed: put it back on the table
-                        var back = new ItemData(s.carryChain, s.carryLevel);
+                        var back = new ItemData(s.carryChain, s.carryLevel) { own = s.carryOwn };
                         if (B.NearestEmpty(BoardController.LocalToCellClamped(a.Pos), out var be)) B.Set(be, back);
                         else if (GM.Storage.Count < GM.StorageSlots) GM.Storage.Add(back);
+                        else GM.AddGold(Chains.Value(back.level));   // no room anywhere: sold, never lost
                     }
                     if (s.trainUntil > 0 && s.level == 1) { a.trainUntil = s.trainUntil; a.Sit(a.Pos, 1); continue; }
                     if (s.stir && s.level == 2)
@@ -859,6 +866,7 @@ namespace KaraPati
             var h = B.Get(hc);
             if (h == null || !Chains.IsHouse(h.chain)) return;
             if (TripReady) { ClaimTrip(); return; }   // the Master is home with its chest
+            if (FirstLessons && h.cats >= HouseSlots) { MakeApprenticeFromHouse(hc); return; }   // the very first one needs no window
             GM.OpenHouse(hc);
         }
 
@@ -1071,7 +1079,8 @@ namespace KaraPati
         void ApprenticeBorn(KittenAgent c)
         {
             int col = Mathf.Clamp(c.color, 0, KittenColors.Count - 1);
-            GM.Toast(L.F("{0} Çırak doğdu!", KittenColors.Names[col]) + " " + KittenColors.Talents[col], UIKit.Orange, 6f);
+            if (FirstLessons) FirstApprentice(c);
+            else GM.Toast(L.F("{0} Çırak doğdu!", KittenColors.Names[col]) + " " + KittenColors.Talents[col], UIKit.Orange, 6f);
             Sfx.Play("levelup", 1.2f);
             GM.GiveSticker("c_cirak", false);
             GM.GiveSticker("r" + col);   // "Renkli Çıraklar" album page

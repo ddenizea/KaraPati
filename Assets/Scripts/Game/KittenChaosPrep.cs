@@ -343,7 +343,7 @@ namespace KaraPati
                     if (!WalkTo(mini, PotSide(pc))) return;
                     var item = plan.carried;
                     ClearCarry(mini);
-                    if (!B.FeedPot(pc, item.chain, item.level))
+                    if (!B.FeedPot(pc, item.chain, item.level, item.own))
                     {
                         PutDown(mini.Pos, item);
                         DropPlan(L.T("Kazan şu an malzeme almıyor, Minik Çırak malzemeyi masaya bıraktı."));
@@ -419,10 +419,11 @@ namespace KaraPati
         {
             var d = B.Get(c);
             if (d == null || d.nap || d.bubble) return false;
-            plan.carried = new ItemData(d.chain, d.level);
+            plan.carried = new ItemData(d.chain, d.level) { own = d.own };
             B.Remove(c);
             mini.carryChain = d.chain;
             mini.carryLevel = d.level;
+            mini.carryOwn = d.own;
             mini.SetCarry(ProcArt.Item(d.chain, d.level));
             Sfx.Play("pop", 1.4f, 0.6f);
             GM.OnBoardChanged();

@@ -29,7 +29,7 @@ namespace KaraPati
             bg.raycastTarget = true;
             bg.gameObject.AddComponent<Button>().transition = Selectable.Transition.None;
             panel = bg.rectTransform;
-            panel.At(Vector2.zero, new Vector2(1000f, 1660f));
+            panel.At(Vector2.zero, new Vector2(1000f, 1690f));
 
             var moon = UIKit.Img("Moon", panel, ProcArt.Moon, new Color(1f, 1f, 1f, 0.3f));
             moon.rectTransform.Anchor(new Vector2(1f, 1f), new Vector2(0.5f, 0.5f)).At(new Vector2(-180f, -100f), new Vector2(180f, 180f));
@@ -39,17 +39,17 @@ namespace KaraPati
             var title = UIKit.Txt("Title", panel, PumpkinEvent.Name, 54, UIKit.Orange);
             title.fontStyle = FontStyle.Bold;
             title.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(20f, -40f), new Vector2(640f, 70f));
-            timer = UIKit.Txt("Timer", panel, "", 30, new Color(1f, 0.9f, 0.6f));
+            timer = UIKit.Txt("Timer", panel, "", 30, UIKit.Cream);
             timer.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(20f, -110f), new Vector2(640f, 40f));
 
             var close = UIKit.Btn("Close", panel, "X", new Color(0.8f, 0.3f, 0.35f), Close, 44);
             ((RectTransform)close.transform).Anchor(new Vector2(1f, 1f), new Vector2(1f, 1f)).At(new Vector2(-24f, -24f), new Vector2(90f, 90f));
 
-            var info = UIKit.Txt("Info", panel, L.T("Siparişler ve dükkân görevleri balkabağı verir. Topla, yoldaki ödülleri aç!"), 26, new Color(1f, 1f, 1f, 0.75f));
-            info.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, -170f), new Vector2(900f, 40f));
+            var info = UIKit.Txt("Info", panel, L.T("Siparişler ve dükkân görevleri balkabağı verir. Topla, yoldaki ödülleri aç!"), 28, UIKit.Cream);
+            info.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, -158f), new Vector2(640f, 72f));
 
             var barBg = UIKit.Img("Bar", panel, ProcArt.Rounded, new Color(0.18f, 0.1f, 0.22f), true);
-            barBg.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(30f, -225f), new Vector2(BarW + 12f, 54f));
+            barBg.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(30f, -246f), new Vector2(BarW + 12f, 54f));
             var fill = UIKit.Img("Fill", barBg.transform, ProcArt.Rounded, UIKit.Orange, true);
             barFill = fill.rectTransform;
             barFill.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(6f, 0f), new Vector2(40f, 42f));
@@ -59,7 +59,7 @@ namespace KaraPati
             pi.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f)).At(new Vector2(-14f, 0f), new Vector2(90f, 90f));
 
             list = UIKit.Rect("Path", panel);
-            UIKit.Stretch(list, 40f, 40f, 300f, 30f);
+            UIKit.Stretch(list, 40f, 40f, 324f, 30f);
             gameObject.SetActive(false);
         }
 
@@ -118,10 +118,10 @@ namespace KaraPati
 
                 var icon = UIKit.Img("Reward", rt, RewardIcon(m), claimed ? new Color(1f, 1f, 1f, 0.45f) : Color.white);
                 icon.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(116f, 0f), new Vector2(92f, 92f));
-                var rtext = UIKit.Txt("Text", rt, PumpkinEvent.RewardText(m), 32, claimed ? new Color(1f, 1f, 1f, 0.5f) : UIKit.Cream, TextAnchor.MiddleLeft);
+                var rtext = UIKit.Txt("Text", rt, PumpkinEvent.RewardText(m), 32, claimed ? new Color(1f, 1f, 1f, 0.75f) : UIKit.Cream, TextAnchor.MiddleLeft);
                 rtext.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(226f, 14f), new Vector2(380f, 44f));
-                var need = UIKit.Txt("Need", rt, L.F("{0} balkabağı", m.need), 24, new Color(1f, 0.8f, 0.5f, claimed ? 0.5f : 0.9f), TextAnchor.MiddleLeft);
-                need.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(228f, -26f), new Vector2(380f, 34f));
+                var need = UIKit.Txt("Need", rt, L.F("{0} balkabağı", m.need), 28, claimed ? new Color(1f, 1f, 1f, 0.75f) : UIKit.Cream, TextAnchor.MiddleLeft);
+                need.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(228f, -26f), new Vector2(380f, 38f));
 
                 if (claimed)
                 {

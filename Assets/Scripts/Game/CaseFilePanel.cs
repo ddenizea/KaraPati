@@ -94,7 +94,7 @@ namespace KaraPati
                 {
                     lbl.color = sel ? Color.white : ink;
                     lbl.horizontalOverflow = HorizontalWrapMode.Overflow;   // "Chapter 10" stays on one line
-                    lbl.fontSize = 25;
+                    lbl.fontSize = 28;
                 }
                 if (!open)
                 {

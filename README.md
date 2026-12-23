@@ -46,6 +46,9 @@ synthesized by a Python script.
   layer them anywhere on a floor. Your inventory and layout are saved.
 - **Live systems.** Daily reward calendar, a seven-day Pumpkin Festival event with
   a reward track, ghost bubbles and an energy system that regenerates over time.
+- **Balance.** All numbers stand in `Core/Economy.cs` (energy, Paw Seals, first five orders
+  of a day, bowls, Night Basket, Big Wish) and beside the repairs in `Core/GameData.cs`.
+  Counters for tuning are kept in the save and never leave the device.
 - **Onboarding.** A four-step first-run tutorial with a pointing paw.
 - **Sound.** Eight-voice SFX pool with per-sound volume and slight pitch variation,
   plus a looping music-box waltz. Three sound modes: all on, music off, silent.

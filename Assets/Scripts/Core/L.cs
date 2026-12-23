@@ -69,7 +69,14 @@ namespace KaraPati
         }
 
         /// <summary>A template with {0}, {1}...: L.F("Seviye {0}!", level). Word order may differ per language.</summary>
-        public static string F(string tr, params object[] args) => string.Format(T(tr), args);
+        public static string F(string tr, params object[] args)
+        {
+            string s = string.Format(T(tr), args);
+            return lang == "en" && s.IndexOf("1 ", System.StringComparison.Ordinal) >= 0 ? one.Replace(s, "1 $1") : s;
+        }
+
+        // English: "1 Paw Seals" is one Paw Seal
+        static readonly System.Text.RegularExpressions.Regex one = new System.Text.RegularExpressions.Regex(@"(?<![\d.,:/])1 ((?:more )?(?:Paw )?(?:[Ss]eal|point|item|minute|second|hour|day))s\b");
 
         /// <summary>Marks a text for the table without translating it now (data lists); translate it with T() where it is shown.</summary>
         public static string N(string tr) => tr;

@@ -146,13 +146,13 @@ namespace KaraPati
                 string status = locked ? L.T("Kilitli") : finished ? L.T("Tamamlandı") : L.T("Keşfediliyor");
                 var badge = UIKit.Img("Status", rt, ProcArt.Rounded, locked ? new Color(0.5f, 0.45f, 0.42f) : finished ? UIKit.Green : UIKit.Orange, true);
                 badge.rectTransform.Anchor(new Vector2(1f, 1f), new Vector2(1f, 1f)).At(new Vector2(-18f, -20f), new Vector2(200f, 52f));
-                var st = UIKit.Txt("T", badge.transform, status, 26, Color.white, TextAnchor.MiddleCenter, false);
+                var st = UIKit.Txt("T", badge.transform, status, 28, Color.white, TextAnchor.MiddleCenter, false);
                 st.fontStyle = FontStyle.Bold;
                 UIKit.Stretch(st.rectTransform);
 
                 if (locked)
                 {
-                    var hint = UIKit.Txt("Hint", rt, L.T("Önceki bölümü bitirince açılır."), 26, new Color(0.35f, 0.25f, 0.2f), TextAnchor.MiddleLeft, false);
+                    var hint = UIKit.Txt("Hint", rt, L.T("Önceki bölümü bitirince açılır."), 28, new Color(0.35f, 0.25f, 0.2f), TextAnchor.MiddleLeft, false);
                     hint.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(0f, 0f)).At(new Vector2(214f, 50f), new Vector2(600f, 50f));
                     continue;
                 }
@@ -181,6 +181,7 @@ namespace KaraPati
                         gi.raycastTarget = true;
                         var gb = gi.gameObject.AddComponent<Button>();
                         gb.transition = Selectable.Transition.None;
+                        gi.gameObject.AddComponent<MinTouch>().Reach(130f);
                         gb.onClick.AddListener(() => { GM.ClaimChapterGift(cg, gg); GM.RefreshHome(); Fill(); });
                         var glow = UIKit.Img("Glow", bar.transform, ProcArt.GlowSprite, new Color(1f, 0.85f, 0.4f, 0.6f));
                         glow.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f)).At(new Vector2(BarW * ChapterGifts.At[g], 4f), new Vector2(120f, 120f));
