@@ -2200,7 +2200,7 @@ namespace KaraPati
                             + "\n" + L.F("{0} sonra gidecek.", sl.TotalHours >= 1.0 ? L.F("{0} sa {1} dk", (int)sl.TotalHours, sl.Minutes) : L.F("{0} dk {1} sn", sl.Minutes, sl.Seconds));
                         break;   // no "Sahiplendir": a star kitten is never given away by mistake
                     }
-                    infoTitle.text = L.T("Yaramaz Yavru") + "  <size=28>(" + colName + ")</size>";
+                    infoTitle.text = KittenChaos.HabitName(a.color) + "  <size=28>(" + colName + ")</size>";   // what it likes to do
                     if (a.state == KittenAgent.State.Napping) infoDesc.text = L.T("Mışıl mışıl uyuyor. Dokun, kalksın.");
                     else if (Cats.TrainBlock() == null) infoDesc.text = L.T("Usta'nın üstüne bırak: Minik Çırak olur. Kedi Evi'nde de güvende kalır.");
                     else if (Cats.FindHouse(out _)) infoDesc.text = L.T("Kedi Evi'ne sürükle: orada kovalanmaz, iki yavru Çırak olur.");

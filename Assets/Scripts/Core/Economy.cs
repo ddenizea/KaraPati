@@ -42,6 +42,8 @@ namespace KaraPati
         /// <summary>How often the Master brings something a waiting customer needs.</summary>
         public const float ScentChance = 0.6f;
 
+        // what a visiting kitten likes to do: gold more for the first order (calico), seconds less for the potion (grey)
+        public const int HabitLuck = 5, HabitBrewSeconds = 5;
         // the Big Wish
         public const int WishUnits = 128, WishSeals = 60, WishFrom = 20, WishGap = 10, WishBasket = 3;
 

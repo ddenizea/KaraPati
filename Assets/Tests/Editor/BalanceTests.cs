@@ -55,6 +55,7 @@ namespace KaraPati.Tests
             Assert.AreEqual(Economy.NightFromTask, night[4]);
             Assert.AreEqual(Economy.NightFreeCells, night[5]);
             CollectionAssert.AreEqual(Expeditions.Energy, Numbers("Kısa Gezinti"), "trips");
+            CollectionAssert.AreEqual(new[] { Economy.HabitLuck, Economy.HabitBrewSeconds }, Numbers("Yavru huyları").Take(2), "habits");
             CollectionAssert.AreEqual(Tower.FloorPrice.Skip(1), Numbers("Kule katları"), "tower floors");
         }
 

@@ -7,9 +7,13 @@ using Random = UnityEngine.Random;
 namespace KaraPati
 {
     /// <summary>One cat walking around on the table. Behaviour decisions come from <see cref="KittenChaos"/>.</summary>
-    public class KittenAgent : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
+    public class KittenAgent : MonoBehaviour, ICanvasRaycastFilter, IPointerDownHandler, IPointerUpHandler, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
     {
         public enum State { Entering, Idle, Walking, Napping, Leaving, Dragged, Stirring, Sitting }
+
+        /// <summary>A visiting kitten shows once what it likes (KittenChaosHabits.cs).</summary>
+        public enum Habit { None, Wait, Go, Show }
+        public enum Tail { None, Chase, Dizzy }
 
         public int level;
         public int color;   // KittenColors index
@@ -35,6 +39,11 @@ namespace KaraPati
         public string carryChain;     // Mini Apprentice: ingredient in its mouth
         public int carryLevel;
         public int carryOwn;          // see ItemData.own
+        public Habit habit;
+        public float habitT, habitAge;                   // seconds left of this part, seconds since it began
+        public Vector2 habitAt;                          // where it goes to show it
+        public Vector2Int habitFrom, habitTo;            // the cells it is about
+        public Tail tail;                                // chasing its own tail, then dizzy
         Image carry;
 
         KittenChaos sys;
@@ -149,6 +158,9 @@ namespace KaraPati
             onArrive = null;
             chasing = false;
         }
+
+        float Chase => color == KittenColors.SiyahBeyaz ? 2.8f : 2.1f;
+        public float RunSpeed => speed * Chase;   // units per second
 
         /// <summary>Run towards p (re-aimed every frame while chasing a kitten).</summary>
         public void ChaseTo(Vector2 p)
@@ -319,7 +331,7 @@ namespace KaraPati
             switch (state)
             {
                 case State.Idle:
-                    if (sys.Selected == this) break; // the cat you picked waits for you
+                    if (sys.Selected == this || habit != Habit.None) break; // the cat you picked waits for you
                     idleTimer -= dt;
                     if (idleTimer <= 0f)
                     {
@@ -353,7 +365,7 @@ namespace KaraPati
                     moving = true;
                     var d = target - Pos;
                     // a black-and-white apprentice is the quickest chaser
-                    float chase = color == KittenColors.SiyahBeyaz ? 2.8f : 2.1f;
+                    float chase = Chase;
                     float mult = state == State.Leaving ? 1.5f * runBoost : chasing ? chase : 1f;
                     float step = speed * dt * mult;
                     if (Mathf.Abs(d.x) > 2f) Face(d.x > 0f ? 1 : -1);
@@ -380,7 +392,7 @@ namespace KaraPati
                 starFx.rectTransform.localEulerAngles = new Vector3(0f, 0f, Time.time * 40f);
             }
 
-            if (IsWild && !parked && CanAct && onArrive == null && !IsHeld && !jumping && sys.Selected != this)
+            if (IsWild && !parked && habit == Habit.None && CanAct && onArrive == null && !IsHeld && !jumping && sys.Selected != this)
             {
                 mischiefTimer -= dt;
                 if (mischiefTimer <= 0f)
@@ -427,12 +439,32 @@ namespace KaraPati
             float bob = moving ? Mathf.Abs(Mathf.Sin(animT * 16f)) * 5f
                 : state == State.Napping ? Mathf.Sin(animT * 2f) * 1.5f
                 : state == State.Stirring ? Mathf.Abs(Mathf.Sin(animT * 3.5f)) * 3f : 0f;
-            body.rectTransform.anchoredPosition = new Vector2(0f, bob);
-            body.rectTransform.localScale = new Vector3(facing, 1f, 1f);
-            body.rectTransform.localEulerAngles = state == State.Dragged ? new Vector3(0f, 0f, Mathf.Sin(animT * 10f) * 8f * Motion.Sway) : Vector3.zero;
+            float side = 0f, turn = facing, lean = 0f;
+            if (tail == Tail.Chase)
+            {
+                // round and round on the spot: it runs a small circle and turns at its ends
+                float a = animT * TailSpeed;
+                side = Mathf.Cos(a) * TailWide;
+                bob += Mathf.Sin(a) * TailHigh;
+                turn = Mathf.Sin(a) > 0f ? -1f : 1f;
+                body.sprite = frames[(int)(animT * 13f) % 4];
+            }
+            else if (tail == Tail.Dizzy) lean = Mathf.Sin(animT * 7f) * 6f * Motion.Sway;
+            body.rectTransform.anchoredPosition = new Vector2(side, bob);
+            body.rectTransform.localScale = new Vector3(turn, 1f, 1f);
+            body.rectTransform.localEulerAngles = state == State.Dragged ? new Vector3(0f, 0f, Mathf.Sin(animT * 10f) * 8f * Motion.Sway) : new Vector3(0f, 0f, lean);
         }
 
+        const float TailSpeed = 11f, TailWide = 26f, TailHigh = 9f;
+
         // ------------------------------------------------------------ input
+        /// <summary>A habit never takes a touch from a thing on the table.</summary>
+        public bool IsRaycastLocationValid(Vector2 screen, Camera cam)
+        {
+            if (habit == Habit.None || IsHeld) return true;
+            return !RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)rt.parent, screen, cam, out var p) || !sys.ThingUnder(p);
+        }
+
         public void OnPointerDown(PointerEventData e)
         {
             pressed = true;

@@ -740,7 +740,29 @@ namespace KaraPati
             if (gm != null && gm.CatHappy) r = Mathf.RoundToInt(r * (1f + Tower.HappyBonus));
             if (o.reqs.Count > 1) r += 5;
             if (o.cust == Customers.NightOwl) r = Mathf.RoundToInt(r * 1.5f);   // the Countess pays half as much again
-            return r;
+            return r + o.luck;
+        }
+
+        /// <summary>The first customer in the queue who stands at the counter and has not been brought luck yet, or -1.</summary>
+        int Lucky()
+        {
+            for (int i = 0; i < SlotCount; i++)
+                if (orders[i] != null && cards[i].pose == Pose.Idle && !cards[i].served) return orders[i].luck == 0 ? i : -1;
+            return -1;
+        }
+
+        public RectTransform FirstGuest() { int i = Lucky(); return i < 0 ? null : cards[i].ghost.rectTransform; }
+
+        /// <summary>The calico kitten sits down by the first customer: this order pays a little more.</summary>
+        public bool BringLuck()
+        {
+            int i = Lucky();
+            if (i < 0) return false;
+            orders[i].luck = Economy.HabitLuck;
+            ShowPay(i);
+            Tween.Punch(cards[i].ghost.rectTransform, 0.12f, 0.3f);
+            Tween.Punch(cards[i].coin.rectTransform, 0.3f, 0.4f);
+            return true;
         }
 
         // harder ingredients pay more stamps, so later chapters don't turn into a grind

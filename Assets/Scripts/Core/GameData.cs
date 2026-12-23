@@ -194,6 +194,7 @@ namespace KaraPati
         public string ghost;   // display name (old saves only had this)
         public int tint;
         public int line;
+        public int luck;       // gold more, from the calico kitten
         public List<ReqSave> reqs = new List<ReqSave>();
     }
 

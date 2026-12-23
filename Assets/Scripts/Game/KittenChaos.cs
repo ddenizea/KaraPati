@@ -167,6 +167,7 @@ namespace KaraPati
             houseCheck -= dt;
             if (houseCheck <= 0f) { houseCheck = 3f; EnsureHouse(); }
 
+            HabitTick(dt);
             HelpTick(dt);
             if (FirstLessons) { FirstTick(dt); return; }   // a new game's first two only help
             if (GM.Ftue && GM.Tut.Teaching) return;
@@ -215,6 +216,7 @@ namespace KaraPati
                 return;
             }
 
+            PlanHabit(a);
             string msg = arriveLines[Random.Range(0, arriveLines.Length)];
             if (!GM.KittenHintShown)
             {
@@ -1101,7 +1103,7 @@ namespace KaraPati
         }
 
         static bool Shooable(KittenAgent k) =>
-            k && k.IsWild && !k.star && !k.Training && !k.IsGone && !k.IsHeld && k.state != KittenAgent.State.Entering && k.age >= GraceSeconds;   // nobody chases a star kitten
+            k && k.IsWild && k.habit == KittenAgent.Habit.None && !k.star && !k.Training && !k.IsGone && !k.IsHeld && k.state != KittenAgent.State.Entering && k.age >= GraceSeconds;   // nobody chases a star kitten
 
         KittenAgent NearestWild(Vector2 from, float maxDist)
         {
@@ -1221,7 +1223,9 @@ namespace KaraPati
         }
 
         /// <summary>A little word that floats up from a cat and fades.</summary>
-        void Say(KittenAgent a, string word, Color c)
+        void Say(KittenAgent a, string word, Color c) => Say(a, word, c, new Vector2(0f, 80f));
+
+        void Say(KittenAgent a, string word, Color c, Vector2 at)
         {
             var t = UIKit.TxtRaw("Say", layer, word, 34, c, TextAnchor.MiddleCenter, false);   // light with a dark line in every theme
             t.fontStyle = FontStyle.Bold;
@@ -1230,7 +1234,7 @@ namespace KaraPati
             outline.effectColor = Theme.Outline;
             outline.effectDistance = new Vector2(2f, -2f);
             var rt = t.rectTransform;
-            var start = a.Pos + new Vector2(0f, 80f);
+            var start = a.Pos + at;
             rt.At(start, new Vector2(200f, 50f));
             Tween.Run(0.9f, k =>
             {

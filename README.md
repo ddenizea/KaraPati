@@ -20,7 +20,7 @@
 Kara Pati is a black cat who runs a witch's potion shop. Ghost customers place
 orders, and the player merges herbs, mushrooms, crystals and yarn on a 7×9 board,
 brews potions in an alchemy pot and repairs the shop chapter by chapter. Mischievous
-kittens wander the board and nap on items. The game is in Turkish and English.
+kittens wander the board and nap on items. A kitten that comes to visit first shows once what its colour likes to do. The game is in Turkish and English.
 
 **Hand-drawn art on a code-built game.** The cats, customers, items, icons and the shop room
 are drawings by Ege Oral. The interface is built from C#, the pieces that have no drawing yet

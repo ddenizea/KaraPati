@@ -195,6 +195,47 @@ namespace KaraPati
             return best > 0;
         }
 
+        /// <summary>Two twins that nobody waits for and that do not lie side by side yet: the first one could go to the free
+        /// cell `to` beside the other. Of several the shortest way.</summary>
+        public bool FindApartPair(out Vector2Int from, out Vector2Int to)
+        {
+            from = to = new Vector2Int(-1, -1);
+            int best = int.MaxValue;
+            foreach (var a in AllCells())
+            {
+                if (!Playable(a) || !Spare(a, nobody)) continue;
+                foreach (var b in AllCells())
+                {
+                    if (a == b || !Playable(b) || !Twins(a, b) || (a - b).sqrMagnitude <= 1) continue;
+                    foreach (var side in sides)
+                    {
+                        int way = (b + side - a).sqrMagnitude;
+                        if (way < best && Playable(b + side) && data[b.x + side.x, b.y + side.y] == null) { from = a; to = b + side; best = way; }
+                    }
+                }
+            }
+            return best < int.MaxValue;
+        }
+
+        /// <summary>Still true for the two cells found by FindApartPair?</summary>
+        public bool Apart(Vector2Int from, Vector2Int to)
+        {
+            if (!Spare(from, nobody) || !Playable(to) || Get(to) != null) return false;
+            foreach (var side in sides) if (InBounds(to + side) && to + side != from && Twins(from, to + side)) return true;
+            return false;
+        }
+
+        static readonly Vector2Int[] sides = { Vector2Int.left, Vector2Int.right, Vector2Int.down, Vector2Int.up };
+        static readonly HashSet<Vector2Int> nobody = new HashSet<Vector2Int>();
+
+        bool Twins(Vector2Int a, Vector2Int b)
+        {
+            if (!Spare(b, nobody)) return false;
+            var x = data[a.x, a.y];
+            var y = data[b.x, b.y];
+            return x.chain == y.chain && x.level == y.level && x.level < Chains.MaxLevel(x.chain);
+        }
+
         /// <summary>An ingredient on the table that the pot would accept right now.</summary>
         public bool FindPotIngredient(ItemData pot, out Vector2Int cell)
         {
