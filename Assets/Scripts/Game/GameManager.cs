@@ -866,7 +866,9 @@ namespace KaraPati
             Save();
         }
 
-        public void GoTower()
+        public void GoTower() => GoTower(0);
+
+        public void GoTower(int floor)
         {
             if (OnBoard || OnTower) return;
             OnTower = true;
@@ -874,7 +876,7 @@ namespace KaraPati
             FirstTime("open_tower");
             tower.Refresh();
             Cross(homeCg, towerCg);
-            tower.ScrollToFloor(0, true);
+            tower.ScrollToFloor(floor, true);
         }
 
         public void LeaveTower()
@@ -1338,6 +1340,13 @@ namespace KaraPati
         {
             if (!Seen("open_friendbook")) { hintsSeen.Add("open_friendbook"); MarkDirty(); }
             friendBook.Open();
+        }
+
+        /// <summary>The book, open at the page of this customer.</summary>
+        public void OpenFriendBook(CustomerDef c)
+        {
+            OpenFriendBook();
+            friendBook.ShowDetail(c);
         }
 
         public void OnFriendBookClosed()
@@ -1824,9 +1833,12 @@ namespace KaraPati
         public string SecretOf(int chapter)
         {
             var c = Story.Chapters[chapter];
-            bool over = TasksDone >= Story.ChapterEnd(chapter) && !Seen(EndingKey(chapter)) && !(StoryTalking && TasksDone == Story.ChapterEnd(chapter));
-            return over && !string.IsNullOrEmpty(c.secret) ? c.secret : "";
+            return ChapterOver(chapter) && !string.IsNullOrEmpty(c.secret) ? c.secret : "";
         }
+
+        /// <summary>Its tasks are done and its last words are said.</summary>
+        public bool ChapterOver(int chapter) =>
+            TasksDone >= Story.ChapterEnd(chapter) && !Seen(EndingKey(chapter)) && !(StoryTalking && TasksDone == Story.ChapterEnd(chapter));
 
         /// <summary>The first words of a chapter, once. A player who finished the story before this chapter existed
         /// hears them on the next start.</summary>

@@ -1118,10 +1118,10 @@ namespace KaraPati
 
             if (inChapter >= chapter.tasks.Length)
             {
-                var row = Row(0);
                 bool last = view == Story.Chapters.Length - 1;
-                string msg = last ? L.T("Hikâye tamamlandı! Balo sabaha kadar sürdü.\nYeni maceralar yakında...") : L.T("Bölüm tamamlandı!");
-                var txt = UIKit.Txt("Done", row, msg, 34, UIKit.Cream);
+                if (last && GM.ChapterOver(view)) { BuildAfterStory(); return; }
+                var row = Row(0);
+                var txt = UIKit.Txt("Done", row, L.T("Bölüm tamamlandı!"), 34, UIKit.Cream);
                 UIKit.Stretch(txt.rectTransform, 20f, 20f);
                 string question = GM.SecretOf(view);
                 if (question != "")
@@ -1130,11 +1130,10 @@ namespace KaraPati
                     secretCard = UIKit.Secret(taskList, question);
                     secretCard.anchoredPosition = new Vector2(0f, -(DoneH + 12f));
                 }
-                // one big way on; after the last chapter back to the picture of the two old friends
-                bool card = last && HasReunion && GM.ReunionSeen;
-                if (last && !card) return;
-                int to = card ? Story.ReunionChapter : view + 1;
-                var go = UIKit.Btn("Next", taskList, card ? L.T("Kartpostala bak") : L.T("Sonraki bölüm"), UIKit.Green, () => { if (!GM.StoryTalking) ShowChapter(to, true); }, 46);
+                if (last) return;
+                // one big way on
+                int to = view + 1;
+                var go = UIKit.Btn("Next", taskList, L.T("Sonraki bölüm"), UIKit.Green, () => { if (!GM.StoryTalking) ShowChapter(to, true); }, 46);
                 ((RectTransform)go.transform).Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, question != "" ? -282f : -186f), new Vector2(560f, 140f));
                 go.Label().fontStyle = FontStyle.Bold;
                 return;
@@ -1172,6 +1171,34 @@ namespace KaraPati
                     wait.rectTransform.Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f)).At(new Vector2(-14f, 0f), new Vector2(180f, 90f));
                 }
             }
+        }
+
+        /// <summary>The story is told: the shop goes on, with the nearest friend and the next unfinished job.</summary>
+        void BuildAfterStory()
+        {
+            bool card = HasReunion && GM.ReunionSeen;   // back to the picture of the two old friends
+            GoalRow(0, ProcArt.CaseFile, L.T("Hikâye tamamlandı!\nDükkân artık senin."), card ? L.T("Kartpostal") : null, () => ShowChapter(Story.ReunionChapter, true));
+            int k = 1;
+            foreach (var goal in new[] { AfterStory.Friend(GM), AfterStory.Job(GM) })
+            {
+                if (goal.kind == AfterStory.Kind.None) continue;
+                GoalRow(k++, goal.Icon(GM), goal.Text, L.T("Git"), () => goal.Go(GM));
+            }
+            if (k == 1) GoalRow(1, ProcArt.KaraPatiHead, L.T("Bütün işler bitti. Kara Pati kucağında uyumak istiyor."), null, null);
+        }
+
+        void GoalRow(int k, Sprite picture, string text, string button, UnityEngine.Events.UnityAction go)
+        {
+            const float ButtonW = 230f;
+            var row = Row(k);
+            var icon = UIKit.Img("Icon", row, picture, Color.white);
+            icon.preserveAspect = true;
+            icon.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(14f, 0f), new Vector2(94f, 94f));
+            var title = UIKit.Txt("Title", row, text, 34, UIKit.Cream, TextAnchor.MiddleLeft);
+            UIKit.Stretch(title.rectTransform, 124f, button == null ? 20f : ButtonW + 30f, 6f, 6f);
+            if (button == null) return;
+            var btn = UIKit.Btn("Go", row, button, UIKit.Green, () => { if (!GM.StoryTalking) go(); }, 36);
+            ((RectTransform)btn.transform).Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f)).At(new Vector2(-14f, 0f), new Vector2(ButtonW, 96f));
         }
 
         const float DoneH = 84f;   // the finished line, when a question stands under it

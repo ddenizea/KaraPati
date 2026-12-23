@@ -40,7 +40,7 @@ synthesized by a Python script.
   gold and stamps.
 - **Story.** Twelve chapters with restorable scenes, hands-on repairs in every chapter
   (rub, drag, turn, trace, find, repeat a tune; no timer, no fail), hidden clues, a case file,
-  chapter reward chests, an open question at the end of chapters 1 to 11 and an ending after chapters 6, 9 and 12. XP comes only from the story, never from
+  chapter reward chests, an open question at the end of chapters 1 to 11 and an ending after chapters 6, 9 and 12. After the last one the list shows the nearest friendship and the next unfinished job. XP comes only from the story, never from
   merging, so the economy stays balanced.
 - **Witch's Tower.** A six-floor tower that scrolls vertically. Floors are unlocked
   with gold. You feed Kara Pati and give her water; a happy cat earns 10% bonus gold.

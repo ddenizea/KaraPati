@@ -107,7 +107,7 @@ namespace KaraPati
             GM.ShowDialog(shown.name, Customers.GiftLine(shown.id) + "\n\n" + L.F("Hediye: {0}", what));
         }
 
-        void ShowDetail(CustomerDef c)
+        public void ShowDetail(CustomerDef c)
         {
             shown = c;
             dGift.gameObject.SetActive(!GM.TowerFriendsOn && GM.IsVisitorToday(c) && GM.FriendGiftReady(c));

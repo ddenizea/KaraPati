@@ -96,7 +96,12 @@ namespace KaraPati
             Tween.Pop(panel, 0.25f);
         }
 
-        public void Close() => gameObject.SetActive(false);
+        public void Close()
+        {
+            if (!IsOpen) return;
+            gameObject.SetActive(false);
+            if (!GM.OnBoard && !GM.OnTower) GM.RefreshHome();   // opened from the list after the story
+        }
 
         void GiveAll()
         {
