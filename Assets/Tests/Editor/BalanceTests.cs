@@ -55,6 +55,7 @@ namespace KaraPati.Tests
             Assert.AreEqual(Economy.NightFromTask, night[4]);
             Assert.AreEqual(Economy.NightFreeCells, night[5]);
             CollectionAssert.AreEqual(Expeditions.Energy, Numbers("Kısa Gezinti"), "trips");
+            CollectionAssert.AreEqual(Tower.FloorPrice.Skip(1), Numbers("Kule katları"), "tower floors");
         }
 
         /// <summary>The seals of an old save buy the same repairs at the new prices, for every task and up to 200 seals.</summary>

@@ -7,7 +7,7 @@ namespace KaraPati
     public class CaseFilePanel : MonoBehaviour
     {
         GameManager GM => GameManager.I;
-        const float TabH = 126f;
+        const float TabH = 126f, RowStep = 194f;
         RectTransform panel, list, tabs;
         Text count;
         int tab = -1;
@@ -115,6 +115,14 @@ namespace KaraPati
             head.rectTransform.anchoredPosition = Vector2.zero;
             head.rectTransform.sizeDelta = new Vector2(-20f, 50f);
 
+            float top = 64f;
+            string question = GM.SecretOf(tab);
+            if (question != "")
+            {
+                UIKit.Secret(list, question).anchoredPosition = new Vector2(0f, -60f);
+                top += UIKit.SecretH + 10f;
+            }
+
             int row = 0;
             foreach (var c in Story.Clues)
             {
@@ -125,8 +133,8 @@ namespace KaraPati
                 rt.anchorMin = new Vector2(0f, 1f);
                 rt.anchorMax = new Vector2(1f, 1f);
                 rt.pivot = new Vector2(0.5f, 1f);
-                rt.anchoredPosition = new Vector2(0f, -(64f + row * 200f));
-                rt.sizeDelta = new Vector2(0f, 186f);
+                rt.anchoredPosition = new Vector2(0f, -(top + row * RowStep));
+                rt.sizeDelta = new Vector2(0f, RowStep - 14f);
 
                 var ic = UIKit.Img("Icon", bg.transform, has ? ProcArt.ClueIcon(c.id) : ProcArt.Sparkle,
                     has ? (c.id.EndsWith("_iz") ? new Color(0.45f, 0.65f, 0.85f) : Color.white) : new Color(0.55f, 0.45f, 0.35f, 0.5f));

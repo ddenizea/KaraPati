@@ -74,12 +74,17 @@ namespace KaraPati
         static readonly Color PawColor = new Color(1f, 0.92f, 0.75f);
 
         const float FrameGap = 4f, FrameMin = 112f;
+        static readonly Color FrameEdge = new Color(0.24f, 0.12f, 0.06f, 1f);
 
         /// <summary>An empty frame, so that the thing inside stays clear to see.</summary>
         static Image MakeFrame(Transform layer)
         {
             var img = UIKit.Img("Ring", layer, ProcArt.Frame, UIKit.Orange, true);
             img.raycastTarget = false;
+            // dark on both sides of the orange line: on the orange counter it would not be seen
+            var edge = img.gameObject.AddComponent<Outline>();
+            edge.effectColor = FrameEdge;
+            edge.effectDistance = new Vector2(4f, 4f);
             return img;
         }
 
@@ -131,6 +136,7 @@ namespace KaraPati
             {
                 ring.enabled = on;
                 if (!on) return;
+                ring.color = on.GetComponentInParent<OrderPanel>() ? UIKit.Cream : UIKit.Orange;   // orange wood behind it
                 PutFrame(ring.rectTransform, layer, on);
             }
 

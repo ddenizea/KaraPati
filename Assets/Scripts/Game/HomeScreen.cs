@@ -809,6 +809,7 @@ namespace KaraPati
             if (changed) atLighthouse = false;
             if (changed && fromButton) Tween.Pop(scenes[ch], 0.3f);
             Refresh(false);
+            if (ch == current) GM.ChapterReached(ch);
         }
 
         int titleCards;   // open title cards
@@ -1122,12 +1123,19 @@ namespace KaraPati
                 string msg = last ? L.T("Hikâye tamamlandı! Balo sabaha kadar sürdü.\nYeni maceralar yakında...") : L.T("Bölüm tamamlandı!");
                 var txt = UIKit.Txt("Done", row, msg, 34, UIKit.Cream);
                 UIKit.Stretch(txt.rectTransform, 20f, 20f);
+                string question = GM.SecretOf(view);
+                if (question != "")
+                {
+                    row.sizeDelta = new Vector2(0f, DoneH);
+                    secretCard = UIKit.Secret(taskList, question);
+                    secretCard.anchoredPosition = new Vector2(0f, -(DoneH + 12f));
+                }
                 // one big way on; after the last chapter back to the picture of the two old friends
                 bool card = last && HasReunion && GM.ReunionSeen;
                 if (last && !card) return;
                 int to = card ? Story.ReunionChapter : view + 1;
                 var go = UIKit.Btn("Next", taskList, card ? L.T("Kartpostala bak") : L.T("Sonraki bölüm"), UIKit.Green, () => { if (!GM.StoryTalking) ShowChapter(to, true); }, 46);
-                ((RectTransform)go.transform).Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, -186f), new Vector2(560f, 140f));
+                ((RectTransform)go.transform).Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, question != "" ? -282f : -186f), new Vector2(560f, 140f));
                 go.Label().fontStyle = FontStyle.Bold;
                 return;
             }
@@ -1164,6 +1172,17 @@ namespace KaraPati
                     wait.rectTransform.Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f)).At(new Vector2(-14f, 0f), new Vector2(180f, 90f));
                 }
             }
+        }
+
+        const float DoneH = 84f;   // the finished line, when a question stands under it
+        RectTransform secretCard;
+
+        /// <summary>The question of the chapter that has just ended.</summary>
+        public void PopSecret()
+        {
+            if (!secretCard) return;
+            Sfx.Play("page");
+            Tween.Pop(secretCard, 0.35f);
         }
 
         RectTransform Row(int k)

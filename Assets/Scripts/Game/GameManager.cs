@@ -1792,9 +1792,37 @@ namespace KaraPati
             StoryTalking = false;
             TellNews();
             if (chapter + 1 >= Story.Chapters.Length) { home.Refresh(false); return; }
+            if (TasksDone > Story.ChapterEnd(chapter)) { home.ShowChapter(Story.CurrentChapter(TasksDone)); return; }   // an old ending, told late
+            if (!string.IsNullOrEmpty(ch.secret))
+            {
+                // the chapter's open question stays on the screen until the player goes on to the next one
+                secretShown = true;
+                home.ShowChapter(chapter);
+                StartCoroutine(WhenFree(0.2f, () => { if (secretShown) home.PopSecret(); }));
+                return;
+            }
             home.ShowChapter(chapter + 1);
             home.PlayChapterIntro(chapter + 1);
             OpenChapter(2.6f);
+        }
+
+        bool secretShown;   // a finished chapter shows its question; the next chapter has not begun yet
+
+        /// <summary>The home screen shows the chapter in progress: after a question the curtain rises only now.</summary>
+        public void ChapterReached(int chapter)
+        {
+            if (!secretShown) return;
+            secretShown = false;
+            home.PlayChapterIntro(chapter);
+            OpenChapter(2.6f);
+        }
+
+        /// <summary>The question of a finished chapter, "" before its last words are said (or when it has none).</summary>
+        public string SecretOf(int chapter)
+        {
+            var c = Story.Chapters[chapter];
+            bool over = TasksDone >= Story.ChapterEnd(chapter) && !Seen(EndingKey(chapter)) && !(StoryTalking && TasksDone == Story.ChapterEnd(chapter));
+            return over && !string.IsNullOrEmpty(c.secret) ? c.secret : "";
         }
 
         /// <summary>The first words of a chapter, once. A player who finished the story before this chapter existed
@@ -1803,7 +1831,7 @@ namespace KaraPati
         {
             int ch = Story.CurrentChapter(TasksDone);
             var c = Story.Chapters[ch];
-            if (StoryTalking || string.IsNullOrEmpty(c.opening) || TasksDone != Story.ChapterStart(ch) || !FirstTime("open_" + c.id)) return;
+            if (StoryTalking || secretShown || string.IsNullOrEmpty(c.opening) || TasksDone != Story.ChapterStart(ch) || !FirstTime("open_" + c.id)) return;
             StoryTalking = true;
             StartCoroutine(WhenFree(wait, () => ShowDialog(c.openingSpeaker, c.opening, () => StoryTalking = false)));
         }
@@ -2648,6 +2676,7 @@ namespace KaraPati
             ShowInfo(null);
             if (OnBoard) GoHome();
             if (OnTower) LeaveTower();
+            secretShown = false;
             home.ShowChapter(0);
             home.Refresh(false);
             tower.RebuildDecor();

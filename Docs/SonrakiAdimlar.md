@@ -10,7 +10,7 @@
 - **Kule fotoğrafı:** yok.
 - **Kule katları:** 4, 5 ve 6. kat 2000 / 4000 / 7000 altın.
 
-Açık kalan tek konu: **Mühür** (bölüm 4). Aşağıdaki "küçük seçenek"ler artık yalnızca kayıt için duruyor.
+Açık kalan konu: **Yıldız ve Mühür** (bölüm 5). Bölüm 4 beklemede, oradaki küçük seçenek olarak duruyor. Aşağıdaki "küçük seçenek"ler artık yalnızca kayıt için duruyor.
 
 ## 1. Hikâye bitince
 
@@ -83,7 +83,7 @@ Tahminim: oyuncu sevdiği karakterlerle kalmak ve yarım işini bitirmek ister. 
 - 11'de Prens'in kaçtığını ve oylamayı anmadım; ikisi de 12. bölümün sırrı.
 - 12. bölümde kart yok (Deniz'in kararı); yalnızca bitiş ekranı görünür.
 
-## 4. Mühür (Deniz karar verecek)
+## 4. Mühür (beklemede; yerine bölüm 5 tartışılıyor)
 
 **Deniz'in fikri:** Pati Mührü, başka oyunlardaki elmas gibi enerji alsın.
 
@@ -122,3 +122,93 @@ Tahminim: oyuncu sevdiği karakterlerle kalmak ve yarım işini bitirmek ister. 
 **Diğer seçenek:** hikâye sürerken de açık olsun, ama yalnızca **artan** mühür satılsın: satıştan sonra sıradaki görevin bedeli elde kalmalı. Güvenlidir, ama görevi yapabilen oyuncu zaten görevi yapar. Teklif seyrek görünür, neden bazen çıktığını anlatmak zorlaşır.
 
 **Fikrin olduğu gibi yapılmasındaki sorun:** başka oyunlarda elmas hikâyenin bedeli değildir, bizde mühür öyledir. İki işi aynı anda yaparsa oyuncu "hikâye mi, enerji mi?" diye seçmek zorunda kalır.
+
+## 5. Yıldız ve Mühür (tartışma, karar yok)
+
+**Deniz'in fikri:** müşteriye malzeme verdikçe yıldız gelir, hikâye yıldızla ilerler. Pati Mührü az bulunan, değerli bir şey olur.
+
+### 5.1 Dürüst cevap
+
+- **Yıldız tek başına yenilik değildir.** Bugün mühür ne yapıyorsa onu yapar: siparişten gelir, onarımı öder. Yalnızca adı ve resmi değişir.
+- **Asıl kazanç nadir mühürdür.** Büyük Dilek, bölüm sonu ve son albüm ödülü bugün siparişle aynı şeyi veriyor. Nadir mühürle bu anlar özel olur. Hikâye parasını enerjiye harcama tehlikesi de kalkar.
+- **Kayıp:** öğrenilecek üçüncü sayı ve biraz "satış oyunu" havası. İlk dakikalar ağırlaşmamalı.
+- **Gözden kaçan sorun:** hikâye bitince bu kez yıldız işe yaramaz olur. Çözümü 5.3'te.
+- **Haunted Merge:** oyuncu yorumlarına göre hikâye yıldızla ilerliyor ve yıldız bedelinin çok yükselmesi şikâyet konusu; yeşil elmas bitince ödeme isteniyor ([ABD](https://apps.apple.com/us/app/-/id6752369665), [Avustralya](https://apps.apple.com/au/app/haunted-merge-horror-story/id6752369665?see-all=reviews&platform=iphone) mağaza yorumları). Yıldızın orada siparişten geldiğini Deniz söylüyor, kaynakta doğrulayamadım. Elmasın orada neye harcandığını bilmiyorum.
+
+**Görüşüm:** yön doğru, kazancı orta. Yapmaya değer, ama Deniz oynadıktan sonra ve aşağıdaki sınırlarla.
+
+### 5.2 Yıldız değil, "Işık"
+
+Yıldız bizde dolu: altın paranın üstünde, seviye resminde, Yıldızlı Yavru'da ve Yıldız Tozu'nda var. Önerim **Işık** (EN: Light). Hikâyenin kendisi ışık: lambalar, fenerler, Feri'nin feneri, avize. "Siparişler Işık getirir, Işıkla dükkânı onarırsın."
+- Çizim: **camgöbeği alevli küçük fener**. Altın ve şimşek sarı olduğu için sarı olmamalı. Bir yeni çizim.
+- Deniz yıldız isterse: camgöbeği, kedi kulaklı bir yıldız. Paradaki yıldızdan böyle ayrılır.
+
+### 5.3 Nereden gelir, nereye gider
+
+| | **Işık** (bugünkü mührün yerine) | **Pati Mührü** (nadir) |
+|---|---|---|
+| Gelir | Siparişler, ilk beş +6, ipuçları, keşif, dost hediyeleri, Büyük Dilek 60 | Bölüm sonu 3, büyük son 10, seviye 1, Büyük Dilek 5, albüm seti 3, tam albüm 10, takvim haftada 3, Can Dostu olunca 3 |
+| Sıklık | Bugünkü kadar | Oynanan günde kabaca 2-4 (tahmin) |
+| Gider | Yalnızca hikâye görevleri | Aşağıdaki üç şey |
+| Hikâye bitince | Biriken her 50 Işık kendiliğinden 1 mühür olur | Aynı |
+
+Gece Sepeti mühür vermez; her gün gelen şey nadir olmaz. Mühre geçen küçük ödüller Işık gelirini biraz azaltır. Bölüm süresi yeniden ölçülmeli.
+
+**Mühür ne alır (ilk sürümde yalnızca üç şey)**
+
+| Ne | Bedel | Neden |
+|---|---|---|
+| Enerji çubuğunu doldur | 5 | 100-200 enerji. "+" sorusunda bugünkü altın teklifinin yanında ikinci düğme olur; "Vazgeç" kalır, oyuncu seçer |
+| Usta'yı keşiften hemen çağır | 2 | Ödülü tam gelir |
+| Nadir kule süsü | 20 | Altınla alınmaz, süresi dolmaz. Bir yeni çizim |
+
+Baloncuk ve iksiri hemen bitirme altınla kalır; altın son bölümlerde zaten birikiyor (`AltinDengesi.md`).
+
+**Mühür asla istemez:** hikâye görevi, sipariş, ipucu, Büyük Dilek, yavru ya da Usta, depo yeri, masada takılınca kurtulmak. Süreli teklif, kendiliğinden açılan pencere ve "az kaldı" baskısı yok.
+
+**İleride gerçek parayla satış:** tasarım buna engel değil, çünkü oyunu bitirmek için mühür hiç gerekmez. Bu ayrı bir karar; burada ne öneriyorum ne de sayıları ona göre kuruyorum.
+
+### 5.4 Üst çubuk (390 px)
+
+Bugün dolu: seviye, altın, mühür, balkabağı, enerji. Altıncı sayı sığmaz, sığdırılırsa yazılar okunmaz.
+- **Işık, mührün bugünkü yerine geçer.** Hikâye ve sipariş bu sayıya bakar.
+- **Nadir mühür çubukta durmaz.** "+" sorusunda, keşif penceresinde ve süs satın alınan yerde "Sende: 12 mühür" yazar. Kazanılınca kısa bildirimde görünür.
+
+### 5.5 Yazılar ve hikâye
+
+- "Mühür" geçen 41 metin satırı var, birkaçı konu dışı (Mühürlü Mektup gibi). Kalanı iki dilde elden geçer.
+- Kara Pati'nin geçidi pati iziyle mühürlemesi aynen kalır; nadir mühre daha da uyar.
+- Böcek, Baykuş, Profesör ve Kontes'in günlük hediye sözleri mühür diyor. Bu dört söz Işık'a göre yeniden yazılır.
+- Usta mühür vermez. Keşiften getirdiği 2 ya da 4 mühür Işık olur.
+- İlk dakikalarda yalnızca Işık anlatılır. Nadir mühür ilk kez 1. bölümün sonunda gelir: "Pati Mührü! Az bulunur. Enerjini doldurur, Usta'yı eve çağırır." / "A Paw Seal! These are rare. They refill your energy and call the Master home."
+
+### 5.6 Eldeki kayıt
+
+- Bugünkü bütün mühürler **bire bir Işık** olur. Hikâyede kimse geri düşmez.
+- Üstüne geçmişin hakkı verilir: biten her bölüm için 3, birinci seviyeden sonraki her seviye için 1 nadir mühür. 12 bölümü bitiren 13. seviye oyuncu 48 alır.
+- Bir kez çıkan yazı: "Mühürlerin Işık oldu, hiçbir şey kaybetmedin! Emeğin için {0} nadir Pati Mührü de senin." / "Your seals turned into Light, so you lost nothing! And here are {0} rare Paw Seals for all your work."
+
+### 5.7 Sıra ve emek
+
+1. Deniz bugünkü hâliyle 2-3 gün oynar. Aynı anda iki şey değişirse neyin iyi geldiğini bilemeyiz.
+2. Sonra Işık ve Mühür: **4-6 gün** (tahmin; kod, yazılar, iki çizim, kayıt geçişi, yeniden denge ölçümü).
+3. Kule bundan **sonra**. Nadir süs kuleye gireceği için çizimi bir kez yapılır.
+4. Oyunu yabancılar oynamadan önce bitmeli. Kayıt geçişi o zaman çok daha kolay.
+
+**Önerim:** yukarıdaki gibi, oynadıktan sonra yap. **Karar ölçüsü:** Deniz oynarken Büyük Dilek ve bölüm sonu ödülleri sıradan geliyorsa yapılır; gelmiyorsa küçük seçenek yeter.
+
+**Küçük seçenek (1 günden az):** mühür bugünkü gibi hikâyeyi öder, hikâye bitince "+" 10 mühre 20 enerji verir (bölüm 4). Yeni para, çizim ve kayıt geçişi yok. Eksiği: hikâye sürerken Büyük Dilek özel bir şey vermez.
+
+## Işık ve Pati Mührü: minyonların ortak önerisi (23 Aralık 2026, Deniz'in kararını bekliyor)
+
+Tasarımcı, veri analisti ve UI iki turda tartıştı. Yukarıdaki "Yıldız ve Mühür" bölümüyle çelişen yerde bu özet geçerlidir.
+
+- **Işık** (küçük fener): bugünkü mührün yerini alır. Aynı yerlerden, aynı miktarda gelir; hikâye onunla ilerler.
+- **Pati Mührü** az bulunur: günlük ödül 1 (7. gün 3), günün 5. siparişi 1, Dolunay Seferi 1, Büyük Dilek 3, bölüm sonu 2, büyük final 7, etiket takımı 3, bütün etiketler 5.
+- **Harcama:** 5 mühür = 50 enerji; 5 mühür = istenen türden 3 eşya (4. seviye); 25 mühür = nadir kule süsü. Hikâye, sipariş ve kediler asla mühür istemez. Her harcama iki dokunuş.
+- **Altınla enerji** kapanmaz, gün içinde pahalanır: 3 kez 20, sonra 40, 60, 80, en çok 100; ertesi gün yine 20.
+- **Hikâyeden sonra:** 250 Işık = 1 mühür, günde en çok 1.
+- **Eski kayıt:** mühürler bire bir Işık olur, üstüne 10 mühür.
+- **Üst çubuk:** mühür balkabağının yerine, balkabağı yan düğmelere.
+- **Zaman:** Deniz 2-3 gün oynadıktan sonra, kuleden önce. 4-6 gün (tahmin), iki çizim.
+- **Fikir ayrılığı:** UI eşya sandığını sonraya bırakmak istiyor; analist mührün değerini asıl onun taşıdığını ölçtü. Tasarımcı Büyük Dilek için 5 istedi, analist 3.

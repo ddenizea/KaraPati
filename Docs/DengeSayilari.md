@@ -24,6 +24,7 @@
 | Koku izi | rastgele zincir | Usta **%60** olasılıkla bekleyen bir siparişin zincirini getirir | Game/KittenChaos.cs, `ProduceForMaster`, 515 |
 | Kısa Gezinti | 5 enerji | **bedava** (`Energy = { 0, 10, 20 }`) | GameData.cs, `Expeditions`, 1276 |
 | İlk yavrular | 30 saniye sonra, rastgele | İlk Çırak'a kadar itme ve uyuma yok. 1. yavru 2. görevden sonra masaya dönünce **3 saniyede**, 2. yavru **30 saniye** sonra. İkisi de bekleyen siparişin zincirinden 1. seviye eşya getirir | KittenChaos.cs, 171-178, `SpawnWild` 192, `PlanMischief` 232 |
+| Kule katları | 300, 800, 1500, 2500, 4000 altın | **300, 800, 2000, 4000, 7000** altın | Core/GameData.cs, `Tower.FloorPrice` |
 | Çırak ve Usta zamanı, sepet yükseltme fiyatı, altın | | aynı | |
 
 Birlikte değişmesi gerekenler: iksirin "3 mühür" yazdığı iki yer (Game/ItemInfoPanel.cs 293, Game/RecipePanel.cs 143) aynı hesabı göstermeli. Müşteri kartı zaten `StampReward` kullanıyor (701); İlk Beş eki kartta ayrı görünmeli, yoksa kart ile ödeme tutmaz.

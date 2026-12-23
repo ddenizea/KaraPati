@@ -119,6 +119,12 @@ namespace KaraPati.Tests
             Home.Refresh(false);
         }
 
+        /// <summary>The question under a finished chapter on the home screen, or null.</summary>
+        protected static RectTransform Secret => TaskList.Find("Secret") as RectTransform;
+        protected static RectTransform TaskList => (RectTransform)typeof(HomeScreen).GetField("taskList", F).GetValue(Home);
+        /// <summary>The big button under a finished chapter.</summary>
+        protected static IEnumerator GoOn() => Finger.Tap(Finger.Middle((RectTransform)TaskList.Find("Next")));
+
         // the orders at the counter
         protected static OrderSave[] Orders => (OrderSave[])typeof(OrderPanel).GetField("orders", F).GetValue(GM.Orders);
         protected static object OnOrders(string method, params object[] args) =>

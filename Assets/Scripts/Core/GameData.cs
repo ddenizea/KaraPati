@@ -347,7 +347,7 @@ namespace KaraPati
 
     public class Chapter
     {
-        string name_, endLine_, endSpeaker_ = L.N("Kara Pati"), opening_, openingSpeaker_, thanks_;
+        string name_, endLine_, endSpeaker_ = L.N("Kara Pati"), opening_, openingSpeaker_, thanks_, secret_;
         public string id;
         public string name { get => L.T(name_); set => name_ = value; }
         public string endLine { get => L.T(endLine_); set => endLine_ = value; }
@@ -356,6 +356,7 @@ namespace KaraPati
         public string openingSpeaker { get => L.T(openingSpeaker_); set => openingSpeaker_ = value; }
         public TrList[] epilogue;   // speaker and line ({0}: who minds the shop), after the end line; a big reward follows
         public string thanks { get => L.T(thanks_); set => thanks_ = value; }      // the message with that reward: {0} gold, {1} seals
+        public string secret { get => L.T(secret_); set => secret_ = value; }      // the question that stays open at its end (empty: none)
         public StoryTask[] tasks;
     }
 
@@ -441,6 +442,7 @@ namespace KaraPati
             new Chapter
             {
                 id = "dukkan", name = L.N("Bölüm 1: Tozlu Dükkân"),
+                secret = L.N("Mahzenin anahtarı hangi kedide?"),
                 endLine = L.N("Bölüm 1 bitti, dükkân pırıl pırıl! Sıra mahzende... ama kapı kilitli. Notta ne yazıyordu? 'Anahtar kedide.'"),
                 tasks = new[]
                 {
@@ -466,6 +468,7 @@ namespace KaraPati
             new Chapter
             {
                 id = "mahzen", name = L.N("Bölüm 2: Mahzenin Sırrı"),
+                secret = L.N("Cadı aynanın içine nasıl düştü?"),
                 endLine = L.N("Aynadan cadının sesi yankılandı: 'Kara Pati! Aynanın içinde sıkışıp kaldım. Dolunayda beni çıkarabilirsin...'"),
                 tasks = new[]
                 {
@@ -490,6 +493,7 @@ namespace KaraPati
             new Chapter
             {
                 id = "bahce", name = L.N("Bölüm 3: Dolunay Bahçesi"),
+                secret = L.N("Bu dev kedi Cadı'yı neden götürdü?"),
                 endLine = L.N("Dolunay doğdu, Cadı aynadan tam çıkacaktı... ama simsiyah, dev bir kedi fırladı! Pati izlerinin sahibi oymuş. Cadıyı kapıp geri daldı. Rüzgârda bir fısıltı: 'Hayalet Kasabası'na git...'"),
                 tasks = new[]
                 {
@@ -514,6 +518,7 @@ namespace KaraPati
             new Chapter
             {
                 id = "kasaba", name = L.N("Bölüm 4: Hayalet Kasabası"),
+                secret = L.N("Gölge neden evine dönmedi?"),
                 endSpeaker = "", endLine = L.N("Çan çaldı ve kasabadaki bütün hayaletler aynı yönü gösterdi: tepedeki Kayıp Kule. 'Aynalar Diyarı'nın kapısı orada,' dedi Profesör Uğultu."),
                 tasks = new[]
                 {
@@ -538,6 +543,7 @@ namespace KaraPati
             new Chapter
             {
                 id = "kule", name = L.N("Bölüm 5: Kayıp Kule"),
+                secret = L.N("Kara Pati, Gölge'ye ne söyleyecek?"),
                 endSpeaker = "",   // told, not said
                 endLine = L.N("Geçit dairesi parladı ve mor bir kapı açıldı: Aynalar Diyarı! Kara Pati derin bir nefes aldı: 'Geliyorum Cadı Hanım. Gölge... seninle de konuşacağız.'"),
                 tasks = new[]
@@ -563,6 +569,7 @@ namespace KaraPati
             new Chapter
             {
                 id = "diyar", name = L.N("Bölüm 6: Aynalar Diyarı"), epilogue = HomeAgain,
+                secret = L.N("Bu kalın sis nereden geliyor?"),
                 thanks = L.N("TEBRİKLER! Cadı Hanım eve döndü: +{0} altın, +{1} Pati Mührü"),
                 endSpeaker = "",
                 endLine = L.N("Kafes açıldı! Cadı Hanım, Gölge ve Kara Pati birlikte geçitten süzüldü... ve dükkânın sıcak ışığına geri döndüler."),
@@ -589,6 +596,7 @@ namespace KaraPati
             new Chapter
             {
                 id = "liman", name = L.N("Bölüm 7: Sisli Liman"),
+                secret = L.N("Feri neden unutulduğunu sanıyor?"),
                 openingSpeaker = L.N("Cadı Hanım"), opening = L.N("Dükkân açık, kediler evde... ama bu sis dağılmıyor. Yüz yıl önce de böyle başlamıştı."),
                 endSpeaker = L.N("Gölge"), endLine = L.N("Bu sisin kokusunu tanıyorum. Unutulduğunu sanan birinin kokusu bu."),
                 tasks = new[]
@@ -615,6 +623,7 @@ namespace KaraPati
             new Chapter
             {
                 id = "gemi", name = L.N("Bölüm 8: Gümüş Martı'nın İzinde"),
+                secret = L.N("Feri, yüz yıl geciken mektuba ne diyecek?"),
                 endLine = L.N("Fenerin kapısını yosun sarmış. İçeriden ne ışık geliyor ne ses. Gölge, yanımda kal."),
                 tasks = new[]
                 {
@@ -640,6 +649,7 @@ namespace KaraPati
             new Chapter
             {
                 id = "fener", name = L.N("Bölüm 9: Yüz Yıllık Işık"), epilogue = LightAgain,
+                secret = L.N("Feri Hanım, Kurbağa Prens'i nereden tanıyor?"),
                 thanks = L.N("TEBRİKLER! Büyük fener yine yanıyor: +{0} altın, +{1} Pati Mührü"),
                 endSpeaker = "", endLine = L.N("Işık sisi ikiye ayırdı. Cadı Hanım'ın teknesi yanaştı ve iki eski dost sarıldı. Gümüş Martı'nın tayfası da kaptanına kavuştu."),
                 tasks = new[]
@@ -667,6 +677,7 @@ namespace KaraPati
             new Chapter
             {
                 id = "kutuphane", name = L.N("Bölüm 10: Gecikmiş Kitaplar"),
+                secret = L.N("Yanık satırda eksik olan ne?"),
                 openingSpeaker = L.N("Feri Hanım"), opening = L.N("Evet, o büyüyü ben yaptım. Bir kurbağa, bir prens, bir de gece yarısı vardı... Gerisi hâlâ puslu!"),
                 endSpeaker = L.N("Profesör Uğultu"), endLine = L.N("Cevabın yarısı bu kâğıtta. Öteki yarısı eski okulun göletinde. Gece yarısı gidin."),
                 tasks = new[]
@@ -693,6 +704,7 @@ namespace KaraPati
             new Chapter
             {
                 id = "golet", name = L.N("Bölüm 11: Nilüfer Göleti"),
+                secret = L.N("O gece baloda ne oldu?"),
                 openingSpeaker = L.N("Feri Hanım"), opening = L.N("Yüz yıldır büyü yapmadım, elim titriyor. Kara Pati, yanımda durur musun?"),
                 endLine = L.N("Sırayı ters okumuşum! Feri Hanım prensi kurbağa yapmamış. Kurbağayı bir geceliğine prens yapmış!"),
                 tasks = new[]
@@ -926,7 +938,7 @@ namespace KaraPati
     {
         public static readonly TrList FloorNames = new TrList
             (L.N("Kara Pati'nin Odası"), L.N("Mutfak"), L.N("Kütüphane"), L.N("Yatak Odası"), L.N("Teras"), L.N("Gözlem Odası"));
-        public static readonly int[] FloorPrice = { 0, 300, 800, 1500, 2500, 4000 };
+        public static readonly int[] FloorPrice = { 0, 300, 800, 2000, 4000, 7000 };
         public static readonly Color[] Wall =
         {
             new Color(0.32f, 0.22f, 0.42f), new Color(0.2f, 0.3f, 0.33f), new Color(0.32f, 0.23f, 0.18f),

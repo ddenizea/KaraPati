@@ -7,6 +7,27 @@ namespace KaraPati
     /// <summary>Helpers for building uGUI hierarchies from code.</summary>
     public static class UIKit
     {
+        public const float SecretH = 150f;
+
+        /// <summary>The open question of a chapter, a note from the case file; full width, the caller sets its height on the page.</summary>
+        public static RectTransform Secret(Transform parent, string question)
+        {
+            var bg = Img("Secret", parent, ProcArt.Rounded, new Color(1f, 0.95f, 0.82f), true);
+            var rt = bg.rectTransform;
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.sizeDelta = new Vector2(0f, SecretH);
+            var icon = Img("Icon", rt, ProcArt.CaseFile, Color.white);
+            icon.preserveAspect = true;
+            icon.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(24f, 0f), new Vector2(112f, 112f));
+            // one text, so that a short and a long question both stand in the middle
+            var ask = Txt("Question", rt, "<size=28><color=#A64D26>" + L.T("Sır") + "</color></size>\n" + question, 34, new Color(0.3f, 0.18f, 0.1f), TextAnchor.MiddleLeft, false);
+            ask.fontStyle = FontStyle.Bold;
+            Stretch(ask.rectTransform, 160f, 24f, 2f, 8f);
+            return rt;
+        }
+
         public static readonly Color Cream = new Color(1f, 0.96f, 0.88f);
         public static readonly Color Orange = new Color(1f, 0.66f, 0.3f);
         public static readonly Color Panel = new Color(0.2f, 0.14f, 0.29f, 0.96f);

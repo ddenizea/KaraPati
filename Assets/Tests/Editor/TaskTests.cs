@@ -3,6 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace KaraPati.Tests
 {
@@ -43,7 +44,13 @@ namespace KaraPati.Tests
                 var task = Story.TaskAt(i);
                 string id = (i + 1) + " " + task.id;
                 yield return Settle();
-                if (i % 8 == 0 && i > 0) yield return Wait(4f);   // the new chapter is shown
+                if (i % 8 == 0 && i > 0)
+                {
+                    yield return Quiet();
+                    Check(Secret && Secret.Find("Question").GetComponent<Text>().text.EndsWith(Story.Chapters[i / 8 - 1].secret), "no question after chapter " + i / 8);
+                    yield return GoOn();   // the new chapter is shown
+                    yield return Wait(4f);
+                }
                 yield return CloseAll();
                 yield return Settle();
                 Home.ShowChapter(i / 8);
