@@ -277,3 +277,10 @@ Yeni parcalar (props\):
    tower_roof 1100x386 (sacak dahil): Cone + Eave yerine, merkez 0,-17. | tower_rooftop: Star + Flag yerine; yukseklik 78, direk catinin ucunda.
    tower_flags 1157x298: Garland v==1 (ip + ucgenler) yerine, genislik 420, yukseklik 108, merkez 0,-40. Dukkan simgesi olarak da ayni resim.
 Ham: rawfix2\. Unity'de denenmedi.
+
+==================== KIRIK KOPRULER (contact_bridge.png) ====================
+Yalniz kirik hal degisti. ch4_after, ch6_after, ch6_mid ayni; kutunun disinda 0 fark; bitmis hal eskiyle 0 fark. Kesit kutulari ayni, json olculeri degismez.
+Degisen dosyalar: ch4_before.png, cut\ch4_k_kopru.png, ch6_before.png, cut\ch6_d_kopru.png. Arka plan ve kesit BIRLIKTE yenilenmeli (Tools\scene-cut\cut.js town, realm). Eskileri: v5\.
+   kasaba: sol kutuk px 254'te biter, sagda yalniz direk. Bosluk uc tahta yerinin hepsini kapsar (px 254-412).
+   ayna diyari: bosluk px 457-591, uc kristal yeri 459-589.
+KOD ONERISI (TaskActions.cs, k_kopru): openAt[0] V(-318f,-206f) yerine V(-293.1f,-206f). Eski deger kisa sol kutugu eskitip 1. tahtanin ustunde korkuluk boslugu birakiyor. Prova bu degerle yapildi.

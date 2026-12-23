@@ -1,4 +1,4 @@
-// Cuts the story scenes (chapters 2-9) out of their before / after drawings.
+// Cuts the story scenes (chapters 2-12) out of their before / after drawings.
 //
 //   node cut.js <scene|all> [--preview <folder>] [--dry] [--force]
 //
@@ -27,7 +27,7 @@ const SW = 1020, SH = 940;   // scene card in units; the pictures are written on
 const args = process.argv.slice(2), dry = args.includes('--dry');
 const pi = args.indexOf('--preview'), prevDir = pi >= 0 ? args[pi + 1] : null;
 const RAW = path.join(ROOT, 'ArtRaw/scenes');
-const which = args[0] === 'all' ? ['cellar', 'garden', 'town', 'ktower', 'realm', 'harbor', 'wreck', 'lighthouse'] : [args[0]];
+const which = args[0] === 'all' ? ['cellar', 'garden', 'town', 'ktower', 'realm', 'harbor', 'wreck', 'lighthouse', 'library', 'pond', 'ballroom'] : [args[0]];
 
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };

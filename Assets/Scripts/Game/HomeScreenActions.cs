@@ -101,7 +101,7 @@ namespace KaraPati
             var title = UIKit.Txt("Title", panel.transform, task.title, 36, UIKit.Orange, TextAnchor.MiddleCenter);
             title.fontStyle = FontStyle.Bold;
             title.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, -16f), new Vector2(940f, 52f));
-            bool find = task.kind == TaskKind.Find;
+            bool find = task.kind == TaskKind.Find || task.kind == TaskKind.Melody;   // both show something in a row under the sentence
             float headSize = find ? 104f : 170f, y = find ? -72f : -130f;
             var head = UIKit.Img("Head", panel.transform, ProcArt.KaraPatiHead, Color.white);
             head.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(find ? 44f : 60f, y), new Vector2(headSize, headSize));
@@ -143,7 +143,7 @@ namespace KaraPati
             actionLayer.gameObject.SetActive(false);
             Destroy(actionLayer.gameObject);
             PutBack();
-            foreach (var b in roundButtons) b.SetActive(true);
+            foreach (var b in roundButtons) b.SetActive(titleCards == 0);
             foreach (var c in clueLayers) c.gameObject.SetActive(true);
             headerCg.alpha = bottomCg.alpha = tasksCg.alpha = 1f;
             headerCg.blocksRaycasts = bottomCg.blocksRaycasts = tasksCg.blocksRaycasts = true;
@@ -288,7 +288,7 @@ namespace KaraPati
         void StageFire(ActionStage s)
         {
             ParkCat(-385f);
-            s.knob = ProcArt.Flame;
+            s.knob = firePics[0];
             s.onProgress = k => fireGrow = Mathf.Lerp(0.15f, 1f, k);
             s.outro = 0.45f;
         }

@@ -29,6 +29,7 @@ namespace KaraPati
             { "click", 0.35f }, { "pop", 0.6f }, { "spawn", 0.5f }, { "coin", 0.6f }, { "stamp", 0.7f },
             { "brew", 0.55f }, { "ready", 0.6f }, { "gift", 0.7f }, { "levelup", 0.75f }, { "paw", 0.55f },
             { "bubble", 0.55f }, { "error", 0.5f }, { "whoosh", 0.4f }, { "page", 0.45f }, { "hiss", 0.5f }, { "scurry", 0.45f },
+            { "croak", 0.65f }, { "glass", 0.6f },
         };
 
         public static void Init()
@@ -73,6 +74,17 @@ namespace KaraPati
             var src = inst.voices[inst.next];
             inst.next = (inst.next + 1) % Voices;
             src.pitch = pitch * Random.Range(0.97f, 1.03f);   // tiny random pitch so repeats don't feel robotic
+            src.volume = vol * (volume.TryGetValue(name, out var v) ? v : 0.6f);
+            src.PlayOneShot(clip);
+        }
+
+        /// <summary>A note of a melody: exactly this pitch, and several may sound at once.</summary>
+        public static void Note(string name, float pitch, float vol = 1f)
+        {
+            if (!inst || !EffectsOn || !inst.clips.TryGetValue(name, out var clip)) return;
+            var src = inst.voices[inst.next];
+            inst.next = (inst.next + 1) % Voices;
+            src.pitch = pitch;
             src.volume = vol * (volume.TryGetValue(name, out var v) ? v : 0.6f);
             src.PlayOneShot(clip);
         }

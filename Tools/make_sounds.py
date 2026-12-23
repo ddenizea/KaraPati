@@ -271,6 +271,24 @@ def sfx_scurry():
     return out
 
 
+def sfx_croak():
+    # one note of the frog choir: a steady C4 (the game changes the pitch), a throat flutter over it
+    d = 0.42
+    t = t_axis(d)
+    p = 2 * np.pi * note("C4") * t
+    body = np.sin(p) + 0.55 * np.sin(2 * p) + 0.4 * np.sin(3 * p) + 0.22 * np.sin(4 * p) + 0.14 * np.sin(5 * p)
+    flutter = 0.62 + 0.38 * np.sin(2 * np.pi * 26 * t - 1.5)
+    return body * flutter * np.minimum(1, t / 0.018) * np.exp(-np.maximum(0, t - 0.16) * 13)
+
+
+def sfx_glass():
+    # the same note on a crystal glass, C5
+    t = t_axis(1.3)
+    w = 2 * np.pi * note("C5") * t
+    return (np.sin(w) * np.exp(-t * 3.6) + 0.3 * np.sin(2 * w) * np.exp(-t * 6)
+            + 0.22 * np.sin(2.76 * w) * np.exp(-t * 12) + 0.1 * np.sin(5.4 * w) * np.exp(-t * 24))
+
+
 # ------------------------------------------------------------------ music
 def music():
     """A 16-bar music-box waltz in A minor, 100 bpm 3/4, loops seamlessly."""
@@ -351,4 +369,6 @@ if __name__ == "__main__":
     save("page", sfx_page(), 0.4)
     save("hiss", sfx_hiss(), 0.5)
     save("scurry", sfx_scurry(), 0.55)
+    save("croak", sfx_croak())
+    save("glass", sfx_glass())
     save("music", music(), 0.55, fade=False)

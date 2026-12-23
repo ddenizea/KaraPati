@@ -532,7 +532,6 @@ Oyun Odası {0}. seviyede açılır. Hikâyede ilerledikçe XP kazanırsın!,The
 "{0} Pati Mührü gerekiyor. 'Dükkânı Aç'a bas, sipariş hazırla!",You need {0} Paw Seals. Press 'Open Shop' and fill some orders!
 {0} bitti: +{1} XP!,{0} complete: +{1} XP!
 Göz düğmesine bas: yeni bir ipucu belirdi!,Tap the eye button: a new clue has appeared!
-"TEBRİKLER! Hikâyeyi bitirdin: +{0} altın, +{1} Pati Mührü","CONGRATULATIONS! You finished the story: +{0} gold, +{1} Paw Seals"
 "Büyük ödül! +{0} altın, +{1} mühür, +{2} enerji","Grand prize! +{0} gold, +{1} seals, +{2} energy"
 Kopya etiket ({0}): +5 altın,Duplicate sticker ({0}): +5 gold
 """{0}"" seti tamamlandı! Albümden ödülünü al.","""{0}"" set complete! Claim your reward in the album."
@@ -682,7 +681,6 @@ Parlayan yerlere dokun! ({0} ipucu),Tap the glowing spots! (clues: {0})
 Önce {0} bitmeli.,{0} has to be finished first.
 Bu sandığı zaten açtın.,You already opened this chest.
 Bu sandık için {0} görev daha yap. İçinde: {1},Do {0} more tasks for this chest. Inside: {1}
-Bölüm tamamlandı!\nSıradaki bölüm için > düğmesine bas.,Chapter complete!\nPress > for the next chapter.
 Yap,Do
 Sırada,Next
 Boş\n\n<size=26>Masadaki bir yavruyu\nKedi Evi'ne sürükle.</size>,Empty\n\n<size=26>Drag a kitten from the\ntable into the Cat House.</size>
@@ -957,7 +955,6 @@ Geçit dairesini parmağınla çiz.,Draw the gate circle with your finger.
 Üç yıldız fenere de dokun.,Touch all three star lanterns.
 Her aynaya kırık parçasını tak.,Give each mirror its missing piece.
 Pati izlerini tahta kadar izle.,Follow the paw prints to the throne.
-Yastığı yavaşça Gölge'nin önüne bırak.,Gently put the cushion in front of Shadow.
 "Yumağa dokun, Gölge yakalasın.",Touch the yarn and let Shadow catch it.
 Anahtarı kafesin kilidinde döndür.,Turn the key in the lock of the cage.
 Lambalar sönmüştü Feri. Ben seni hiç unutmadım.,"The lamps had gone out, Feri. I never forgot you."
@@ -1085,5 +1082,173 @@ Yüz yıl yalnız beklemek... Ben beş dakika zor dayanırım.,Waiting alone for
 Yeni bir dostumuz oldu. Üstelik kocaman bir lambası var!,We made a new friend. And she has a huge lamp!
 Herkes sarılıyor. Bir de balık olsa tam olacak.,Everyone is hugging. Now all we need is some fish.
 O lamba yansa bütün deniz aydınlanır.,"If that lamp were lit, the whole sea would shine."
-Hikâye tamamlandı! Büyük fener yine yanıyor.\nYeni maceralar yakında...,The story is complete! The great lamp shines again.\nNew adventures soon...
 "Zincirleri düşür, sonra kapağa dokun.","Drop the chains, then touch the lid."
+"Yastığı tahta, Gölge'nin altına koy.","Put the cushion on the throne, under Shadow."
+Bölüm tamamlandı!,Chapter complete!
+Sonraki bölüm,Next chapter
+Kartpostala bak,See the postcard
+Hikâye tamamlandı! Balo sabaha kadar sürdü.\nYeni maceralar yakında...,The story is complete! The ball went on until morning.\nNew adventures soon...
+Bir müşteriyle Can Dostu ol,Become Best Friends with a customer
+Bir bölüm bitir,Finish a chapter
+Yarasa Kontes'e bir sipariş ver,Deliver an order to the Bat Countess
+Yıldızlı bir yavruyla karşılaş,Meet a star kitten
+Bir etiket setini tamamla,Complete a sticker set
+Bölüm 10: Gecikmiş Kitaplar,Chapter 10: Overdue Books
+"Evet, o büyüyü ben yaptım. Bir kurbağa, bir prens, bir de gece yarısı vardı... Gerisi hâlâ puslu!","Yes, I cast that spell. There was a frog, a prince and midnight... The rest is still foggy!"
+Cevabın yarısı bu kâğıtta. Öteki yarısı eski okulun göletinde. Gece yarısı gidin.,Half of the answer is on this paper. The other half is at the old school pond. Go at midnight.
+Okuma lambalarını yak,Light the reading lamps
+"Hu-hu. Yavaş yakın, kitaplar uyuyor. Büyü kayıtları arkadaki dolapta.","Hoo-hoo. Gently, the books are asleep. The spell records are in the cabinet at the back."
+Gecikmiş kitapları geri ver,Return the overdue books
+"Yüz yıl üç gün gecikmiş! Baykuş, ceza yerine kurabiye olur mu?","A hundred years and three days late! Owl, would you take cookies instead of a fine?"
+Kayıt dolabını aç,Open the record cabinet
+Yapılan her büyü bu deftere yazılır. Cevabı biliyorum ama söylersem ders olmaz!,"Every spell is written in this book. I know the answer, but telling you would spoil the lesson!"
+Yırtık sayfanın parçalarını bul,Find the torn page
+"*hık* Yanlışlıkla yaktım, sonra korkup sakladım. Baykuş'a söylemeyin!","*hic* I burned it by accident, then I got scared and hid it. Don't tell Owl!"
+Sayfayı altın iplikle dik,Sew the page with golden thread
+"Altın ipliği masadan yolladım. Küçük dikin, yazının üstüne gelmesin.","I sent golden thread from the table. Small stitches, keep them off the writing."
+"Altın ipliği ben seçtim, en parlağı o! Küçük dikin, olur mu?","I picked the golden thread, it's the shiniest! Small stitches, okay?"
+Satırdaki isi sil,Wipe the soot off the line
+"'Feri... kurbağa... prens... gece yarısı.' Demek doğruymuş, onu Feri Hanım çevirmiş!","'Feri... a frog... a prince... midnight.' So it's true, Miss Feri did change him!"
+Satırı Prens'e göster,Show the line to the Prince
+Vırak! İşte orada: 'prens'! Ben size demedim mi?,Ribbit! There it is: 'prince'! Didn't I tell you?
+Kitap ayraçlarını birleştir,Join the bookmarks
+Ayraçlarım harita parçasıymış! Eski okulun göleti... Kaşlarımı orada yakmıştım.,My bookmarks were pieces of a map! The old school pond... That's where I singed my eyebrows.
+Bölüm 11: Nilüfer Göleti,Chapter 11: The Lily Pond
+"Yüz yıldır büyü yapmadım, elim titriyor. Kara Pati, yanımda durur musun?","I haven't cast a spell in a hundred years, my hand is shaking. Kara Pati, will you stay by me?"
+Sırayı ters okumuşum! Feri Hanım prensi kurbağa yapmamış. Kurbağayı bir geceliğine prens yapmış!,"I read it the wrong way round! Miss Feri didn't turn a prince into a frog. She turned a frog into a prince, for one night!"
+Sazların arasından yol aç,Open a path through the reeds
+"Karanlıkta iyi görürüm, önden giderim. Bakın: küçük, ıslak, zıplayan izler.","I see well in the dark, I'll go first. Look: small, wet, hopping prints."
+Nilüferleri uyandır,Wake the water lilies
+Vırak! Burayı hep rüyamda görüyorum. Sarayımın bahçesi olmalı!,Ribbit! I always see this place in my dreams. It must be my palace garden!
+Okul taşındaki yosunu sil,Clean the moss off the school stone
+Burada ders verirdim. En ön sırada her gün aynı küçük kurbağa otururdu.,I used to teach here. The same little frog sat in the front row every day.
+Kurbağa korosuna eşlik et,Sing along with the frogs
+Bu ezgi balonun valsiydi! Kurbağalar bunu nereden biliyor?,That tune was the waltz from the ball! How do the frogs know it?
+İksiri hazırla,Prepare the potion
+"Ay damlası, yıldız tozu ve kedi otu yolladım. Kedi otunu Gölge'den saklayın!","I sent a moon drop, stardust and catnip. Hide the catnip from Shadow!"
+Malzemeleri ben paketledim! Kedi otunu Gölge'ye göstermeyin.,I packed the ingredients! Don't let Shadow see the catnip.
+İksiri karıştır,Stir the potion
+"Yavaş karıştırın! Ben burada hızlı karıştırmıştım, kaşlarım gitmişti.","Stir it slowly! I stirred fast here once, and there went my eyebrows."
+Prens'e üç damla serp,Sprinkle three drops on the Prince
+Oldum mu? Yeniden prens oldum mu? ...Vırak. Olmadım.,Did it work? Am I a prince again? ...Ribbit. I'm not.
+Yaprak evin kapısını aç,Open the door of the leaf house
+Bu küçücük evin kapısında 'Vırak' yazıyor. Sen yüz yıldır hep adını söylüyormuşsun!,The door of this tiny house says 'Ribbit'. All these years you've been saying your own name!
+Bölüm 12: Yarım Kalan Balo,Chapter 12: The Unfinished Ball
+Demek ben hiç prens olmadım. O zaman herkes bana neden Prens diyor?,So I never was a prince. Then why does everyone call me Prince?
+"TEBRİKLER! Balonun Prensi seçildi: +{0} altın, +{1} Pati Mührü","CONGRATULATIONS! The Prince of the Ball is crowned: +{0} gold, +{1} Paw Seals"
+Saat on ikiyi geçti ve bu gece kimse kaçmadı. Büyüye hiç gerek yokmuş!,It's past midnight and nobody ran away tonight. We never needed any magic!
+Avizeye mumları tak,Put the candles in the chandelier
+"Sihirli mumları masadan yolladım. Sakın üflemeyin, alınıyorlar.","I sent magic candles from the table. Don't blow on them, they take it personally."
+"Sihirli mumları ben paketledim! Hiç üflemedim, söz.","I packed the magic candles! I didn't blow on them, promise."
+Avizeyi yak,Light the chandelier
+*hık* Yaktım! Bu sefer bilerek!,*hic* I lit it! On purpose this time!
+Duran saati kur,Wind the stopped clock
+O gece tam on ikide durdu. Prensimiz de pabucunu bırakıp zıplayarak kaçtı.,It stopped at twelve that night. Our Prince left his shoe behind and hopped away.
+Vestiyerde kalan eşyaları bul,Search the cloakroom
+"Ben de kendimi gölge sanmıştım. Kediymişim. Üzülme, böylesi daha iyi.","I thought I was a shadow once. Turns out I'm a cat. Don't be sad, it's better this way."
+Bu vestiyerde çok uyudum. Baloya gelenlerin eşyası hep burada kaldı.,I slept in this cloakroom many nights. The things from the ball were always here.
+Balo resminin tozunu sil,Dust the picture of the ball
+Genç bir bey dans ediyor. Ama gölgesine bakın: kocaman bir kurbağa! Herkes biliyormuş!,A young gentleman is dancing. But look at his shadow: a big frog! Everybody knew!
+Oy sandığının kurdelesini çöz,Untie the ballot box
+Elbette biliyorduk! Sana boşuna mı Prens diyoruz? Senin de bildiğini sanmıştık.,Of course we knew! Why else would we call you Prince? We thought you knew too.
+"Oyları ben saymıştım: 'Balonun Prensi, göletin küçük kurbağası.' Hem de oy birliğiyle!","I counted the votes: 'Prince of the Ball, the little frog from the pond.' It was unanimous!"
+Küçük tacı başına tak,Put on the little crown
+Ödülün buydu. Öyle hızlı kaçtın ki yüz yıldır kitabımın arasında bekliyor!,This was your prize. You ran so fast that it has waited in my book for a hundred years!
+Balonun valsini çal,Play the waltz
+"Yüz yıldır mırıldandığım ezgi bu! Kontes Hanım, bu dansı bana verir misiniz?","I've hummed this tune for a hundred years! Countess, may I have this dance?"
+Gecikme Kartı,Late Card
+"'Büyüler, 1. cilt. Alan: Feri. Geri getireceği gün: yarın.' O yarın yüz yıl önceydi.","'Spells, volume 1. Borrowed by: Feri. Due back: tomorrow.' That tomorrow was a hundred years ago."
+Kostüm Fişi,Costume Receipt
+"'Bir ceket, bir çift pabuç, bir yaldızlı taç. Bir geceliğine.' Prensler taç kiralar mı?","'One jacket, one pair of shoes, one gilded crown. For one night.' Do princes rent their crowns?"
+Kenar Resmi,Margin Doodle
+"Sayfanın kenarında bir kurbağa, bir ok, bir de taç. Okun ucunu is kapatmış.","A frog, an arrow and a crown in the margin. Soot covers the tip of the arrow."
+Minik Sıra,Tiny Desk
+Okul sıralarının önünde bir karış boyunda bir sıra. Üstünde iki ıslak ayak izi var.,A desk the size of a paw stands before the school desks. It has two wet footprints on it.
+Dilek Yaprağı,Wish Leaf
+'Bir gece ben de dans etsem... -V.' Kim bu V.?,"'I wish I could dance, just for one night... -R.' Who is R.?"
+Sudaki Resim,Picture in the Water
+Feri Hanım söyledi: Bu su herkesin gerçek halini gösterirmiş. Prens'in yansıması... yine kurbağa!,Miss Feri says this water shows everyone as they really are. The Prince's reflection is... still a frog!
+Merdivendeki İzler,Prints on the Stairs
+"Yukarı çıkarken pabuç izi, aşağı inerken kurbağa izi. Tam gece yarısı değişmiş.","Shoe prints going up, frog prints coming down. The change came right at midnight."
+Dans Kartı,Dance Card
+"'İlk dans: Kontes. İkinci: Feri. Üçüncü: Profesör, ayağına bastım.' İmza yerinde bir pati değil, perdeli bir ayak var.","'First dance: the Countess. Second: Feri. Third: the Professor, stepped on his foot.' It is signed with a webbed foot."
+Oy Pusulası,Ballot
+'Oyum küçük kurbağaya. Kimse ayağıma onun kadar nazik basmadı.' Altında Kontes'in imzası var.,'My vote goes to the little frog. Nobody ever stepped on my foot so politely.' Signed by the Countess.
+"İstersen seni yine insan yaparım. Bu sefer kitaba bakarak, söz!","I can make you human again if you like. This time I'll follow the book, I promise!"
+Vırak! Kalsın. Bu bacaklarla çok daha iyi dans ediyorum.,"Ribbit! No, thank you. I dance much better on these legs."
+"O gece baloya gelmemiştim. Gölge eve yeni gelmişti, onu yalnız bırakamadım.","I missed the ball that night. Shadow had just come home, and I couldn't leave him alone."
+O zaman bu gece dans et. Ben beklerim. Artık beklemekten korkmuyorum.,Then dance tonight. I'll wait. I'm not afraid of waiting anymore.
+Dükkândaki yavrulardan biri benimle fenere gelir mi? Geceler uzun oluyor.,Would one of the shop kittens like to live at the lighthouse with me? The nights are long.
+Yo-ho... Birden uykum geldi. Bu yumuşacık battaniyeyi kim örmüş?,Yo-ho... I'm so sleepy all of a sudden. Who knitted this soft blanket?
+Ben örmedim canım.,"It wasn't me, dear."
+Kütüphanenin lambaları yanmış! Bu gece okuyacağım.,The library lamps are lit! I'm going to read tonight.
+Cadı Hanım kitapları geri vermiş. Gözlerime inanamadım!,Madam Witch returned her books. I couldn't believe my eyes!
+Kütüphanede yanık kokusu varmış. Kim yapmış acaba?,They say the library smells of smoke. I wonder who did it?
+Prens bugün çok keyifli. Hiç durmadan vıraklıyor.,The Prince is in a great mood today. He won't stop croaking.
+Göletin nilüferleri açmış. Yüz yıldır ilk kez!,The pond lilies are open. For the first time in a hundred years!
+Dün gece göletten müzik geldi. Uyuyamadım ama çok güzeldi.,"There was music from the pond last night. I couldn't sleep, but it was lovely."
+Göletin üstünde kocaman bir parıltı gördük. Ne oldu?,We saw a huge sparkle over the pond. What happened?
+"Prens bugün biraz sessiz. Ona bir iksir ayır, olur mu?","The Prince is a little quiet today. Save him a potion, will you?"
+Kontes'in şatosunda ışık var! Yoksa balo mu olacak?,There's light in the Countess's castle! Will there be a ball?
+Şatonun saati yine çalıyor. Bu sefer on ikide kaçan yok!,The castle clock is striking again. Nobody's running at twelve this time!
+Prens'in yeni tacını gördün mü? Ona çok yakışmış.,Have you seen the Prince's new crown? It suits him so well.
+"Dün gece çok dans ettim. Ayaklarım... bir dakika, benim ayağım var mı?","I danced so much last night. My feet... wait, do I have feet?"
+Ceza yazayım mı?,Shall I write a fine?
+Kurabiye getirdik.,We brought cookies.
+Raflara yardım ederiz.,We'll tidy the shelves.
+Hu-hu. Çikolatalı mı? O zaman kitap hiç gecikmemiş.,Hoo-hoo. Chocolate? Then nothing was ever late.
+Hu-hu. Patili yardımcı! Tozları kuyruğunla al.,Hoo-hoo. A helper with paws! Dust with your tail.
+Peki ben şimdi kimim?,Then who am I now?
+Dostumuzsun.,You're our friend.
+En iyi yüzen sensin!,You're our best swimmer!
+Bunu 'prens'ten önce söyleseydiniz ya. Vırak.,You could have started with that. Ribbit.
+Doğru! Hiçbir prens benim kadar iyi yüzemez.,True! No prince can swim like me.
+Yavruya hangi adı vereyim?,What shall I call the kitten?
+Fener! Karanlıkta çağırması kolay olur.,Beacon! Easy to call in the dark.
+Pusula! O hep eve döner.,Compass! That one always comes home.
+Feneri şimdi Gümüş Martı'nın tayfası bekliyor. O ışık bir daha sönmez.,The Silver Gull's crew minds the lighthouse now. That light won't go out again.
+"Cadı Hanım'a neden hiç yaşlanmadığını sordum. 'Evde kedi var, vakit olmadı,' dedi.","I asked Madam Witch why she never got old. 'I have cats, there was no time,' she said."
+Göletteki balıklar bana bakıyor. Ben de onlara bakıyorum. Şimdilik dostuz.,"The fish in the pond are watching me. I'm watching them. We're friends, for now."
+Patimi suya değdirdim. Bir daha asla.,I dipped a paw in the water. Never again.
+"Bu zemin çok kaygan. Dans etmiyorum, düşmemeye çalışıyorum.","This floor is slippery. I'm not dancing, I'm trying not to fall."
+Kontes'in perdeleri çok güzel. Tırmanmamak için kendimi zor tutuyorum.,The Countess has lovely curtains. It's hard not to climb them.
+"TEBRİKLER! Büyük fener yine yanıyor: +{0} altın, +{1} Pati Mührü","CONGRATULATIONS! The great lamp shines again: +{0} gold, +{1} Paw Seals"
+Fener olsun.,Beacon.
+Pusula olsun.,Compass.
+Üç okuma lambasına da dokun.,Touch all three reading lamps.
+Üç kitabı raftaki boşluğa koy.,Put the three books into the gap on the shelf.
+Sayfanın üç parçasını bul!,Find the three pieces of the page!
+Kurbağalı,Frog piece
+Yanık bir köşe. Üstünde küçük bir kurbağa var!,A burnt corner. There's a little frog on it!
+Taçlı,Crown piece
+Bir parça daha! Bunda bir taç var.,Another piece! This one has a crown.
+Saatli,Clock piece
+Saat tam on iki. Gece yarısı!,Twelve o'clock sharp. Midnight!
+"Işıklı yolu izle, yırtıkları dik.",Follow the path of light and sew the tears.
+Yazının üstündeki isi parmağınla sil.,Wipe the soot off the writing with your finger.
+Üç ayracı çerçeveye yan yana koy.,Put the three bookmarks side by side in the frame.
+Sazları parmağınla iki yana aç.,Part the reeds with your finger.
+"Dört nilüfere de dokun, açsınlar.",Touch all four lilies to open them.
+Taştaki yosunu parmağınla sil.,Wipe the moss off the stone with your finger.
+"Kurbağaları dinle, sonra aynı sırayla dokun.","Listen to the frogs, then touch them in the same order."
+Üç malzemeyi kazana at.,Put the three ingredients into the cauldron.
+Kepçeyi kazanın içinde döndür.,Move the ladle round and round in the cauldron.
+"Prens'e üç kez dokun, iksir damlasın.",Touch the Prince three times to drip the potion.
+Üç mumu avizeye yerleştir.,Put the three candles into the chandelier.
+"Üç muma da dokun, yansınlar.",Touch all three candles to light them.
+Kurma anahtarını saatte döndür.,Turn the winding key in the clock.
+Balodan kalan üç eşyayı bul!,Find the three things left from the ball!
+Davetiye,Invitation
+Davetiyede şu yazıyor: 'Göletin küçük kurbağasına.',The invitation says: 'To the little frog from the pond.'
+Tokalı pabuç,Buckled shoe
+Koca tokalı bir pabuç! İçinde su yosunu var.,A shoe with a big buckle! There's pond weed inside.
+Küçük anahtar,Little key
+Minik bir anahtar. Üstünde 'oylar' yazıyor.,A tiny key. The label says 'votes'.
+Resmin tozunu parmağınla sil.,Wipe the dust off the picture with your finger.
+"Işıklı yolu izle, kurdele çözülsün.",Follow the path of light and untie the ribbon.
+Tacı Prens'in başına koy.,Put the crown on the Prince's head.
+"Aynı ezgi! Kurbağaları dinle, sonra sırayla dokun.","The same tune! Listen to the frogs, then touch them in order."
+"Kadranı çevir, altın uç yukarı gelsin.",Turn the dial until the golden tip is at the top.
+"Büyüler, 1. cilt","Spells, volume 1"
+Feri... kurbağa... prens... gece yarısı.,Feri... a frog... a prince... midnight.
+Vırak,Ribbit

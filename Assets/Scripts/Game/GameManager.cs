@@ -271,7 +271,10 @@ namespace KaraPati
         float kittenInfoTimer;
 
         // dialog
-        GameObject dialogRoot;
+        GameObject dialogRoot, dialogFrame, dialogNext;
+        readonly Button[] dialogAnswers = new Button[2];
+        Pick asking;          // the open dialog waits for one of two answers
+        Action afterPick;
         Image dialogPortrait;
         Text dialogName, dialogText;
         Action dialogDone;
@@ -609,9 +612,9 @@ namespace KaraPati
             var bolt = UIKit.Img("Bolt", en.transform, ProcArt.Bolt, Color.white);
             bolt.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(8f, 0f), new Vector2(70f, 70f));
             energyText = UIKit.Txt("Value", en.transform, "30/30", 38, UIKit.Cream, TextAnchor.MiddleLeft);
-            energyText.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(82f, 10f), new Vector2(150f, 50f));
-            energyTimerText = UIKit.Txt("Timer", en.transform, "", 28, UIKit.Cream, TextAnchor.MiddleLeft);
-            energyTimerText.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(84f, -25f), new Vector2(150f, 36f));
+            energyText.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(82f, 14f), new Vector2(170f, 50f));
+            energyTimerText = UIKit.Txt("Timer", en.transform, "", 33, UIKit.Cream, TextAnchor.MiddleLeft);
+            energyTimerText.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(new Vector2(84f, -21f), new Vector2(150f, 42f));
             var plus = UIKit.Btn("Buy", en.transform, "+", UIKit.Green, BuyEnergy, 48);
             ((RectTransform)plus.transform).Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f)).At(new Vector2(-10f, 0f), new Vector2(76f, 76f));
         }
@@ -655,13 +658,13 @@ namespace KaraPati
             infoTitle.rectTransform.anchorMin = new Vector2(0f, 1f);
             infoTitle.rectTransform.anchorMax = new Vector2(1f, 1f);
             infoTitle.rectTransform.pivot = new Vector2(0f, 1f);
-            infoTitle.rectTransform.offsetMin = new Vector2(24f, -60f);
-            infoTitle.rectTransform.offsetMax = new Vector2(-196f, -14f);
+            infoTitle.rectTransform.offsetMin = new Vector2(24f, -52f);
+            infoTitle.rectTransform.offsetMax = new Vector2(-196f, -8f);
             infoDesc = UIKit.Txt("Desc", panel.transform, "", 28, UIKit.Cream, TextAnchor.UpperLeft);
             infoDesc.rectTransform.anchorMin = new Vector2(0f, 0f);
             infoDesc.rectTransform.anchorMax = new Vector2(1f, 1f);
-            infoDesc.rectTransform.offsetMin = new Vector2(24f, 5f);
-            infoDesc.rectTransform.offsetMax = new Vector2(-196f, -59f);
+            infoDesc.rectTransform.offsetMin = new Vector2(24f, 13f);
+            infoDesc.rectTransform.offsetMax = new Vector2(-196f, -51f);
             // long texts shrink to fit instead of running over each other (the bar gets narrower when the trip button shows)
             infoTitle.resizeTextForBestFit = true;
             infoTitle.resizeTextMinSize = 20;
@@ -719,6 +722,7 @@ namespace KaraPati
 
             var frame = UIKit.Img("PortraitBg", panel.transform, ProcArt.Circle, new Color(0.13f, 0.09f, 0.19f));
             frame.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f)).At(new Vector2(30f, -30f), new Vector2(190f, 190f));
+            dialogFrame = frame.gameObject;
             dialogPortrait = UIKit.Img("Portrait", frame.transform, null, Color.white);
             dialogPortrait.rectTransform.sizeDelta = new Vector2(160f, 160f);
 
@@ -732,6 +736,14 @@ namespace KaraPati
 
             var next = UIKit.Btn("Next", panel.transform, L.T("Devam"), UIKit.Orange, CloseDialog, 36);
             ((RectTransform)next.transform).Anchor(new Vector2(1f, 0f), new Vector2(1f, 0f)).At(new Vector2(-30f, 26f), new Vector2(230f, 86f));
+            dialogNext = next.gameObject;
+            for (int i = 0; i < dialogAnswers.Length; i++)
+            {
+                int n = i;
+                var b = dialogAnswers[i] = UIKit.Btn("Answer" + (i + 1), panel.transform, "", UIKit.Orange, () => Answer(n), 34);
+                ((RectTransform)b.transform).Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f)).At(new Vector2(i == 0 ? -240f : 240f, 30f), new Vector2(460f, 110f));
+                b.gameObject.SetActive(false);
+            }
             dialogRoot.SetActive(false);
         }
 
@@ -1415,25 +1427,70 @@ namespace KaraPati
         public void OnAlbumClosed() { if (!OnBoard) home.Refresh(false); }
 
         // ------------------------------------------------------------------ dialog
-        /// <summary>face: whose picture to show when the name alone does not say it (the Master may have any name).</summary>
+        /// <summary>No speaker: a narrator's line, without a picture. face: whose picture to show when the name alone does not say it (the Master may have any name).</summary>
         public void ShowDialog(string speaker, string line, Action done = null, Sprite face = null)
         {
             if (dialogRoot.activeSelf) { dialogQueue.Enqueue((speaker, line, done, face)); return; }
             dialogName.text = speaker;
             dialogText.text = line;
-            dialogPortrait.sprite = face ? face : Portrait(speaker);
+            bool told = string.IsNullOrEmpty(speaker);
+            dialogFrame.SetActive(!told);
+            if (!told) dialogPortrait.sprite = face ? face : Portrait(speaker);
+            dialogText.rectTransform.anchoredPosition = told ? new Vector2(60f, -60f) : new Vector2(250f, -95f);
+            float wide = told ? 880f : 710f;
+            dialogText.rectTransform.sizeDelta = new Vector2(wide, 220f);
             dialogDone = done;
             dialogRoot.SetActive(true);
             dialogRoot.transform.SetAsLastSibling();
             // a long message (a new level with two new things) gets a taller box
             float more = Mathf.Max(0f, dialogText.preferredHeight - 220f);
-            dialogText.rectTransform.sizeDelta = new Vector2(710f, 220f + more);
+            dialogText.rectTransform.sizeDelta = new Vector2(wide, 220f + more);
             ((RectTransform)dialogRoot.transform.GetChild(0)).sizeDelta = new Vector2(1000f, 430f + more);
             Tween.Pop(dialogRoot.transform.GetChild(0), 0.3f);
         }
 
+        bool Picked(Pick p) => Seen(p.Key(0)) || Seen(p.Key(1));
+
+        /// <summary>A question for Kara Pati with two answers, both right. Asked once; then it goes on with "then".</summary>
+        void Ask(Pick p, Action then)
+        {
+            if (p == null || Picked(p)) { then(); return; }
+            if (dialogRoot.activeSelf) { StartCoroutine(AskLater(p, then)); return; }
+            ShowDialog(p.speaker, p.question);
+            asking = p;
+            afterPick = then;
+            dialogNext.SetActive(false);
+            for (int i = 0; i < dialogAnswers.Length; i++)
+            {
+                dialogAnswers[i].Label().text = p.answers[i];
+                dialogAnswers[i].gameObject.SetActive(true);
+            }
+        }
+
+        IEnumerator AskLater(Pick p, Action then)
+        {
+            while (dialogRoot.activeSelf) yield return null;
+            Ask(p, then);
+        }
+
+        void Answer(int i)
+        {
+            if (asking == null) return;
+            var p = asking;
+            var then = afterPick;
+            asking = null;
+            afterPick = null;
+            foreach (var b in dialogAnswers) b.gameObject.SetActive(false);
+            dialogNext.SetActive(true);
+            hintsSeen.Add(p.Key(i));
+            Save();
+            dialogDone = () => ShowDialog(p.speaker, p.replies[i], then);
+            CloseDialog();
+        }
+
         void CloseDialog()
         {
+            if (asking != null) return;   // it waits for an answer
             dialogRoot.SetActive(false);
             var d = dialogDone;
             dialogDone = null;
@@ -1453,9 +1510,21 @@ namespace KaraPati
             if (speaker == L.T("Usta Kedi")) return ProcArt.SideCat(3, 4);
             if (I != null && I.Cats != null && I.Cats.HasAnyMaster && speaker == I.UstaDisplayName(I.Cats.MasterColor)) return ProcArt.SideCat(3, 4, I.Cats.MasterColor);
             var cust = Customers.ByName(speaker);
-            if (cust != null) return ProcArt.Customer(cust.id, I != null && I.FriendStage(cust) >= cust.FullLookStage);
+            if (cust != null) return ProcArt.Customer(cust.id, I != null && I.StoryLook(cust));
             int gi = Ghosts.Names.IndexOf(speaker);
             return gi >= 0 ? ProcArt.Ghost(gi) : ProcArt.KaraPatiHead;
+        }
+
+        /// <summary>The portrait looks like the one standing in the scene. From chapter 10 on the story decides it for the
+        /// three it is about: the Prince wears his crown until he takes it off for the ball, and again once he has the new one.</summary>
+        bool StoryLook(CustomerDef c)
+        {
+            if (Seen("open_kutuphane") || TasksDone > Story.ChapterEnd(Story.ReunionChapter))
+            {
+                if (c.id == "kurbaga") return !Seen("open_balo") || Story.IsDone("s_tac", TasksDone);
+                if (c.id == "baykus" || c.id == "kontes") return true;
+            }
+            return FriendStage(c) >= c.FullLookStage;
         }
 
         // ------------------------------------------------------------------ story
@@ -1510,7 +1579,7 @@ namespace KaraPati
                 }
                 if (task.happy) face = ProcArt.GolgeHappy;
                 if (!string.IsNullOrEmpty(task.lead)) ShowDialog(who, task.lead);
-                ShowDialog(who, says, () =>
+                ShowDialog(who, says, () => Ask(Story.PickAfter(task.id), () =>
                 {
                     StoryTalking = chapterDone;   // the end of a chapter goes on talking
                     foreach (var id in won) AnnounceSticker(id);
@@ -1518,14 +1587,14 @@ namespace KaraPati
                     if (chapterDone) PlayEnding(chapter, true);
                     else if (Stamps < Story.TaskAt(TasksDone).cost && TasksDone <= 2) Toast(Story.FirstBoardHint, UIKit.Orange, 4.5f);
                     else if (HasNewClue()) Toast(L.T("Göz düğmesine bas: yeni bir ipucu belirdi!"), UIKit.Orange, 4f);
-                }, face);
+                }), face);
             }));
         }
 
         /// <summary>Who minds the shop while Kara Pati is away.</summary>
         string ShopKeeper => Cats.HasMaster ? UstaDisplayName(Cats.MasterColor) : L.T("Minik Boo");
 
-        // ---------- the end of a chapter: its last words, in chapters 6 and 9 an epilogue, then the next chapter opens
+        // ---------- the end of a chapter: its last words, in chapters 6, 9 and 12 an epilogue, then the next chapter opens
         static string EndingKey(int chapter) => "ending_" + Story.Chapters[chapter].id;   // remembered until the ending was seen to its end
         const string ReunionKey = "reunion";
         public bool ReunionSeen => Seen(ReunionKey) && TasksDone >= Story.ChapterEnd(Story.ReunionChapter);   // never over an unfinished chapter
@@ -1562,14 +1631,24 @@ namespace KaraPati
             for (int i = 0; i < Story.Chapters.Length; i++)
                 if (TasksDone == Story.ChapterEnd(i) && Seen(EndingKey(i))) ch = i;
             if (ch < 0 && home.HasReunion && !ReunionSeen && TasksDone >= Story.ChapterEnd(Story.ReunionChapter)) ch = Story.ReunionChapter;
-            if (ch < 0) return;
+            if (ch < 0)
+            {
+                // closed while somebody waited for an answer in the middle of a chapter: the question comes again
+                var last = TasksDone > 0 ? Story.PickAfter(Story.TaskAt(TasksDone - 1).id) : null;
+                if (last == null || Picked(last)) return;
+                StoryTalking = true;
+                StartCoroutine(WhenFree(0.8f, () => Ask(last, () => { StoryTalking = false; home.Refresh(false); })));
+                return;
+            }
             StoryTalking = true;
-            StartCoroutine(After(0.8f, () => PlayEnding(ch, false)));
+            StartCoroutine(WhenFree(0.8f, () => PlayEnding(ch, false)));
         }
 
         void PlayEpilogue(int chapter, int i, bool first)
         {
             var ch = Story.Chapters[chapter];
+            var pick = Story.PickAfter(ch.id);
+            if (pick != null && !Picked(pick) && i >= (ch.epilogue?.Length ?? 0)) { Ask(pick, () => PlayEpilogue(chapter, i, first)); return; }
             if (ch.epilogue != null)
             {
                 if (i < ch.epilogue.Length)
@@ -1599,7 +1678,7 @@ namespace KaraPati
             var c = Story.Chapters[ch];
             if (StoryTalking || string.IsNullOrEmpty(c.opening) || TasksDone != Story.ChapterStart(ch) || !FirstTime("open_" + c.id)) return;
             StoryTalking = true;
-            StartCoroutine(After(wait, () => ShowDialog(c.openingSpeaker, c.opening, () => StoryTalking = false)));
+            StartCoroutine(WhenFree(wait, () => ShowDialog(c.openingSpeaker, c.opening, () => StoryTalking = false)));
         }
 
         bool HasNewClue()
@@ -1612,6 +1691,14 @@ namespace KaraPati
         static IEnumerator After(float s, Action a)
         {
             yield return new WaitForSeconds(s);
+            a();
+        }
+
+        /// <summary>The same, but an open panel (the daily reward) is read first.</summary>
+        IEnumerator WhenFree(float s, Action a)
+        {
+            yield return new WaitForSeconds(s);
+            while (ModalOpen) yield return null;
             a();
         }
 
@@ -2116,21 +2203,23 @@ namespace KaraPati
             if (eventBtn)
             {
                 Tween.Punch(eventBtn, 0.25f, 0.35f);
-                FloatText(eventBtn, "+" + n);
+                // on the home screen beside the progress bar: under the pumpkin it would lie over the chapter's name
+                // elsewhere just under the pumpkin, between the wishes of two customers and above the tower's title
+                FloatText(eventBtn, "+" + n, OnBoard ? new Vector2(84f, -62f) : OnTower ? new Vector2(190f, -62f) : new Vector2(317f, -118f), OnBoard || OnTower ? 45f : -40f);
             }
             RefreshEventButton();
             MarkDirty();
         }
 
-        void FloatText(RectTransform anchor, string text)
+        void FloatText(RectTransform anchor, string text, Vector2 beside, float down)
         {
             var t = UIKit.TxtRaw("Float", Root, text, 40, UIKit.Orange);
             t.fontStyle = FontStyle.Bold;
             var rt = t.rectTransform;
             rt.sizeDelta = new Vector2(160f, 60f);
-            rt.position = anchor.position;
+            rt.position = anchor.position + (Vector3)(beside * Root.lossyScale.y);
             Vector3 from = rt.position;
-            float lift = 90f * Root.lossyScale.y;
+            float lift = down * Root.lossyScale.y;
             Tween.Run(0.9f, k =>
             {
                 if (!rt) return;
@@ -2302,8 +2391,9 @@ namespace KaraPati
             if (!toastText) return;
             // on the table the messages show at the bottom, just above the info bar, so they don't cover
             // the counter where the cats say their words; on the home screen they lie on the strip under the scene,
-            // so the piece that was just restored stays in sight; in the tower they stay under the top bar
-            if (toastRt) toastRt.anchoredPosition = new Vector2(0f, OnBoard ? -1862f : OnTower ? -545f : HomeToastY);
+            // so the piece that was just restored stays in sight; in the tower right under its title, where only the edge of a floor is,
+            // or, with the roof in sight, at the bottom above the round button
+            if (toastRt) toastRt.anchoredPosition = new Vector2(0f, OnBoard ? -1862f : !OnTower ? HomeToastY : tower.RoofInView ? 300f - Root.rect.height : -258f);
             toastText.text = msg;
             toastText.color = color ?? UIKit.Cream;
             if (toastCo != null) StopCoroutine(toastCo);

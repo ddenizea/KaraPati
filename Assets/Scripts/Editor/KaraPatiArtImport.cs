@@ -4,7 +4,8 @@ namespace KaraPati.EditorTools
 {
     /// <summary>
     /// Import settings for the hand-drawn pictures in Assets/Resources (Items, Cats, Icons, Customers, UI, Rooms):
-    /// sprites, no mipmaps, transparent edges kept clean, at most 256 px.
+    /// sprites, transparent edges kept clean, at most 256 px. With mipmaps, because many pictures are shown much smaller
+    /// than they are drawn (a cat of 256 px standing 80 units tall) and would get jagged lines without them.
     /// </summary>
     public class KaraPatiArtImport : AssetPostprocessor
     {
@@ -14,6 +15,9 @@ namespace KaraPati.EditorTools
         const string UiFolder = "Assets/Resources/UI/";   // stretchable button and panel shapes: never compressed
         const string RoomFolder = "Assets/Resources/Rooms/";   // room backgrounds and furniture: bigger pictures
         const string CustomerFolder = "Assets/Resources/Customers/";   // customers' walk / idle / happy frames
+
+        // counts up when the settings below change, so that Unity imports the pictures again
+        public override uint GetVersion() => 2;
 
         void OnPreprocessTexture()
         {
@@ -25,7 +29,12 @@ namespace KaraPati.EditorTools
             ti.textureType = TextureImporterType.Sprite;
             ti.spriteImportMode = SpriteImportMode.Single;
             ti.spritePixelsPerUnit = 100f;
-            ti.mipmapEnabled = false;
+            ti.mipmapEnabled = !ui;
+            if (!ui)
+            {
+                ti.filterMode = UnityEngine.FilterMode.Trilinear;   // no jump between two sizes while something grows or shrinks
+                ti.mipMapBias = -0.5f;                              // rather a little too sharp than soft
+            }
             ti.alphaIsTransparency = true;
             ti.maxTextureSize = room ? 1024 : 256;
             ti.textureCompression = ui ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ;

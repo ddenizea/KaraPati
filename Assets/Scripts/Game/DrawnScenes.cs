@@ -6,17 +6,17 @@ using UnityEngine.UI;
 namespace KaraPati
 {
     /// <summary>
-    /// Chapters 2-9 from drawn pictures: the "before" room with one soft-edged patch of the "after" room per story task.
+    /// Chapters 2-12 from drawn pictures: the "before" room with one soft-edged patch of the "after" room per story task.
     /// Tools/scene-cut/cut.js makes the pictures and Rooms/NAME_cuts.json, which says where every patch, target and
     /// glow goes. Build returns null when a scene has no pictures; the caller then uses the old code shapes.
     /// </summary>
-    public static class DrawnScenes
+    public static partial class DrawnScenes
     {
         [Serializable] class Cut { public string id; public float x, y, w, h, tx, ty; }
         [Serializable] class Spot { public string id; public float x, y, w, h; }
         [Serializable] class Cuts { public Cut[] patches; public Spot[] spots; }
 
-        static readonly string[] names = { "", "cellar", "garden", "town", "ktower", "realm", "harbor", "wreck", "lighthouse" };
+        static readonly string[] names = { "", "cellar", "garden", "town", "ktower", "realm", "harbor", "wreck", "lighthouse", "library", "pond", "ballroom" };
         static readonly Vector2 SceneSize = new Vector2(1020f, 940f);
 
         class Glow { public Image img; public float alpha, speed, phase; }
@@ -142,7 +142,7 @@ namespace KaraPati
                     Pulse("t_kazan", "fire", new Color(1f, 0.65f, 0.25f, 0.3f), 6f);
                     Pulse("t_pencere", "moon", new Color(1f, 0.95f, 0.7f, 0.26f), 1f);
                     Pulse("t_gecit", "portal", new Color(0.8f, 0.4f, 1f, 0.34f), 2.5f);
-                    life = Bubbles(fx["t_kazan"], Spots("bubble"));
+                    life = Bubbles(fx["t_kazan"], Spots("bubble"), new Color(0.88f, 0.5f, 1f));
                     break;
                 case 5:
                     cs.dimColor = new Color(0.08f, 0.02f, 0.12f, 1f);
@@ -237,7 +237,7 @@ namespace KaraPati
                     });
                     // the light over the sea; harbour and wreck lie to the left of the lighthouse
                     var beam = Beam(fx["f_isik"], One("f_isik"));
-                    life += t => beam.color = new Color(1f, 1f, 1f, 0.48f + 0.05f * Mathf.Sin(t * 1.4f));
+                    life += t => beam.color = BeamColor(0.62f + 0.06f * Mathf.Sin(t * 1.4f));
                     var boat = UIKit.Rect("Visitor", fx["f_isik"]).At(Vector2.zero, SceneSize);
                     foreach (var art in new[] { "harbor_boatrings", "harbor_boatempty" }) P("Boat", boat, ProcArt.Room(art), Color.white, At(One("boat")), Size(One("boat")));
                     Stand("Witch", boat, ProcArt.Witch, One("witch"));   // she stands in it, behind its side
@@ -256,6 +256,24 @@ namespace KaraPati
                     });
                     break;
                 }
+                case 9:
+                    cs.dimColor = new Color(0.04f, 0.02f, 0.08f, 1f);
+                    Pulse("u_lamba", "lamp", new Color(1f, 0.82f, 0.42f, 0.24f), 1.7f);
+                    life = Library(root, One, fx, React, out cat);
+                    break;
+                case 10:
+                    cs.dimColor = new Color(0.02f, 0.03f, 0.12f, 1f);
+                    Pulse("g_nilufer", "lily", new Color(1f, 0.8f, 0.5f, 0.24f), 1.5f);
+                    Pulse("g_malzeme", "fire", new Color(1f, 0.65f, 0.25f, 0.3f), 6f);
+                    Pulse("g_kazan", "pot", new Color(0.5f, 1f, 0.85f, 0.26f), 2f);
+                    Pulse("g_ev", "door", new Color(1f, 0.85f, 0.45f, 0.14f), 1.3f);
+                    life = Bubbles(fx["g_malzeme"], Spots("bubble"), new Color(0.6f, 1f, 0.88f)) + Pond(root, One, fx, React, out cat);
+                    break;
+                case 11:
+                    cs.dimColor = new Color(0.05f, 0.02f, 0.06f, 1f);
+                    Pulse("s_avize", "flame", new Color(1f, 0.8f, 0.4f, 0.32f), 5f);
+                    life = Ballroom(root, One, fx, React, out cat);
+                    break;
             }
 
             var home = One("cat");
@@ -392,10 +410,12 @@ namespace KaraPati
         }
 
         public const float BeamAim = -170f;   // to the left and a little down, to the harbour
+        /// <summary>Warm all the way: pale light over the blue night turns grey.</summary>
+        public static Color BeamColor(float a) => new Color(1f, 0.8f, 0.42f, a);
         /// <summary>The ray of the big lamp; it starts in the lamp and turns around it.</summary>
         public static Image Beam(Transform parent, Vector2 lamp)
         {
-            var img = P("Beam", parent, ProcArt.Room("light_beam"), new Color(1f, 1f, 1f, 0.5f), lamp, new Vector2(660f, 261f));
+            var img = P("Beam", parent, ProcArt.Room("light_beam"), BeamColor(0.5f), lamp, new Vector2(660f, 261f));
             img.rectTransform.pivot = new Vector2(0f, 0.5f);
             img.rectTransform.anchoredPosition = lamp;
             img.rectTransform.localEulerAngles = new Vector3(0f, 0f, BeamAim);
@@ -459,9 +479,7 @@ namespace KaraPati
             Action<float> all = null;
             foreach (var s in spots)
             {
-                var eyes = UIKit.Rect("Eyes", parent).At(new Vector2(s.x, s.y), new Vector2(s.w, s.h));
-                P("EyeL", eyes, ProcArt.Circle, new Color(1f, 0.85f, 0.2f), new Vector2(-s.w * 0.5f, 0f), new Vector2(18f, 14f));
-                P("EyeR", eyes, ProcArt.Circle, new Color(1f, 0.85f, 0.2f), new Vector2(s.w * 0.5f, 0f), new Vector2(18f, 14f));
+                var eyes = P("Eyes", parent, ProcArt.Room("garden_eyes"), Color.white, At(s), new Vector2(62f, 20f)).rectTransform;
                 all += t => eyes.localScale = new Vector3(1f, Mathf.Repeat(t, 4f) < 0.15f ? 0.1f : 1f, 1f);
             }
             return all;
@@ -482,7 +500,7 @@ namespace KaraPati
             return all;
         }
 
-        static Action<float> Bubbles(RectTransform parent, IEnumerable<Spot> spots)
+        static Action<float> Bubbles(RectTransform parent, IEnumerable<Spot> spots, Color tint)
         {
             Action<float> all = null;
             foreach (var s in spots)
@@ -491,14 +509,14 @@ namespace KaraPati
                 float w = s.w, h = s.h;
                 var dots = new Image[4];
                 for (int i = 0; i < dots.Length; i++)
-                    dots[i] = P("Bubble", parent, ProcArt.Room("bubble"), new Color(0.88f, 0.5f, 1f), home, new Vector2(16f + i * 4f, 16f + i * 4f));
+                    dots[i] = P("Bubble", parent, ProcArt.Room("bubble"), tint, home, new Vector2(16f + i * 4f, 16f + i * 4f));
                 all += t =>
                 {
                     for (int i = 0; i < dots.Length; i++)
                     {
                         float k = Mathf.Repeat(t * 0.35f + i * 0.27f, 1f);
                         dots[i].rectTransform.anchoredPosition = home + new Vector2((i - 1.5f) * w * 0.25f + Mathf.Sin(t * 3f + i) * 5f, k * h);
-                        dots[i].color = new Color(0.88f, 0.5f, 1f, Mathf.Clamp01((1f - k) * 3f));
+                        dots[i].color = new Color(tint.r, tint.g, tint.b, Mathf.Clamp01((1f - k) * 3f));
                     }
                 };
             }

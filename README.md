@@ -36,9 +36,9 @@ synthesized by a Python script.
   recipes. Brewing runs on a real-time timer and continues while the app is closed.
 - **Ghost orders.** Ghost customers ask for specific items and potions and pay out
   gold and stamps.
-- **Story.** Nine chapters with restorable scenes, hands-on repairs in every chapter
-  (rub, drag, turn, trace, find; no timer, no fail), hidden clues, a case file,
-  chapter reward chests and an ending after chapters 6 and 9. XP comes only from the story, never from
+- **Story.** Twelve chapters with restorable scenes, hands-on repairs in every chapter
+  (rub, drag, turn, trace, find, repeat a tune; no timer, no fail), hidden clues, a case file,
+  chapter reward chests and an ending after chapters 6, 9 and 12. XP comes only from the story, never from
   merging, so the economy stays balanced.
 - **Witch's Tower.** A six-floor tower that scrolls vertically. Floors are unlocked
   with gold. You feed Kara Pati and give her water; a happy cat earns 10% bonus gold.
@@ -64,7 +64,7 @@ synthesized by a Python script.
 | Input | Ornaments in the tower implement the drag handlers themselves, so dragging an ornament wins over scrolling the tower. |
 | Tooling | An editor menu (`KaraPatiSetup.cs`) builds the Android APK (adaptive icons, IL2CPP ARM64) and adds debug cheats for testing. |
 
-About 18,700 lines of C# across 49 scripts.
+About 23,900 lines of C# across 59 scripts.
 
 ## Project structure
 

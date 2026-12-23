@@ -176,7 +176,7 @@ namespace KaraPati
             var tint = DecorArt.IconTint(slot, v);
             if (dim) tint = new Color(tint.r, tint.g, tint.b, 0.3f);
             var ic = UIKit.Img("Icon", rt, DecorArt.Icon(slot, v), tint);
-            ic.rectTransform.At(new Vector2(0f, 14f), new Vector2(96f, 96f));
+            ic.rectTransform.At(new Vector2(0f, 3f), new Vector2(84f, 84f));   // clear of its name above and its price below
             ic.preserveAspect = true;
 
             var name = UIKit.Txt("Name", rt, Decor.VariantNames[slot][v], 22, new Color(1f, 1f, 1f, dim ? 0.35f : 0.75f), TextAnchor.MiddleCenter, false);

@@ -69,7 +69,7 @@ namespace KaraPati
                 case 3: Town(cs, catHook); break;
                 case 4: Tower(cs, catHook); break;
                 case 5: Realm(cs, catHook); break;
-            }   // chapters 7-9 only exist drawn; without their pictures there is an empty night, and the buttons still do the tasks
+            }   // chapters 7-12 only exist drawn; without their pictures there is an empty night, and the buttons still do the tasks
             cs.dim = P("Dim", root, ProcArt.Rounded, cs.dimColor, Vector2.zero, SceneSize, true);
             return cs;
         }
@@ -105,6 +105,27 @@ namespace KaraPati
             cs.icons["f_yosun"] = ProcArt.Lock; cs.icons["f_basamak"] = ProcArt.Stairs; cs.icons["f_perde"] = ProcArt.Moon;
             cs.icons["f_foto"] = ProcArt.ClueIcon("c8_yarimfoto"); cs.icons["f_mektup"] = R("letter_witch"); cs.icons["f_lamba"] = R("find_lens");
             cs.icons["f_yak"] = ProcArt.Flame; cs.icons["f_isik"] = ProcArt.ClueIcon("c7_pul");
+            // chapter 10
+            cs.icons["u_lamba"] = ProcArt.Lantern(true); cs.icons["u_kitap"] = R("library_book_star"); cs.icons["u_dolap"] = ProcArt.Lock;
+            cs.icons["u_parca"] = R("find_page_frog"); cs.icons["u_dikis"] = R("page_small_sewn"); cs.icons["u_is"] = R("page_small_clean");
+            cs.icons["u_prens"] = ProcArt.Customer("kurbaga", true); cs.icons["u_harita"] = R("library_map_2");
+            // chapter 11
+            cs.icons["g_saz"] = ProcArt.PawPrint; cs.icons["g_nilufer"] = ProcArt.ClueIcon("c11_yansima"); cs.icons["g_tas"] = ProcArt.ClueIcon("c11_sira");
+            cs.icons["g_koro"] = R("pond_frog_chubby_open"); cs.icons["g_malzeme"] = ProcArt.Item(Chains.Sihir, 2); cs.icons["g_kazan"] = R("pond_ladle");
+            cs.icons["g_damla"] = ProcArt.Item(Chains.Sihir, 3); cs.icons["g_ev"] = Middle(R("pond_g_ev"));
+            // chapter 12
+            cs.icons["s_mum"] = R("ballroom_candle1"); cs.icons["s_avize"] = ProcArt.Flame; cs.icons["s_saat"] = R("ballroom_key");
+            cs.icons["s_vestiyer"] = R("find_cloak_shoe"); cs.icons["s_foto"] = ProcArt.ClueIcon("c12_dans"); cs.icons["s_oy"] = ProcArt.ClueIcon("c12_oy");
+            cs.icons["s_tac"] = R("ballroom_crown"); cs.icons["s_vals"] = R("ballroom_glass_2");
+        }
+
+        /// <summary>The square in the middle of a wide picture, so that it fills a small icon.</summary>
+        static Sprite Middle(Sprite s)
+        {
+            if (!s) return null;
+            var r = s.rect;
+            float a = Mathf.Min(r.width, r.height);
+            return Sprite.Create(s.texture, new Rect(r.x + (r.width - a) * 0.5f, r.y + (r.height - a) * 0.5f, a, a), new Vector2(0.5f, 0.5f), s.pixelsPerUnit, 0, SpriteMeshType.FullRect);
         }
 
         static void Cat(ChapterScene cs, Action<Image> hook, Vector2 pos)

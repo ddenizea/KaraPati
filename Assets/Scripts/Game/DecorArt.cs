@@ -20,7 +20,7 @@ namespace KaraPati
             if (variant == 0) return ProcArt.Lock;
             switch (slot)
             {
-                case 0: return variant == 1 ? ProcArt.Pennant : variant == 2 ? ProcArt.Pumpkin : ProcArt.Sparkle;
+                case 0: return variant == 1 ? ProcArt.Room("tower_flags") : variant == 2 ? ProcArt.Pumpkin : ProcArt.Sparkle;
                 case 1: return variant == 1 ? ProcArt.Classic(Chains.Ot, 5) : variant == 2 ? ProcArt.Classic(Chains.Mantar, 5) : ProcArt.Classic(Chains.Kristal, 5);
                 case 2: return variant == 1 ? ProcArt.PawPrint : variant == 2 ? ProcArt.Classic(Chains.Ag, 3) : ProcArt.Crate;
                 default: return variant == 1 ? ProcArt.Candle(true) : variant == 2 ? ProcArt.Lantern(true) : ProcArt.WitchItem("w_kure");
@@ -29,7 +29,6 @@ namespace KaraPati
 
         public static Color IconTint(int slot, int variant)
         {
-            if (slot == 0 && variant == 1) return new Color(1f, 0.55f, 0.2f);
             if (slot == 0 && variant == 3) return new Color(1f, 0.85f, 0.35f);
             if (slot == 2 && variant == 1) return new Color(0.95f, 0.55f, 0.65f);
             return Color.white;
@@ -58,6 +57,11 @@ namespace KaraPati
 
         static void Garland(RectTransform g, int v, float width)
         {
+            if (v == 1)
+            {
+                P("Flags", g, ProcArt.Room("tower_flags"), Color.white, new Vector2(0f, -40f), new Vector2(width, width * 108f / 420f));   // one drawing, string and all
+                return;
+            }
             int count = Mathf.Max(4, Mathf.RoundToInt(width / 80f));
             float step = width / (count - 1);
             // the string sags a little in the middle
@@ -68,12 +72,10 @@ namespace KaraPati
                 var seg = P("String", g, null, new Color(0.25f, 0.18f, 0.22f), new Vector2((x0 + x1) / 2f, (y0 + y1) / 2f), new Vector2(step + 2f, 4f));
                 seg.rectTransform.localEulerAngles = new Vector3(0f, 0f, Mathf.Atan2(y1 - y0, x1 - x0) * Mathf.Rad2Deg);
             }
-            var colors = new[] { new Color(1f, 0.55f, 0.2f), new Color(0.65f, 0.4f, 0.95f), new Color(0.4f, 0.85f, 0.5f) };
             for (int i = 0; i < count; i++)
             {
                 var pos = new Vector2(-width / 2f + i * step, Sag(i, count) - 22f);
-                if (v == 1) P("Flag", g, ProcArt.Pennant, colors[i % 3], pos, new Vector2(46f, 52f));
-                else if (v == 2) P("Pumpkin", g, ProcArt.Pumpkin, Color.white, pos + new Vector2(0f, -6f), new Vector2(54f, 54f));
+                if (v == 2) P("Pumpkin", g, ProcArt.Pumpkin, Color.white, pos + new Vector2(0f, -6f), new Vector2(54f, 54f));
                 else
                 {
                     P("Glow", g, ProcArt.GlowSprite, new Color(1f, 0.9f, 0.5f, 0.35f), pos, new Vector2(80f, 80f));

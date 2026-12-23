@@ -205,11 +205,8 @@ namespace KaraPati
             r.sizeDelta = new Vector2(FloorW, RoofH);
             r.anchoredPosition = new Vector2(0f, GroundH + Tower.Floors * FloorH);
             // children are centred in the roof box, so y = 0 is half way up it
-            var cone = P("Cone", r, ProcArt.Pennant, new Color(0.42f, 0.24f, 0.6f), new Vector2(0f, -20f), new Vector2(1100f, 380f));
-            cone.rectTransform.localEulerAngles = new Vector3(0f, 0f, 180f);
-            P("Eave", r, ProcArt.Rounded, new Color(0.32f, 0.18f, 0.46f), new Vector2(0f, -195f), new Vector2(1100f, 30f), true);
-            P("Star", r, ProcArt.Sparkle, new Color(1f, 0.88f, 0.4f), new Vector2(0f, 175f), new Vector2(70f, 70f));
-            P("Flag", r, ProcArt.Pennant, UIKit.Orange, new Vector2(40f, 165f), new Vector2(60f, 50f));
+            P("Top", r, ProcArt.Room("tower_rooftop"), Color.white, new Vector2(39f, 206f), new Vector2(139f, 90f));   // star and flag; its pole stands behind the tip
+            P("Cone", r, ProcArt.Room("tower_roof"), Color.white, new Vector2(0f, -17f), new Vector2(1100f, 386f));
         }
 
         // ------------------------------------------------------------------ floor 1: Kara Pati
@@ -646,6 +643,9 @@ namespace KaraPati
                     break;
             }
         }
+
+        /// <summary>The tower is scrolled so far up that more than half of its roof is seen.</summary>
+        public bool RoofInView => ((RectTransform)scroll.transform).rect.height - content.anchoredPosition.y > GroundH + Tower.Floors * FloorH + RoofH * 0.5f;
 
         /// <summary>Scroll so floor i is in view.</summary>
         public void ScrollToFloor(int i, bool instant)

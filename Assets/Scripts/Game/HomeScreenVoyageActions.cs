@@ -218,7 +218,7 @@ namespace KaraPati
             float turned = def.start;
             void Pose() { if (beam) beam.rectTransform.localEulerAngles = new Vector3(0f, 0f, turned); }
             Pose();
-            Tween.Run(0.5f, t => { if (beam) beam.color = new Color(1f, 1f, 1f, 0.5f * t); });
+            Tween.Run(0.5f, t => { if (beam) beam.color = DrawnScenes.BeamColor(0.62f * t); });
             s.onTurn = d => { turned += d; Pose(); };
             s.outro = 0.8f;
             s.onDone = () => Sfx.Play("ready", 0.8f);

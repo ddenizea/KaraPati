@@ -236,7 +236,79 @@ function faded(p) {
     ['town_clock', 'town_clock_big'], ['town_hour', 'town_hand_hour_big'], ['town_minute', 'town_hand_minute_big'], ['town_basin', 'town_basin_big'],
     ['garden_valveplate', 'garden_valve_plate'], ['garden_hat'], ['bubble'], ['cellar_shelfwall', 'cellar_shelf_wall'], ['cellar_shelftop', 'cellar_shelf_top'], ['cellar_shelfbottom', 'cellar_shelf_bottom'],
     ['town_plank1'], ['town_plank2'], ['town_plank3'], ['realm_crystal1'], ['realm_crystal2'], ['realm_crystal3'], ['realm_cushion'], ['harbor_letter1'], ['harbor_letter2'], ['harbor_letter3'],
-    ['harbor_boat'], ['harbor_boatempty'], ['harbor_boatfront'], ['harbor_boatrings'], ['lighthouse_step'], ['lighthouse_photo'], ['wreck_needle', 'wreck_compass_needle']]) save(name, take(file || name));
+    ['harbor_boat'], ['harbor_boatempty'], ['harbor_boatfront'], ['harbor_boatrings'], ['lighthouse_step'], ['lighthouse_photo'], ['wreck_needle', 'wreck_compass_needle'],
+    ['garden_eyes']]) save(name, take(file || name));
   save('wreck_compass', fit(take('wreck_compass_case'), 516, 560)); save('wreck_view', round(fit(take('wreck_view'), 480, 480), 238)); save('wreck_viewempty', round(fit(take('wreck_view_empty'), 480, 480), 238));
   for (const n of ['ktower_map', 'ktower_mapblank']) save(n, fit(take(n + '_big'), 700, 756));   // sides that can be divided by four compress well
+}
+// ---------------------------------------------------------------- the loose bridge pieces' places: light inside, a dashed line around, and all of it behind the broken ends (over them only the line, thin)
+{
+  const Z = 3, old = {   // colours that belong to the bridge as it stands
+    town: (r, g, b) => r > 150 && g > 70 && g < 165 && b < 85, realm: (r, g, b) => g > 125 && b > 150 && r < 215 };
+  for (const [scene, name, list] of [
+    ['town', 'town_plank', [[-293.1, -220.9, 49.7, 63.4], [-250.3, -223.4, 49.7, 67.7], [-207.4, -242.3, 49.7, 74.6]]],
+    ['realm', 'realm_crystal', [[-119.8, -52, 43.7, 73.9], [-83.3, -52, 43.7, 73.9], [-46.8, -59.2, 43.7, 81.1]]]]) {
+    const B = load(ROOMS + scene + '_bg.png'), W = B.width;
+    const bridge = new Uint8Array(W * B.height).map((_, i) => old[scene](B.data[i * 4], B.data[i * 4 + 1], B.data[i * 4 + 2]) ? 1 : 0);
+    const taken = (X, Y) => { for (let v = -4; v <= 4; v++) for (let u = -4; u <= 4; u++) if (u * u + v * v <= 18 && bridge[(Y + v) * W + X + u]) return 1; return 0; };
+    list.forEach(([x, y, w, h], n) => {
+      const P = Math.round(w * Z / 4) * 4, Q = Math.round(h * Z / 4) * 4, s = fit(load(`${ROOMS}${name}${n + 1}.png`), P, Q), o = blank(P, Q), IN = 2.2 * Z, D = 7 * Z;
+      const solid = (i, j) => i >= 0 && j >= 0 && i < P && j < Q && s.data[(j * P + i) * 4 + 3] > 128;
+      const free = (i, j) => { const X = x + 510 - w / 2 + (i + .5) / Z - .5, Y = 470 - y - h / 2 + (j + .5) / Z - .5, a = Math.floor(X), b = Math.floor(Y), u = X - a, v = Y - b;
+        return 1 - (taken(a, b) * (1 - u) + taken(a + 1, b) * u) * (1 - v) - (taken(a, b + 1) * (1 - u) + taken(a + 1, b + 1) * u) * v; };
+      for (let j = 0; j < Q; j++) for (let i = 0; i < P; i++) {
+        if (!solid(i, j)) continue;
+        let near = 1e9; for (let v = -9; v <= 9; v++) for (let u = -9; u <= 9; u++) if (!solid(i + u, j + v)) near = Math.min(near, Math.hypot(u, v));
+        const turn = Math.atan2((j - Q / 2) / Q, (i - P / 2) / P) / (2 * Math.PI) + .5, dash = (turn * Math.round((P + Q) * 2 / (2 * D))) % 1 < .6;
+        const line = dash ? clamp(IN + 1 - near, 0, 1) : 0, k = (j * P + i) * 4;
+        o.data[k] = 255; o.data[k + 1] = 244; o.data[k + 2] = 214; o.data[k + 3] = 255 * Math.max(.34 * smooth(clamp(free(i, j) * 1.6 - .3, 0, 1)), line * (.6 + .4 * clamp(free(i, j), 0, 1))) * clamp(near, 0, 1);
+      }
+      save(`${name}${n + 1}_slot`, o);
+    });
+  }
+}
+// ================================================================ chapters 10-12
+{
+  const PROPS = RAW + 'props/', take = f => load(PROPS + f + '.png'), R = f => load(RAW + 'find/' + f + '.png'), k = 1020 / 1254;
+  // library
+  save('library_desk', take('library_desk_front'));
+  for (const n of ['library_book_moon', 'library_book_star', 'library_book_leaf', 'library_map_1', 'library_map_2', 'library_map_3']) save(n, wide(take(n), 100));
+  for (const n of ['library_dial_ring', 'library_dial_disc']) save(n, take(n));
+  // the page seen close up, 860 units high; the wiped line comes in as a strip of its own
+  const page = f => load(RAW + 'page/page_' + f + '.png');
+  for (const f of ['joined', 'sewn']) save('page_' + f, fit(page(f), 860, 860));
+  for (const f of ['torn', 'sewn', 'clean']) save('page_small_' + f, fit(page(f), 160, 160));
+  save('page_line', fit(page('clean'), 680, 104, [130, 724, 992, 152])); save('page_stitch', take('../page/page_stitch'));
+  // the two rooms to search. "keep" is the part of the drawing that must be seen
+  const cuts = (name, top, fronts, items) => {
+    const crop = [0, top, 1254, 940 / k], all = f => fit(R(f), 1020, 940, crop);
+    put(ROOMS, name, all(name));
+    for (const f of fronts) { const p = all(f + '_front'); piece('find_' + f, p, (x, y) => p.data[(y * 1020 + x) * 4 + 3] > 4 ? 1 : 0); }
+    for (const [f, x, y, w] of items) {
+      const s = R(f), h = w * s.height / s.width; put(ROOMS, 'find_' + f, s.width > s.height ? wide(s, 200) : tall(s, 200));
+      console.log(`find_${f}: ${(x * k - 510).toFixed(1)}, ${(470 - (y - top) * k).toFixed(1)}  size ${(w * k).toFixed(1)}, ${(h * k).toFixed(1)}`);
+    }
+  };
+  cuts('spark_corner', 98, ['spark_cushion', 'spark_box', 'spark_book'], [['page_frog', 669, 960, 108], ['page_crown', 986, 830, 96], ['page_clock', 480, 609, 98]]);
+  cuts('cloakroom', 47, ['cloak_pocket', 'cloak_hook'], [['cloak_invitation', 226, 616, 74], ['cloak_shoe', 650, 1130, 150], ['cloak_key', 1101, 508, 88]]);
+  // pond
+  for (const n of ['chubby', 'tall', 'spotted']) for (const m of ['closed', 'open']) put(ROOMS, `pond_frog_${n}_${m}`, tall(load(`${RAW}char/pondfrog_${n}_${m}.png`), n === 'tall' ? 240 : 180));
+  save('pond_cauldron', fit(take('pond_cauldron_top'), 820, 692)); save('pond_ladle', fit(take('pond_ladle'), 120, 400));
+  // ballroom
+  save('ballroom_key', wide(take('ballroom_winding_key'), 220)); save('ballroom_crown', wide(take('ballroom_crown'), 200));
+  for (const n of ['ballroom_glass_1', 'ballroom_glass_2', 'ballroom_glass_3', 'ballroom_pendulum']) save(n, take(n));
+  const box = load(RAW + 'cut/ch12_clock_empty.png'), E = fit(box, 1020, 940, [0, 30, 1254, 940 / k]); piece('ballroom_clockbox', E, (x, y) => E.data[(y * 1020 + x) * 4 + 3] > 4 ? 1 : 0);
+  // the three candles, read off the picture in which they already stand in the chandelier
+  const mid = load(RAW + 'ch12_mid.png'), shape = [9.5, 38, 12, 32, 18, 29, 33, 28.5, 33, 23, 35.5, 17, 40, 17, 41, 20, 40, 29, 52, 28.5, 60, 31, 64, 37, 64, 51, 60, 56, 59, 57, 59, 78, 57, 81, 40, 82.5, 20, 81.5, 13, 79, 12.5, 55, 9, 51];
+  [[472, 65.5], [591, 54.5], [708, 61.5]].forEach(([x0, h], i) => {
+    const p = shape.map((v, j) => j % 2 ? 302.5 - (82.5 - v) * h / 65.5 : v + x0), o = blank(56, Math.round(h) + 2), top = Math.round(302.5 - h) - 1;
+    for (let y = 0; y < o.height; y++) for (let x = 0; x < 56; x++) { const X = x + x0 + 9, Y = y + top, q = (Y * mid.width + X) * 4, j = (y * 56 + x) * 4; for (let c = 0; c < 3; c++) o.data[j + c] = mid.data[q + c]; o.data[j + 3] = 255 * cover([p], X, Y); }
+    save('ballroom_candle' + (i + 1), o); console.log(`ballroom_candle${i + 1}: ${((x0 + 37) * k - 510).toFixed(1)}, ${(470 - (top + o.height / 2 - 30) * k).toFixed(1)}  size ${(56 * k).toFixed(1)}, ${(o.height * k).toFixed(1)}`);
+  });
+  // the shop's fire and bubbles, and the outside of the tower
+  for (const n of ['shop_fire_1', 'shop_fire_2', 'shop_fire_3']) save(n, fit(take(n), 240, 212));
+  save('shop_firestones', wide(take('shop_firestones'), 420)); save('shop_bubble', wide(take('shop_bubble'), 96));
+  // the roof's tip is flat, 30 pixels wide; drawn to a point, the pole of star and flag covers it
+  const roof = take('tower_roof'); for (let y = 0; y < 24; y++) for (let x = 0; x < roof.width; x++) roof.data[(y * roof.width + x) * 4 + 3] *= clamp(7 + y * 1.3 - Math.abs(x + .5 - 550) + .5, 0, 1);
+  save('tower_roof', roof); save('tower_rooftop', take('tower_rooftop')); save('tower_flags', fit(take('tower_flags'), 868, 224));
 }

@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace KaraPati
 {
     /// <summary>
-    /// The hands-on tasks of chapters 2-9. Every task has its finished picture (the patch of DrawnScenes); the action
+    /// The hands-on tasks of chapters 2-12. Every task has its finished picture (the patch of DrawnScenes); the action
     /// brings it out: under the finger (rub, trace), around a touched place, or as a whole at the end.
     /// Loose pieces and close-ups are cut from our own scene pictures by Tools/scene-cut/pieces.js.
     /// </summary>
@@ -13,7 +13,7 @@ namespace KaraPati
         void SetDrawnStage(string id, TaskActionDef def, ActionStage s)
         {
             var cs = extra[view];
-            if (!cs.patches.TryGetValue(id, out var patch)) { StageLight(s, def); return; }   // no picture changes, only the light turns
+            if (!cs.patches.TryGetValue(id, out var patch)) { SetSeasonStage(id, def, s); return; }   // no picture changes
 
             // right above the still hidden patch, so later things (cat, lights, veil) stay in front of it
             var rt = UIKit.Rect("Reveal", patch.transform.parent);
@@ -36,7 +36,7 @@ namespace KaraPati
             {
                 s.pieces = new Image[def.pieces.Length];
                 for (int i = 0; i < s.pieces.Length; i++)
-                    s.pieces[i] = Part("Piece", s.play, ProcArt.Room(def.pieces[i]), Color.white, def.from[i] + new Vector2(0f, 40f), def.sizes[i]);
+                    s.pieces[i] = Part("Piece", s.play, PieceArt(def.pieces[i]), Color.white, def.from[i] + new Vector2(0f, 40f), def.sizes[i]);
                 GhostsAside(patch.transform.parent, def);
             }
 
@@ -70,11 +70,12 @@ namespace KaraPati
                 case "f_foto": StagePhoto(s); break;
                 case "f_lamba": StageSearch(s, "ready"); break;
                 case "f_yak": StageLamp(s, def); break;
+                default: SetSeasonPatchStage(id, def, s, patch); break;
             }
         }
 
         /// <summary>A light that swells and goes out again.</summary>
-        static void Shine(Transform layer, Vector2 at, float size, Color c, float dur = 0.8f)
+        public static void Shine(Transform layer, Vector2 at, float size, Color c, float dur = 0.8f)
         {
             var img = Part("Shine", layer, ProcArt.GlowSprite, Color.clear, at, new Vector2(size, size));
             Tween.Run(dur, t => { if (img) img.color = new Color(c.r, c.g, c.b, Mathf.Sin(t * Mathf.PI) * 0.75f); }, () => { if (img) Destroy(img.gameObject); });
@@ -262,7 +263,7 @@ namespace KaraPati
         }
 
         /// <summary>A little cloud of dust that covers something for a moment.</summary>
-        static void Puff(RectTransform layer, Vector2 at)
+        public static void Puff(RectTransform layer, Vector2 at)
         {
             for (int i = 0; i < 9; i++)
             {

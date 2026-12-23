@@ -1,0 +1,89 @@
+CADI KULESI ic cizim: alti kat, zemin, tabela, saksilar, kaplar. Unity'de denenmedi.
+
+BUYUK DOSYALAR (kaynak): oda 1448x1086. Kirpma y 3..1082 -> oyunda 1020x760. UI x = px*.7044-510, UI y = (543-py)*.7044
+  tower_1.png                       1. kat (tozlu hali yok)
+  tower_2..6.png                    bakimli kat
+  tower_2..6_old.png                tozlu kat, tam resim
+  tower_N_old_<ad>.png              tozlu parca, ayni tuval, saydam
+  tower_5_ay_isigi.png              terasta zemine vuran ay isigi (asagida)
+  tower_frame.png, tower_ground.png, tower_sign.png, props/   raw/ = ham dosyalar, degistirilmedi
+
+OYUN BOYU: game/ (1:1 konur)
+  tower_1..6, tower_frame   1020x760, kat ortasi 0,0
+  tower_ground              1110x328, ekran ortasinda, ust kenari 1. katin altindan 8 px YUKARIDA, 1. katin ustune cizilir
+  tower_sign                460x96, merkez -240,310. Yazi merkezi -240,293, en cok 400 genis, 30 px, koyu kahve
+  game/props                2 KAT cozunurluk, asagidaki boyda cizilir
+
+TOZLU PARCALAR  ad, boy, merkez (kat koordinati). Her parca tek basina kaldirilabilir, sira serbest.
+  tower_2_old_hearth  323x290  -313.5,-170
+  tower_2_old_window  261x261  33.5,41.5
+  tower_2_old_counter 364x210  303,-147
+  tower_2_old_shelf   299x172  328.5,140
+  tower_2_old_web     94x99    -436,194.5
+  tower_3_old_ag 114x81 427.0,199.5
+  tower_3_old_lamba 197x251 -104.5,116.5
+  tower_3_old_dolap 293x531 -332.5,-49.5
+  tower_3_old_pencere 243x235 329.5,88.5
+  tower_3_old_koltuk 306x258 330.0,-158.0
+  tower_4_old_mum 182x226 -115.0,93.0
+  tower_4_old_pencere 223x246 -315.5,82.0
+  tower_4_old_yatak 420x284 -269.0,-156.0
+  tower_4_old_cekmece 313x247 319.5,-156.5
+  tower_4_old_tablo 218x173 364.0,137.5
+  tower_4_old_ag 89x72 -438.5,207.0
+  tower_5_old_bank 323x212 -213.5,-207.0
+  tower_5_old_korkuluk 322x244 227.0,-164.0
+  tower_5_old_sarmasik 153x203 -406.5,-137.5
+  tower_5_old_ay 391x286 90.5,94.0
+  tower_6_old_yildiz 241x211 -244.5,135.5
+  tower_6_old_harita 274x150 338.0,141.0
+  tower_6_old_pencere 245x282 26.5,44.0
+  tower_6_old_teleskop 352x357 -276.0,-121.5
+  tower_6_old_masa 343x210 313.5,-178.0
+  tower_6_old_halka 237x95 45.5,-297.5
+  tower_6_old_ag 104x75 432.0,292.5
+  tower_5_ay_isigi 486x140 189,-310: TOZLU PARCA DEGIL. Yalniz tower_5_old_ay kaldirilinca gorunur; odanin ustune, sus ve kedilerin altina.
+
+CIZIM SIRASI (alttan uste): cati (alt kenari 6. katin 6 px ustune biner), oda, ay isigi, tozlu parcalar, susler, kediler, konuk, karartma, tabela, zemin, bahce konuklari
+
+SAKSI VE KAPLAR (game/props, cizim boyu)
+  saksi_ay_cicegi 93x168 | saksi_peri_mantari 94x154 | saksi_kristal 95x156   dip orta nokta = saksi yeri y-62
+  kap_mama_bos/yarim/dolu 130x80 | kap_su_bos/yarim/dolu 130x75.5   uc hal ayni tuvalde: yalniz resim degisir
+  Eslesme: DecorArt slot 1: 1 = ay_cicegi, 2 = peri_mantari, 3 = kristal
+
+SUS YERLERI (resimden olculdu; DecorArt grup merkezi x,y)
+  kat saksi A     saksi B              kedi kosesi  isik A                 isik B                konuk (ayak -345)
+  1   -425,-180   66,24 pencere tasi   390,-176     -390,53 raf+kanca      -195,53 raf+kanca     yok
+  2   -95,-180    348,2 tezgah         59,-224      -282,65 raf+kanca      240,-7 tezgah         335
+  3   -110,-196   327,73 pencere tasi  73,-230      -62,33 raf+kanca       117,33 raf+kanca      -345
+  4   -35,-196    227,8 sifonyer       95,-230      -12,36 raf+kanca       385,-1 sifonyer       -290
+  5   -425,-196   -190,-14 korkuluk    73,-234      -424,-17 korkuluk+kanca 424,-17 korkuluk+kanca 330
+  6   -115,-196   370,-24 masa         44,-235      -374,98 raf+kanca      235,-33 masa          330
+  "raf+kanca": fener kancaya asilir (ip DecorArt'taki gibi +87'ye kadar), mum ve kure rafta durur.
+  "tezgah / sifonyer / masa": kanca YOK, fener ipsiz ve ustte durur (dibi y-53).
+  Sus zinciri: x 0, genislik 420, baglandigi yer y 254 (1-2. kat), 250 (3-6. kat).
+  1. kat: yatak -200,-235, Kara Pati -200,-205 | Usta minderi alt kenari y 58, x 333 | kaplar x 95 ve 245, alt kenari y -320
+  Kedi kosesindeki kedi: ayak = kose y - 38, boy 120.
+
+DENETIM
+  Bakimli/tozlu: parcalarin disinda fark 0 px (2-6. kat, buyuk boy).
+  26 parca tek tek kaldirilip bakildi.
+  Kiris ve yan duvarlar alti katta ana cerceveden; 5. katta iki kanca, 1. ve 6. katta lamba cubugu onlarin ustunde. Ray her katin kendi cizimi, 3-4 px oynar.
+  Ay yalniz 5. katta. Resimlerde harf yok.
+  Prova: contact_tower1.png (ilk iki kat), contact_tower2.png (butun kule: bos / suslu / tozlu)
+
+EK: KAPALI KAT VE KALAN SUSLER (contact_tower3.png)
+  tower_locked.png 1448x1086, game/tower_locked.png 1020x760: daha acilmamis katlarin hepsi. Tabela ustune gelir. Kilit simgesi ve yazi resimde yok, kod koyar.
+  props/ ve game/props/ (2 kat cozunurluk), cizim boyu:
+    zincir_balkabagi 420x84 | zincir_yildiz 420x85   ust kenar = cubuk y + 14 (merkez x 0). Bayraklar: ArtRaw/scenes/props/tower_flags.png
+    kose_yumak_sepeti 150x116 | kose_kedi_kulesi 125x194   dip = kose y - 60 (hasirin ortasi). 1. katta kose 390,-176
+    Kulede uyuyan kedi: ayak = kule dibi + 161, x -3, en cok 86x72
+
+  SUS LISTESI (DecorArt; 12 sus)
+    zincir 1 bayrak: hazir resim (tower_flags) | 2 balkabagi: YENI | 3 yildiz: YENI
+    saksi 1, 2, 3: hazir (game/props/saksi_*)
+    kose 1 minder: kodda duz daireler; hazir resim Rooms/realm_cushion (170 genis) kullanilsin | 2 yumak: YENI | 3 kedi kulesi: YENI
+    isik 1 mum, 2 fener, 3 kure: resimleri zaten cizili (Icons/candle_1, lantern_1, witem_w_kure), yeni cizim gerekmez. Kodun kure altina koydugu duz "Stand" kalkmali, resimde ayak var.
+  Saksi ve kaplara koyu kahve, lacivert, mor ve krem zeminde bakildi: kenarlar temiz, degisiklik yok.
+
+DUZELTME, 4. KAT: perdenin sagindaki dikey ton cizgisi silindi. BIRLIKTE yenilenecek dosyalar (buyuk ve game/): tower_4, tower_4_old_pencere, tower_4_old_mum, tower_4_old_yatak. Boy ve merkezler ayni.

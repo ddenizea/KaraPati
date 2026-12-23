@@ -26,6 +26,9 @@ namespace KaraPati
                 case 6: return ProcArt.Customer("pus", false);
                 case 7: return ProcArt.Folk("crew_1");
                 case 8: return ProcArt.Folk("feri_sad");
+                case 9: return ProcArt.Customer("baykus", true);
+                case 10: return ProcArt.Customer("kurbaga", true);
+                case 11: return ProcArt.Customer("kontes", true);
                 default: tint = ProcArt.HasGolge ? Color.white : new Color(0.62f, 0.5f, 0.82f); return Story.IsDone("d_yumak", GameManager.I.TasksDone) ? ProcArt.GolgeHappy : ProcArt.Golge(false);
             }
         }

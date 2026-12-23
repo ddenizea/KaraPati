@@ -90,7 +90,12 @@ namespace KaraPati
                 brt.pivot = new Vector2(0f, 1f);
                 brt.anchoredPosition = new Vector2(ch % cols * tw + 3f, -(ch / cols) * TabH);
                 var lbl = b.Label();
-                if (lbl) lbl.color = sel ? Color.white : ink;
+                if (lbl)
+                {
+                    lbl.color = sel ? Color.white : ink;
+                    lbl.horizontalOverflow = HorizontalWrapMode.Overflow;   // "Chapter 10" stays on one line
+                    lbl.fontSize = 25;
+                }
                 if (!open)
                 {
                     var lk = UIKit.Img("Lock", brt, ProcArt.Lock, new Color(1f, 1f, 1f, 0.8f));

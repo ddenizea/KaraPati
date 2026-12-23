@@ -1,6 +1,6 @@
 # Hikâye Tasarımı: Elinle Onar ve Bölüm 7-9
 
-Durum: Dokuz bölümün 72 görevi oyunda ve elle oynanıyor; Deniz Bölüm 1'i oynadı ve beğendi. Bölüm 2-9 yalnızca otomatik testten geçti. Bölüm 7-9'un mühür sayıları başlangıç değeridir, denge denemesi bekliyor.
+Durum: On iki bölümün 96 görevi oyunda ve elle oynanıyor (Bölüm 10-12'nin tasarımı: `HikayeSezon2.md`); Deniz Bölüm 1'i oynadı ve beğendi. Bölüm 2-12 yalnızca otomatik testten geçti. Bölüm 7-12'nin mühür sayıları başlangıç değeridir, denge denemesi bekliyor.
 
 **Amaç:** Hikâyede oyuncu düğmeye basıp izlemesin; işi sahnede kendi parmağıyla yapsın.
 
@@ -30,6 +30,7 @@ Hepsinde: tek parmak, süre yok, kaybetme yok, ceza yok.
 | **Çevir** | Anahtarı, vanayı, kadranı parmağıyla döndürür | Hedef açıya gelince "klik" | 4-8 sn |
 | **Çiz** | Işıklı yolu parmağıyla izler | Yolun sonuna gelince. Parmak kalkarsa kaldığı yerden sürer | 4-10 sn |
 | **3 Eşyayı Bul** | Kalabalık bir resimde istenen 3 eşyaya dokunur | Üçü de bulununca | 10-20 sn |
+| **Ezgi** | Üç kurbağanın söylediği ezgiyi aynı sırayla dokunarak tekrar eder; her turda bir nota uzar | Ezginin tamamı bir kez doğru çalınınca. Yanlış dokunuş zararsızdır, çalarken dokunmak gösterimi keser | 10-18 sn |
 
 Bazı görevler bilerek **tek dokunuş** kalır: büyük an (çan, eve dönüş) kendisi yeter.
 
@@ -49,7 +50,7 @@ Bazı görevler bilerek **tek dokunuş** kalır: büyük an (çan, eve dönüş)
 - Bir bölümde en fazla bir kez; bazı bölümlerde hiç yok.
 - Hep aynı sırada gelmez, oyuncu önceden kestiremez.
 - Yalnızca hikâyede gerçekten bir şey aranıyorsa kullanılır.
-- Dokuz bölümde 4 kez var: Bölüm 1, 4, 7 ve 9.
+- On iki bölümde 6 kez var: Bölüm 1, 4, 7, 9, 10 ve 12.
 
 **Nasıl oynanır:**
 - Sahnenin önüne yakın plan bir resim açılır. Altta aranan 3 eşyanın resmi ve adı durur.
@@ -284,9 +285,9 @@ Bölüm 1 çekmecesi ve Bölüm 4 çeşme havuzu ilk denemede eldeki resimlerle 
 
 ### Yapı
 
-- `Core/GameData.cs`: `StoryTask`'a iş türü alanı (`Tap, Touch, Rub, Place, Turn, Trace, Find`). Parça konumları ve hedefler görev kimliğiyle ayrı bir `TaskActions` tablosunda dursun.
+- `Core/GameData.cs`: `StoryTask`'a iş türü alanı (`Tap, Touch, Rub, Place, Turn, Trace, Find, Melody`). Parça konumları ve hedefler görev kimliğiyle ayrı bir `TaskActions` tablosunda dursun.
 - `Game/TaskAction.cs`: ortak taban (`Build`, `Begin`, bitince geri çağrı, yardım sayacı, atla, vazgeç). `MiniGame` kalıbına benzer; süre ve puan içermez.
-- Alt sınıflar: `TouchAction`, `RubAction`, `PlaceAction`, `TurnAction`, `TraceAction`, `FindAction`.
+- Alt sınıflar: `TouchAction`, `RubAction`, `PlaceAction`, `TurnAction`, `TraceAction`, `FindAction`, `MelodyAction`.
 - `HomeScreen.BuildTasks`: "Yap" düğmesi `GM.DoTask` yerine yeni `BeginTask(idx)` çağırır. Türü `Tap` olan ve tanımı olmayan görev doğrudan `DoTask`'a gider.
 - Bölüm 2-6: sahneyi `DrawnScenes` kuruyor. Parça konumları `Rooms/*_cuts.json` içinde (`patches`, `spots`); iş katmanı aynı resmi maskeyle açabilir. Sürüklenen eşya için eldeki ayrı resimler kullanılır, sahne parçası yerinden oynatılmaz.
 - Konumlar: `HomeScreen.TaskTarget` ve `ChapterScene.targets`. İş katmanı karartmanın üstünde durur.
@@ -313,6 +314,17 @@ Yarım kalan iş kaydedilmez, kayıt biçimine yeni alan gerekmez.
 - Feri Hanım'ın konuşma resmi mektubu alana kadar üzgün, sonra güler yüzlü.
 - Usta Kedi'nin sözü olan görevde `booLine` doludur: ad ve renk `UstaDisplayName` ile `MasterColor`'dan gelir, Usta Kedi yoksa veya keşifteyse Minik Boo kendi cümlesini söyler.
 - Yeni metinler `L.N` ile yazılır, `Lang/strings.csv` dosyasına Türkçe ve İngilizce eklenir.
+
+### Bölüm 10-12 eklenirken (yapıldı)
+
+- Bölümler yine yalnızca sona eklendi: 72 görevi bitirmiş oyuncu Bölüm 10'dan sürer. Kavuşma resmi Bölüm 9'un resmi olarak kalır.
+- Sahnelerde kimin durduğu ve ne yaptığı `Game/DrawnScenesSeason.cs`, elle yapılan işler `Game/HomeScreenSeasonActions.cs` içinde. Resmi değişmeyen işler (sayfa, koro, kepçe, damla, taç, vals) `SetSeasonStage`'e gider.
+- **Ezgi:** `TaskActionDef.tune` hedeflerin sırasıdır; iki nota eksik başlar, her turda bir uzar. Notalar `Sfx.Note` ile sabit perdeden çalınır (`croak`, `glass`; ikisini de `Tools/make_sounds.py` tarif eder).
+- **İki cevaplı soru:** `Story.Picks` (`u_kitap` görevinden, Bölüm 11'in son sözünden ve Bölüm 12'nin kapanışından sonra). İki cevap da doğrudur, ödül aynıdır. Seçim `hintsSeen` içinde `pick_<yer>_<1|2>` olarak durur. Oyun soru açıkken kapanırsa soru yeniden gelir.
+- **Müşteri haberleri:** `Story.AllNews`; her üçüncü teslimatta tanıdık bir müşteri genel teşekkür yerine son onarımdan söz eder.
+- **Prens'in tacı** konuşma resminde hikâyeye bağlıdır (`GameManager.StoryLook`): Bölüm 12'nin açılışından `s_tac` görevine kadar taçsızdır.
+- Resimlerde yazı yoktur: kapıdaki "Vırak" ve sayfadaki sözler oyun yazısıdır.
+- Cadı Dosyası'nın 12 sekmesi iki sıradır.
 
 ### İş sırası
 

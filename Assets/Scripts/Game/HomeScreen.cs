@@ -27,7 +27,7 @@ namespace KaraPati
         readonly Image[] dims = new Image[Story.Chapters.Length];
         readonly RectTransform[] clueLayers = new RectTransform[Story.Chapters.Length];
         readonly ChapterScene[] extra = new ChapterScene[Story.Chapters.Length];
-        static readonly string[] sceneNames = { "Shop", "Cellar", "Garden", "Town", "Tower", "Realm", "Harbor", "Wreck", "Lighthouse" };
+        static readonly string[] sceneNames = { "Shop", "Cellar", "Garden", "Town", "Tower", "Realm", "Harbor", "Wreck", "Lighthouse", "Library", "Pond", "Ballroom" };
         RectTransform ghostLayer;
 
         // shop (chapter 1)
@@ -38,8 +38,10 @@ namespace KaraPati
         enum Fx { Bubble, Spark, Steam, Blob, Drop }
         class Bubble { public Image img; public Fx kind; public float age, life, x, size, phase, rise, vx, vy; }
         readonly List<Bubble> bubbles = new List<Bubble>();
-        readonly List<Image> flames = new List<Image>();
+        Image fireImg;
+        readonly Sprite[] firePics = new Sprite[3];
         RectTransform bubbleLayer;
+        static Sprite BubblePic => ProcArt.Room("shop_bubble");
         bool? cauldronLit;   // which pot is shown now (null: look again)
         Sprite cauldronHot;
         float nextSteam, nextBlob, nextSplash;
@@ -85,6 +87,9 @@ namespace KaraPati
             new TrList(L.N("Deniz kocaman... Umarım içinde balık da vardır."), L.N("Bu sis bıyıklarımı ıslatıyor.")),
             new TrList(L.N("Kum patilerime yapıştı. Hep böyle mi olur?"), L.N("Bu gemi yüz yıldır burada. Tayfası nerede acaba?")),
             new TrList(L.N("Yüz yıl yalnız beklemek... Ben beş dakika zor dayanırım."), L.N("O lamba yansa bütün deniz aydınlanır.")),
+            new TrList(L.N("Feneri şimdi Gümüş Martı'nın tayfası bekliyor. O ışık bir daha sönmez."), L.N("Cadı Hanım'a neden hiç yaşlanmadığını sordum. 'Evde kedi var, vakit olmadı,' dedi.")),
+            new TrList(L.N("Göletteki balıklar bana bakıyor. Ben de onlara bakıyorum. Şimdilik dostuz."), L.N("Patimi suya değdirdim. Bir daha asla.")),
+            new TrList(L.N("Bu zemin çok kaygan. Dans etmiyorum, düşmemeye çalışıyorum."), L.N("Kontes'in perdeleri çok güzel. Tırmanmamak için kendimi zor tutuyorum.")),
         };
 
         static readonly TrList reunionCatLines = new TrList(L.N("Yeni bir dostumuz oldu. Üstelik kocaman bir lambası var!"), L.N("Herkes sarılıyor. Bir de balık olsa tam olacak."));
@@ -367,19 +372,15 @@ namespace KaraPati
             cauldronGlow = Part("CauldronGlow", scene, ProcArt.GlowSprite, new Color(1f, 0.5f, 0.8f, 0.45f), new Vector2(0f, -190f), new Vector2(480f, 480f));
             // a stone plate keeps the fire off the floor and the rug
             if (R("shop_hearth")) Part("Hearth", scene, R("shop_hearth"), Color.white, new Vector2(0f, -350f), new Vector2(330f, 142f));
-            // a little fire under the pot (shown once it is lit); flames flicker from their base
-            flames.Clear();
-            float[] fx = { -48f, 0f, 48f }, fw = { 56f, 70f, 56f }, fh = { 82f, 104f, 82f };
-            for (int i = 0; i < 3; i++)
-            {
-                var fl = Part("Flame", scene, ProcArt.Flame, Color.white, Vector2.zero, new Vector2(fw[i], fh[i]));
-                fl.rectTransform.pivot = new Vector2(0.5f, 0f);
-                fl.rectTransform.anchoredPosition = new Vector2(fx[i], -365f);   // tips lick the pot from behind
-                fl.gameObject.SetActive(false);
-                flames.Add(fl);
-            }
             cauldron = Part("Cauldron", scene, ProcArt.Item(Chains.KaraKazan, 1), Color.white, new Vector2(0f, -230f), new Vector2(300f, 300f));
             cauldronHot = cauldron.sprite;
+            // the fire burns in front of the pot, behind its stones (shown once it is lit); it grows from its base
+            for (int i = 0; i < firePics.Length; i++) firePics[i] = R("shop_fire_" + (i + 1));
+            fireImg = Part("Fire", scene, firePics[0], Color.white, Vector2.zero, new Vector2(113f, 101f));
+            fireImg.rectTransform.pivot = new Vector2(0.5f, 0f);
+            fireImg.rectTransform.anchoredPosition = new Vector2(0f, -370f);
+            fireImg.gameObject.SetActive(false);
+            Part("FireStones", scene, R("shop_firestones"), Color.white, new Vector2(0f, -378f), new Vector2(137f, 26f));
             bubbleLayer = UIKit.Rect("Bubbles", scene).At(Vector2.zero, new Vector2(1020f, 940f));
 
             // the counter's top board is its own picture so it can lie crooked before it is repaired
@@ -771,15 +772,15 @@ namespace KaraPati
         /// <summary>Four buttons under each other on the right. In the harbour they stand closer, above the last pier lamp.</summary>
         void LayRightColumn()
         {
-            bool close = view == HarborView;
+            bool narrow = view >= LibraryView, close = narrow || view == HarborView;   // from chapter 10 on pictures reach further to the right
             for (int i = 0; i < rightColumn.Length; i++)
             {
-                rightColumn[i].anchoredPosition = new Vector2(-85f, close ? -64f - i * 108f : -76f - i * 124f);
-                rightColumn[i].sizeDelta = Vector2.one * (close ? 100f : 104f);
+                rightColumn[i].anchoredPosition = new Vector2(narrow ? -66f : -85f, close ? -64f - i * 108f : -76f - i * 124f);
+                rightColumn[i].sizeDelta = Vector2.one * (narrow ? 96f : close ? 100f : 104f);
             }
-            friendNew.anchoredPosition = new Vector2(0f, close ? -39f : -58f);   // its tag stays clear of the next button
+            friendNew.anchoredPosition = close ? new Vector2(-30f, -36f) : new Vector2(0f, -39f);   // its tag stays clear of the next button and of the "!" on it
         }
-        const int HarborView = 6;
+        const int HarborView = 6, LibraryView = 9;
 
         void UseEye()
         {
@@ -813,11 +814,13 @@ namespace KaraPati
             Refresh(false);
         }
 
+        int titleCards;   // open title cards
         /// <summary>Curtain + big title when a new chapter opens.</summary>
         public void PlayChapterIntro(int ch)
         {
             if (ch < 0 || ch >= Story.Chapters.Length) return;
-            var curtain = UIKit.Img("ChapterCurtain", sceneArea, ProcArt.Rounded, new Color(0.04f, 0.02f, 0.08f, 0f), true);
+            // inside the clip, so that nothing of it shows outside the rounded card
+            var curtain = UIKit.Img("ChapterCurtain", sceneClip, null, new Color(0.04f, 0.02f, 0.08f, 0f));
             curtain.rectTransform.At(Vector2.zero, new Vector2(1020f, 940f));
             curtain.raycastTarget = true;
             var glow = UIKit.Img("Glow", curtain.transform, ProcArt.GlowSprite, new Color(1f, 0.66f, 0.3f, 0f));
@@ -842,6 +845,9 @@ namespace KaraPati
                 star.color = new Color(1f, 0.95f, 0.7f, a);
             };
             setA(0f);
+            titleCards++;
+            foreach (var b in roundButtons) b.SetActive(false);   // the title has the picture for itself
+            settings.gameObject.SetActive(false);
             Tween.Run(0.45f, t =>
             {
                 setA(t);
@@ -851,7 +857,12 @@ namespace KaraPati
             {
                 Tween.Run(1.4f, t => { if (star) star.rectTransform.localEulerAngles = new Vector3(0f, 0f, 180f + t * 120f); }, () =>
                 {
-                    Tween.Run(0.6f, t => setA(1f - t), () => { if (curtain) Destroy(curtain.gameObject); });
+                    Tween.Run(0.6f, t => setA(1f - t), () =>
+                    {
+                        if (!curtain) return;
+                        Destroy(curtain.gameObject);
+                        if (--titleCards == 0 && !action) foreach (var b in roundButtons) b.SetActive(true);
+                    });
                 });
             });
         }
@@ -1118,9 +1129,16 @@ namespace KaraPati
             {
                 var row = Row(0);
                 bool last = view == Story.Chapters.Length - 1;
-                string msg = last ? L.T("Hikâye tamamlandı! Büyük fener yine yanıyor.\nYeni maceralar yakında...") : L.T("Bölüm tamamlandı!\nSıradaki bölüm için > düğmesine bas.");
+                string msg = last ? L.T("Hikâye tamamlandı! Balo sabaha kadar sürdü.\nYeni maceralar yakında...") : L.T("Bölüm tamamlandı!");
                 var txt = UIKit.Txt("Done", row, msg, 34, UIKit.Cream);
                 UIKit.Stretch(txt.rectTransform, 20f, 20f);
+                // one big way on; after the last chapter back to the picture of the two old friends
+                bool card = last && HasReunion && GM.ReunionSeen;
+                if (last && !card) return;
+                int to = card ? Story.ReunionChapter : view + 1;
+                var go = UIKit.Btn("Next", taskList, card ? L.T("Kartpostala bak") : L.T("Sonraki bölüm"), UIKit.Green, () => { if (!GM.StoryTalking) ShowChapter(to, true); }, 46);
+                ((RectTransform)go.transform).Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)).At(new Vector2(0f, -186f), new Vector2(560f, 140f));
+                go.Label().fontStyle = FontStyle.Bold;
                 return;
             }
 
@@ -1211,15 +1229,15 @@ namespace KaraPati
             }
             if (lit && cauldronGlow)
                 cauldronGlow.color = new Color(1f, 0.5f, 0.8f, 0.42f + Mathf.Sin(t * 2.4f) * 0.12f);
-            for (int i = 0; i < flames.Count; i++)
+            if (fireImg)
             {
-                var fl = flames[i];
-                if (!fl) continue;
                 float fire = lit ? 1f : fireGrow;   // the hands-on task lets the fire grow little by little
-                if (fl.gameObject.activeSelf != fire > 0f) fl.gameObject.SetActive(fire > 0f);
-                if (fire <= 0f) continue;
-                fl.rectTransform.localScale = new Vector3(1f + Mathf.Sin(t * 13f + i * 1.7f) * 0.1f, 1f + Mathf.Sin(t * 17f + i * 2.3f) * 0.2f, 1f) * fire;
-                fl.rectTransform.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * 9f + i) * 8f);
+                if (fireImg.gameObject.activeSelf != fire > 0f) fireImg.gameObject.SetActive(fire > 0f);
+                if (fire > 0f)
+                {
+                    fireImg.sprite = firePics[(int)(t * 7f) % firePics.Length];
+                    fireImg.rectTransform.localScale = new Vector3(1f, 1f + Mathf.Sin(t * 11f) * 0.05f, 1f) * fire;
+                }
             }
             if (!bubbleLayer) return;
 
@@ -1227,7 +1245,7 @@ namespace KaraPati
             if (boils && t >= nextBlob)
             {
                 nextBlob = t + (lit ? Random.Range(0.08f, 0.18f) : Random.Range(0.25f, 0.45f));
-                var b = Spawn(Fx.Blob, ProcArt.Room("bubble"), Random.value < 0.5f ? new Color(1f, 0.55f, 0.82f) : new Color(0.92f, 0.62f, 1f));
+                var b = Spawn(Fx.Blob, BubblePic, Color.white);
                 b.life = Random.Range(0.45f, 0.8f);
                 b.x = Random.Range(-62f, 62f);
                 b.size = Random.Range(18f, 34f);
@@ -1237,8 +1255,7 @@ namespace KaraPati
             {
                 nextBubble = t + (lit ? Random.Range(0.1f, 0.22f) : Random.Range(0.3f, 0.55f));
                 bool star = lit && Random.value < 0.2f;
-                var b = Spawn(star ? Fx.Spark : Fx.Bubble, star ? ProcArt.Sparkle : ProcArt.Room("bubble"),
-                    star ? new Color(1f, 0.9f, 0.5f) : Random.value < 0.5f ? new Color(1f, 0.62f, 0.86f) : new Color(0.86f, 0.7f, 1f));
+                var b = Spawn(star ? Fx.Spark : Fx.Bubble, star ? ProcArt.Sparkle : BubblePic, star ? new Color(1f, 0.9f, 0.5f) : Color.white);
                 b.life = Random.Range(1.4f, 2.3f);
                 b.rise = lit ? Random.Range(190f, 260f) : Random.Range(120f, 180f);
                 b.x = Random.Range(-58f, 58f);
@@ -1262,7 +1279,7 @@ namespace KaraPati
                 float x0 = Random.Range(-40f, 40f);
                 for (int i = 0; i < n; i++)
                 {
-                    var b = Spawn(Fx.Drop, ProcArt.Room("bubble"), new Color(1f, 0.55f, 0.82f));
+                    var b = Spawn(Fx.Drop, BubblePic, Color.white);
                     b.life = 1.2f;
                     b.x = x0;
                     b.rise = Surface;

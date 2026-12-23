@@ -112,7 +112,7 @@ namespace KaraPati
             name.fontStyle = FontStyle.Bold;
             name.rectTransform.At(new Vector2(textX + textW / 2f, h * 0.24f), new Vector2(textW, 40f));
 
-            var goal = UIKit.Txt("Goal", rt, allDone ? L.T("Bütün rozetler alındı!") : d.Goal(target), 24, Soft, TextAnchor.MiddleLeft, false);
+            var goal = UIKit.Txt("Goal", rt, allDone ? L.T("Bütün rozetler alındı!") : d.Goal(target), 27, Soft, TextAnchor.MiddleLeft, false);
             goal.rectTransform.At(new Vector2(textX + textW / 2f, -2f), new Vector2(textW, 32f));
 
             // progress bar + numbers
@@ -125,7 +125,7 @@ namespace KaraPati
                 var fill = UIKit.Img("Fill", bar.transform, ProcArt.Rounded, ready || allDone ? UIKit.Green : UIKit.Orange, true);
                 fill.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f)).At(Vector2.zero, new Vector2(barW * f, 20f));
             }
-            var num = UIKit.Txt("Num", rt, Mathf.Min(progress, target) + " / " + target, 22, Soft, TextAnchor.MiddleLeft, false);
+            var num = UIKit.Txt("Num", rt, Mathf.Min(progress, target) + " / " + target, 26, Soft, TextAnchor.MiddleLeft, false);
             num.rectTransform.At(new Vector2(textX + barW + 14f + 70f, -h * 0.29f), new Vector2(140f, 30f));
 
             // right: the reward waiting, or which step comes next and what it gives
@@ -133,14 +133,17 @@ namespace KaraPati
             if (ready)
             {
                 var get = UIKit.Btn("Get", rt, L.T("Al"), UIKit.Green, () => { GM.ClaimAchievement(d); Fill(); }, 34);
-                ((RectTransform)get.transform).At(new Vector2(rightX, 10f), new Vector2(160f, 70f));
+                ((RectTransform)get.transform).At(new Vector2(rightX, 17f), new Vector2(160f, 64f));
                 Tween.Pop((RectTransform)get.transform, 0.3f);
-                var rw = UIKit.Txt("Reward", rt, Achievements.RewardText(taken), 18, Soft, TextAnchor.MiddleCenter, false);
-                rw.rectTransform.At(new Vector2(rightX, -h * 0.34f), new Vector2(190f, 26f));
+                var rw = UIKit.Txt("Reward", rt, Achievements.RewardText(taken), 24, Soft, TextAnchor.MiddleCenter, false);
+                rw.resizeTextForBestFit = true;
+                rw.resizeTextMinSize = 18;
+                rw.resizeTextMaxSize = 24;
+                rw.rectTransform.At(new Vector2(rightX, -h * 0.33f), new Vector2(200f, 32f));
             }
             else if (!allDone)
             {
-                var next = UIKit.Txt("Next", rt, Achievements.StepName(taken) + "\n<size=18>" + Achievements.RewardText(taken) + "</size>", 24, Soft, TextAnchor.MiddleCenter, false);
+                var next = UIKit.Txt("Next", rt, Achievements.StepName(taken) + "\n<size=23>" + Achievements.RewardText(taken).Replace(", ", "\n") + "</size>", 25, Soft, TextAnchor.MiddleCenter, false);
                 next.rectTransform.At(new Vector2(rightX, 0f), new Vector2(190f, h - 10f));
             }
         }

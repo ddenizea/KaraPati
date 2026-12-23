@@ -21,6 +21,8 @@ namespace KaraPati
         public Action<int, int> onStep;     // spot (or piece), how many times
         public Action<float> onProgress;    // 0 to 1
         public Action onDone;               // the last beat, before the task is paid
+        public Action<int> onSing;          // Melody: the singer at this spot sings now
+        public string voice = "croak";      // Melody: the sound of all three
         public float outro = 0.5f;          // how long that beat lasts
     }
 
@@ -90,6 +92,10 @@ namespace KaraPati
         /// <summary>The paw taps instead of sliding.</summary>
         protected virtual bool DemoTaps => false;
         protected virtual bool HasIdleHelp => true;
+        /// <summary>The paw shows the movement (otherwise the action has its own way to show it).</summary>
+        protected virtual bool HasPaw => true;
+        /// <summary>The next place may glow now.</summary>
+        protected virtual bool MayGlow => true;
 
         protected abstract void Build();
         protected virtual void Down(Vector2 p) { }
@@ -107,6 +113,7 @@ namespace KaraPati
                 case TaskKind.Turn: return on.AddComponent<TurnAction>();
                 case TaskKind.Trace: return on.AddComponent<TraceAction>();
                 case TaskKind.Find: return on.AddComponent<FindAction>();
+                case TaskKind.Melody: return on.AddComponent<MelodyAction>();
                 default: return null;
             }
         }
@@ -130,7 +137,7 @@ namespace KaraPati
             var line = paw.gameObject.AddComponent<Outline>();
             line.effectColor = Theme.Outline;
             line.effectDistance = new Vector2(4f, -4f);
-            if (showHow && HasIdleHelp) demo = 0f;
+            if (showHow && HasIdleHelp && HasPaw) demo = 0f;
         }
 
         void Touched()
@@ -171,14 +178,14 @@ namespace KaraPati
             if (GameManager.I != null && GameManager.I.ModalOpen) return;   // a window lies over the scene: help can wait
 
             idle += dt;
-            bool help = HasIdleHelp && idle >= TaskActions.GlowAfter;
+            bool help = HasIdleHelp && MayGlow && idle >= TaskActions.GlowAfter;
             glow.color = help ? new Color(1f, 0.88f, 0.5f, 0.45f + Mathf.Sin(idle * 5f) * 0.2f) : Color.clear;
             if (help)
             {
                 glow.rectTransform.anchoredPosition = Spot;
                 glow.transform.SetAsLastSibling();
             }
-            if (HasIdleHelp && demo < 0f && idle >= TaskActions.ShowAfter) demo = 0f;
+            if (HasIdleHelp && HasPaw && demo < 0f && idle >= TaskActions.ShowAfter) demo = 0f;
             if (demo < 0f) { paw.color = Color.clear; return; }
             demo += dt;
             float k = demo / DemoTime;
@@ -322,6 +329,15 @@ namespace KaraPati
         /// <summary>The same with a round brush, at a place in scene units.</summary>
         public void Brush(Vector2 p, float radius) => Wipe(p - rectTransform.anchoredPosition, radius);
 
+        /// <summary>How much is wiped at a place (scene units), 0 to 1.</summary>
+        public float Seen(Vector2 p)
+        {
+            var r = rectTransform.rect;
+            p -= rectTransform.anchoredPosition;
+            int x = Mathf.Clamp(Mathf.RoundToInt((p.x - r.xMin) / r.width * nx), 0, nx), y = Mathf.Clamp(Mathf.RoundToInt((p.y - r.yMin) / r.height * ny), 0, ny);
+            return 1f - left[y * (nx + 1) + x];
+        }
+
         /// <summary>How much of an oval is out (middle in scene units, full width and height).</summary>
         public float Done(Vector2 mid, Vector2 size)
         {
@@ -390,6 +406,25 @@ namespace KaraPati
                 int i = y * (nx + 1) + x;
                 vh.AddTriangle(i, i + nx + 1, i + nx + 2);
                 vh.AddTriangle(i, i + nx + 2, i + 1);
+            }
+        }
+    }
+
+    /// <summary>A text that is only seen where the picture under it is wiped clean, letter by letter.</summary>
+    public class WipedText : BaseMeshEffect
+    {
+        public RubCover under;
+
+        public override void ModifyMesh(VertexHelper vh)
+        {
+            if (!under) return;
+            var place = ((RectTransform)transform).anchoredPosition;
+            var v = new UIVertex();
+            for (int i = 0; i < vh.currentVertCount; i++)
+            {
+                vh.PopulateUIVertex(ref v, i);
+                v.color.a = (byte)(v.color.a * under.Seen((Vector2)v.position + place));
+                vh.SetUIVertex(v, i);
             }
         }
     }
@@ -487,6 +522,7 @@ namespace KaraPati
         const float Lift = 60f;   // the piece rides above the finger, so the thumb doesn't hide it
         Image[] slots;
         bool[] placed, full;
+        bool ownSlot;     // the places have pictures of their own
         int held = -1, done;
         Vector2 grab;
         float clock;
@@ -528,7 +564,10 @@ namespace KaraPati
             slots = new Image[def.spots.Length];
             for (int i = 0; i < slots.Length; i++)
             {
-                slots[i] = UIKit.ImgArt("Slot", Play, stage.pieces[Mathf.Min(i, n - 1)].sprite, new Color(0f, 0f, 0f, 0.35f));
+                // a drawn place (dashed line, light inside) where the piece's own shadow would look like a stain on the picture
+                var drawn = def.pieces != null ? ProcArt.Room(def.pieces[i] + "_slot") : null;
+                if (drawn) ownSlot = true;
+                slots[i] = UIKit.ImgArt("Slot", Play, drawn ? drawn : stage.pieces[Mathf.Min(i, n - 1)].sprite, new Color(0f, 0f, 0f, drawn ? 0f : 0.35f));
                 slots[i].rectTransform.At(def.spots[i], Size(i));
             }
             for (int i = 0; i < n; i++)
@@ -543,7 +582,7 @@ namespace KaraPati
         void Home(int i, float dur)
         {
             var rt = stage.pieces[i].rectTransform;
-            float a = Mathf.DeltaAngle(0f, rt.localEulerAngles.z), b = def.pieces != null ? 0f : i % 2 == 0 ? -4f : 5f;
+            float a = Mathf.DeltaAngle(0f, rt.localEulerAngles.z), b = def.pieces != null ? def.lie : i % 2 == 0 ? -4f : 5f;
             Tween.Move(rt, def.from[i], dur);
             Tween.Run(dur, t => { if (rt) rt.localEulerAngles = new Vector3(0f, 0f, Mathf.Lerp(a, b, t)); }, null, Tween.Key(rt, "r"));
         }
@@ -605,7 +644,12 @@ namespace KaraPati
         {
             clock += dt;
             for (int i = 0; i < slots.Length; i++)
-                if (!full[i]) slots[i].color = new Color(1f, 0.92f, 0.7f, (held >= 0 && def.pieces != null && held == i ? 0.6f : 0.42f) + Mathf.Sin(clock * 3.5f) * 0.1f);   // the held piece shows its own place
+            {
+                if (full[i]) continue;
+                bool mine = held >= 0 && def.pieces != null && held == i;   // the held piece shows its own place
+                float beat = Mathf.Sin(clock * 3.5f) * 0.1f;
+                slots[i].color = ownSlot ? new Color(1f, 1f, 1f, (mine ? 0.9f : 0.7f) + beat) : new Color(1f, 0.92f, 0.7f, (mine ? 0.6f : 0.42f) + beat);
+            }
         }
     }
 
@@ -776,6 +820,160 @@ namespace KaraPati
         }
     }
 
+    // ---------------------------------------------------------------------- melody
+    /// <summary>Three singers, one tune: listen, then touch them in the same order. Every round is one note longer.
+    /// A wrong touch only sings, nothing is lost; a touch while the tune plays counts at once and ends the playing.</summary>
+    public class MelodyAction : TaskAction
+    {
+        const float Beat = 0.55f, First = 0.9f, Rest = 0.75f, Lit = 0.4f, Box = 124f;
+        static readonly Color NoteEmpty = new Color(0.45f, 0.3f, 0.2f, 0.28f);
+        static readonly float[] pitch = { 1f, 1.2599f, 1.4983f };   // do, mi, sol
+        Image[] marks;
+        float[] lit;          // seconds a singer still glows
+        Image[] paws;
+        int size, right;      // notes in this round, and how many of them are found
+        int next = -1;        // the note the game plays next (-1: it listens)
+        float wait, quiet;    // until that note; since the last touch
+        float nudge;          // after a wrong touch the right one glows for a moment
+        float grow;           // a full row of paws is seen for a moment before the longer, empty one comes
+
+        public override Vector2 Spot => def.spots[def.tune[Mathf.Min(right, size - 1)]];
+        protected override bool HasPaw => false;
+        protected override bool MayGlow => next < 0;
+
+        protected override void Build()
+        {
+            marks = new Image[def.spots.Length];
+            lit = new float[marks.Length];
+            for (int i = 0; i < marks.Length; i++)
+            {
+                marks[i] = UIKit.ImgArt("Mark", Play, ProcArt.TargetRing, Color.clear);
+                marks[i].rectTransform.At(def.spots[i], Vector2.one * 150f);
+            }
+            size = Mathf.Max(1, def.tune.Length - 2);
+            Row();
+            Listen(First);
+        }
+
+        void Listen(float after) { next = 0; wait = after; }
+
+        /// <summary>One empty paw for every note of the round.</summary>
+        void Row()
+        {
+            if (paws != null) foreach (var p in paws) Destroy(p.gameObject);
+            paws = new Image[size];
+            for (int i = 0; i < size; i++)
+            {
+                paws[i] = UIKit.ImgArt("Note", stage.slots, ProcArt.PawPrint, NoteEmpty);
+                paws[i].rectTransform.At(new Vector2((i - (size - 1) * 0.5f) * Box, 0f), new Vector2(100f, 100f));
+            }
+        }
+
+        void Sing(int i)
+        {
+            lit[i] = Lit;
+            Sfx.Note(stage.voice, pitch[i]);
+            stage.onSing?.Invoke(i);
+        }
+
+        void Longer()
+        {
+            grow = 0f;
+            size++;
+            right = 0;
+            Row();
+            Tween.Pop(paws[size - 1].transform, 0.3f);
+            Listen(Rest);
+        }
+
+        protected override void Down(Vector2 p)
+        {
+            quiet = 0f;
+            int at = -1;
+            float near = def.reach;
+            for (int i = 0; i < def.spots.Length; i++)
+            {
+                float d = (def.spots[i] - p).magnitude;
+                if (d < near) { near = d; at = i; }
+            }
+            if (at < 0) return;
+            if (grow > 0f) Longer();
+            next = -1;   // nobody has to wait for the end of the tune
+            Sing(at);
+            if (at != def.tune[right]) { nudge = 1.2f; return; }
+            nudge = 0f;
+            paws[right].color = UIKit.Orange;
+            Tween.Punch(paws[right].transform, 0.25f, 0.3f);
+            FX.Burst(Play, def.spots[at], Gold, 5);
+            right++;
+            if (right < size) return;
+            Sfx.Play("pop", 1.1f, 0.6f);
+            if (size < def.tune.Length) { grow = 0.55f; return; }
+            Together();
+        }
+
+        /// <summary>The whole tune once more, all three together.</summary>
+        void Together()
+        {
+            const float quick = 0.3f;
+            stage.outro += def.tune.Length * quick + 0.7f;
+            for (int k = 0; k <= def.tune.Length; k++)
+            {
+                int n = k;
+                Tween.Run(0.35f + k * quick, t => { }, () =>
+                {
+                    if (!this) return;
+                    bool last = n == def.tune.Length;
+                    for (int i = 0; i < def.spots.Length; i++)
+                    {
+                        lit[i] = Lit;
+                        if (last || i == def.tune[n]) Sfx.Note(stage.voice, pitch[i], last ? 0.6f : 1f);
+                        stage.onSing?.Invoke(i);
+                    }
+                    if (last) foreach (var s in def.spots) FX.Burst(Play, s, Gold, 8);
+                });
+            }
+            Finish();
+        }
+
+        void LateUpdate()
+        {
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            for (int i = 0; i < marks.Length; i++)
+            {
+                lit[i] = Mathf.Max(0f, lit[i] - dt);
+                float a = lit[i] / Lit;
+                if (nudge > 0f && !Ended && i == def.tune[right]) a = Mathf.Max(a, 0.75f * Mathf.Clamp01(nudge * 2f));
+                marks[i].color = new Color(1f, 0.85f, 0.4f, a);
+                marks[i].rectTransform.localScale = Vector3.one * (1.15f - 0.15f * a);
+            }
+        }
+
+        protected override void Tick(float dt)
+        {
+            if (GameManager.I != null && GameManager.I.ModalOpen) return;
+            nudge = Mathf.Max(0f, nudge - dt);
+            if (grow > 0f)
+            {
+                grow -= dt;
+                if (grow <= 0f) Longer();
+                return;
+            }
+            if (next >= 0)
+            {
+                wait -= dt;
+                if (wait > 0f) return;
+                wait = Beat;
+                Sing(def.tune[next++]);
+                if (next >= size) next = -1;
+                quiet = 0f;
+                return;
+            }
+            quiet += dt;
+            if (quiet >= TaskActions.ShowAfter) { quiet = 0f; Listen(0f); }
+        }
+    }
+
     // ---------------------------------------------------------------------- find
     /// <summary>A crowded drawer in front of the scene: touch the three wanted things. A wrong touch only raises dust.</summary>
     public class FindAction : TaskAction
@@ -868,6 +1066,9 @@ namespace KaraPati
                 wanted[i].check.gameObject.SetActive(false);
                 var name = UIKit.Txt("Name", stage.slots, wanted[i].item.name, 28, UIKit.Cream);
                 name.rectTransform.At(new Vector2(x, -66f), new Vector2(step - 8f, 40f));
+                name.resizeTextForBestFit = true;   // a long name gets smaller instead of a second line
+                name.resizeTextMinSize = 20;
+                name.resizeTextMaxSize = 28;
             }
             var btn = UIKit.Btn("Hint", stage.slots, L.T("İpucu"), UIKit.Orange, Hint, 32);
             hintBtn = (RectTransform)btn.transform;

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace KaraPati
 {
     /// <summary>How the player does a story task with a finger. Tap: the "Yap" button alone does it.</summary>
-    public enum TaskKind { Tap, Touch, Rub, Place, Turn, Trace, Find }
+    public enum TaskKind { Tap, Touch, Rub, Place, Turn, Trace, Find, Melody }
 
     /// <summary>One thing lying in the picture of a Find task. Only the wanted ones have a name.</summary>
     public class FindItem
@@ -27,12 +27,13 @@ namespace KaraPati
         public int taps = 1;          // Touch: touches per spot
         public bool inTurn;           // Touch: one place after the other
         public Vector2 size;          // Rub: the dirty picture, or one of its places. Place: one piece. Turn: the ring
-        public string[] pieces;       // Place: a picture in Rooms per piece; piece 0 then belongs to spot 0 and so on
+        public string[] pieces;       // Place: a picture in Rooms per piece ("item_...": a thing from the table); piece 0 then belongs to spot 0 and so on
         public Vector2[] sizes;       // Place: their sizes
         public Vector2[] openAt;      // the part of the finished picture a step brings out (none: around its spot)
         public Vector2 open;          // half the width and height of that part (none: nothing before the end)
         public float stroke;          // Rub without dirt: how far the finger strokes. Trace: how wide the picture opens behind the finger
         public Vector2[] from;        // Place: where the pieces lie at first
+        public float lie;             // Place: how far they lean over while they lie there, in degrees
         public float turns;           // Turn: full circles. 0: a pointer that has to come round from "start" to "aim"
         public float start, aim;      // Turn: degrees, 0 is to the right, 90 is up
         public float soft = 14f;      // how soft the sides of that part are
@@ -40,6 +41,9 @@ namespace KaraPati
         public bool onPoints;         // Trace: a dot on every point of the path instead of evenly spaced ones
         public int ahead;             // Trace: how many dots are shown at a time (0: all)
         public FindItem[] items;      // Find: from the bottom of the pile to the top
+        public int[] tune;            // Melody: the spots in the order they sing; it starts with two notes less and grows by one
+        public float zoom;            // Melody: how much nearer the scene comes while it is played (0: it stays)
+        public Vector2 zoomAt;        // and the place that stays where it is
         public string back;           // Find: the picture they lie in (none: the shop's drawer)
     }
 
@@ -143,7 +147,7 @@ namespace KaraPati
             { "k_kopru", new TaskActionDef { hint = L.N("Üç tahtayı köprüye yerleştir."), reach = 120f, open = V(25f, 70f),
                 pieces = new[] { "town_plank1", "town_plank2", "town_plank3" },
                 spots = new[] { V(-293.1f, -220.9f), V(-250.3f, -223.4f), V(-207.4f, -242.3f) }, sizes = new[] { V(49.7f, 63.4f), V(49.7f, 67.7f), V(49.7f, 74.6f) },
-                openAt = new[] { V(-318f, -206f), V(-250.3f, -206f), V(-207.4f, -206f) }, from = new[] { V(30f, -350f), V(180f, -350f), V(330f, -350f) } } },
+                openAt = new[] { V(-293.1f, -206f), V(-250.3f, -206f), V(-207.4f, -206f) }, from = new[] { V(30f, -350f), V(180f, -350f), V(330f, -350f) } } },
             { "k_lamba", new TaskActionDef { hint = L.N("İki lambaya da dokun."), reach = 130f, open = V(75f, 95f),
                 spots = new[] { V(-182f, 15f), V(188f, 15f) }, openAt = new[] { V(-182f, -15f), V(188f, -15f) } } },
             { "k_tezgah", new TaskActionDef { hint = L.N("Tenteyi, örtüyü ve balkabağını yerine koy."), reach = 120f,
@@ -209,7 +213,7 @@ namespace KaraPati
                 openAt = new[] { V(-243f, 345f), V(-277f, 122f), V(256f, 280f) }, from = new[] { V(70f, -266f), V(200f, -285f), V(320f, -290f) } } },
             { "d_yol", new TaskActionDef { hint = L.N("Pati izlerini tahta kadar izle."), reach = 110f, stroke = 62f,
                 path = new[] { V(-288f, -363f), V(-247f, -325f), V(-192f, -288f), V(-135f, -260f), V(-80f, -240f), V(0f, -318f), V(100f, -315f), V(200f, -275f), V(252f, -235f) } } },
-            { "d_yastik", new TaskActionDef { hint = L.N("Yastığı yavaşça Gölge'nin önüne bırak."), reach = 90f,
+            { "d_yastik", new TaskActionDef { hint = L.N("Yastığı tahta, Gölge'nin altına koy."), reach = 90f,
                 pieces = new[] { "realm_cushion" }, spots = new[] { V(252.6f, -165f) }, sizes = new[] { V(163f, 65.9f) }, from = new[] { V(60f, -265f) } } },
             { "d_yumak", new TaskActionDef { hint = L.N("Yumağa dokun, Gölge yakalasın."), reach = 100f, inTurn = true,
                 spots = new[] { V(100f, -285f), V(300f, -300f), V(60f, -325f) } } },
@@ -288,6 +292,90 @@ namespace KaraPati
                 spots = new[] { V(0f, 298f) } } },
             { "f_isik", new TaskActionDef { hint = L.N("Işığı sola, limana doğru çevir."),
                 spots = new[] { V(0f, 298f) }, size = V(330f, 330f), start = 25f, aim = -170f } },
+
+            // ---- chapter 10
+            { "u_lamba", new TaskActionDef { hint = L.N("Üç okuma lambasına da dokun."), reach = 75f, open = V(60f, 135f),
+                spots = new[] { V(-156f, 214f), V(-36f, 214f), V(83f, 214f) }, openAt = new[] { V(-156f, 242f), V(-36f, 242f), V(83f, 242f) } } },
+            { "u_kitap", new TaskActionDef { hint = L.N("Üç kitabı raftaki boşluğa koy."), reach = 100f,
+                pieces = new[] { "library_book_moon", "library_book_star", "library_book_leaf" },
+                spots = new[] { V(-36.4f, 120.3f), V(-5.8f, 120.3f), V(24.7f, 120.3f) }, sizes = new[] { V(30f, 68.8f), V(30f, 68.8f), V(30f, 68.8f) },
+                from = new[] { V(230f, -350f), V(310f, -355f), V(390f, -350f) } } },
+            { "u_dolap", new TaskActionDef { hint = L.N("Kadranı çevir, altın uç yukarı gelsin."),
+                spots = new[] { V(0f, 0f) }, size = V(690f, 690f), start = -140f, aim = 90f } },
+            { "u_parca", new TaskActionDef { hint = L.N("Sayfanın üç parçasını bul!"), back = "spark_corner",
+                items = new[]
+                {
+                    new FindItem { art = "room_find_page_frog", x = 34.2f, y = -231.1f, size = 87.8f, turn = -8f,
+                        name = L.N("Kurbağalı"), line = L.N("Yanık bir köşe. Üstünde küçük bir kurbağa var!") },
+                    new FindItem { art = "room_find_spark_cushion", x = -31.5f, y = -245.5f, size = 145f },
+                    new FindItem { art = "room_find_page_crown", x = 292f, y = -125.4f, size = 78.7f, turn = 7f,
+                        name = L.N("Taçlı"), line = L.N("Bir parça daha! Bunda bir taç var.") },
+                    new FindItem { art = "room_find_spark_box", x = 251.5f, y = -167.5f, size = 251f },
+                    new FindItem { art = "room_find_page_clock", x = -119.6f, y = 54.4f, size = 79.7f, turn = -4f,
+                        name = L.N("Saatli"), line = L.N("Saat tam on iki. Gece yarısı!") },
+                    new FindItem { art = "room_find_spark_book", x = -107.5f, y = 114f, size = 175f },
+                } } },
+            { "u_dikis", new TaskActionDef { hint = L.N("Işıklı yolu izle, yırtıkları dik."), reach = 90f, ahead = 3, stroke = 46f,
+                path = new[]
+                {
+                    V(144f, 397.1f), V(131.7f, 314.8f), V(150.2f, 218.8f), V(214.7f, 167.3f), V(306.6f, 169.4f), V(378.6f, 165.3f),
+                    V(364.8f, -177.6f), V(271.6f, -165.3f), V(173.5f, -174.9f), V(152.2f, -257.2f), V(147.4f, -346.3f), V(147.4f, -395.7f),
+                    V(-134.4f, -394.3f), V(-126.2f, -305.2f), V(-146.8f, -228.4f), V(-209.2f, -179.7f), V(-305.2f, -166f), V(-379.9f, -166.7f)
+                } } },
+            { "u_is", new TaskActionDef { hint = L.N("Yazının üstündeki isi parmağınla sil."), reach = 50f,
+                spots = new[] { V(-216f, -119f), V(0f, -119f), V(216f, -119f) }, size = V(210f, 70f) } },
+            { "u_harita", new TaskActionDef { hint = L.N("Üç ayracı çerçeveye yan yana koy."), reach = 100f,
+                pieces = new[] { "library_map_1", "library_map_2", "library_map_3" },
+                spots = new[] { V(-326.9f, 133.7f), V(-292.6f, 133.6f), V(-256.7f, 133.8f) }, sizes = new[] { V(42.6f, 67.9f), V(40.6f, 67.7f), V(41.1f, 67.7f) },
+                from = new[] { V(185f, -350f), V(297f, -355f), V(409f, -350f) }, lie = 70f } },
+
+            // ---- chapter 11
+            { "g_saz", new TaskActionDef { hint = L.N("Sazları parmağınla iki yana aç."), reach = 110f, stroke = 120f,
+                path = new[] { V(-355f, -440f), V(-352f, -370f), V(-368f, -300f), V(-350f, -230f), V(-362f, -165f) } } },
+            { "g_nilufer", new TaskActionDef { hint = L.N("Dört nilüfere de dokun, açsınlar."), reach = 85f, open = V(49f, 60f),
+                spots = new[] { V(-197f, -203f), V(-95f, -208f), V(146f, -205f), V(243f, -203f) } } },
+            { "g_tas", new TaskActionDef { hint = L.N("Taştaki yosunu parmağınla sil."), reach = 50f,
+                spots = new[] { V(-245f, -22f) }, size = V(150f, 165f) } },
+            { "g_koro", new TaskActionDef { hint = L.N("Kurbağaları dinle, sonra aynı sırayla dokun."), reach = 95f, tune = new[] { 0, 2, 1, 2 },
+                spots = new[] { V(-138f, -300f), V(4f, -294f), V(143f, -297f) } } },
+            { "g_malzeme", new TaskActionDef { hint = L.N("Üç malzemeyi kazana at."), reach = 100f,
+                pieces = new[] { "item_sihir_3", "item_sihir_2", "item_ot_4" },
+                spots = new[] { V(295f, -262f), V(344f, -255f), V(393f, -262f) }, sizes = new[] { V(80f, 80f), V(80f, 80f), V(80f, 80f) },
+                from = new[] { V(-110f, -75f), V(-15f, -75f), V(165f, -75f) } } },
+            { "g_kazan", new TaskActionDef { hint = L.N("Kepçeyi kazanın içinde döndür."),
+                spots = new[] { V(0f, 0f) }, size = V(560f, 560f), turns = 2f } },
+            { "g_damla", new TaskActionDef { hint = L.N("Prens'e üç kez dokun, iksir damlasın."), reach = 120f, taps = 3,
+                spots = new[] { V(71f, -390f) } } },
+
+            // ---- chapter 12
+            { "s_mum", new TaskActionDef { hint = L.N("Üç mumu avizeye yerleştir."), reach = 100f,
+                pieces = new[] { "ballroom_candle1", "ballroom_candle2", "ballroom_candle3" },
+                spots = new[] { V(-96f, 274.8f), V(0.8f, 270.3f), V(96f, 273.2f) }, sizes = new[] { V(45.6f, 55.3f), V(45.6f, 46.4f), V(45.6f, 52.1f) },
+                from = new[] { V(-360f, -190f), V(-275f, -195f), V(-190f, -190f) } } },
+            { "s_avize", new TaskActionDef { hint = L.N("Üç muma da dokun, yansınlar."), reach = 75f, open = V(47f, 110f),
+                spots = new[] { V(-96f, 290f), V(0f, 288f), V(96f, 290f) }, openAt = new[] { V(-96f, 300f), V(0f, 300f), V(96f, 300f) } } },
+            { "s_saat", new TaskActionDef { hint = L.N("Kurma anahtarını saatte döndür."),
+                spots = new[] { V(-26f, 39f) }, size = V(360f, 360f), turns = 2f } },
+            { "s_vestiyer", new TaskActionDef { hint = L.N("Balodan kalan üç eşyayı bul!"), back = "cloakroom",
+                items = new[]
+                {
+                    new FindItem { art = "room_find_cloak_invitation", x = -326.2f, y = 7.2f, size = 84.1f, turn = 5f,
+                        name = L.N("Davetiye"), line = L.N("Davetiyede şu yazıyor: 'Göletin küçük kurbağasına.'") },
+                    new FindItem { art = "room_find_cloak_pocket", x = -323f, y = -26f, size = 82f },
+                    new FindItem { art = "room_find_cloak_shoe", x = 18.7f, y = -410.9f, size = 122f,
+                        name = L.N("Tokalı pabuç"), line = L.N("Koca tokalı bir pabuç! İçinde su yosunu var.") },
+                    new FindItem { art = "room_find_cloak_key", x = 385.6f, y = 95f, size = 102.9f,
+                        name = L.N("Küçük anahtar"), line = L.N("Minik bir anahtar. Üstünde 'oylar' yazıyor.") },
+                    new FindItem { art = "room_find_cloak_hook", x = 383.5f, y = 140.5f, size = 33f },
+                } } },
+            { "s_foto", new TaskActionDef { hint = L.N("Resmin tozunu parmağınla sil."), reach = 38f,
+                spots = new[] { V(286f, 43f) }, size = V(150f, 148f) } },
+            { "s_oy", new TaskActionDef { hint = L.N("Işıklı yolu izle, kurdele çözülsün."), reach = 100f,
+                path = new[] { V(128f, -310f), V(160f, -314f), V(194f, -322f), V(240f, -316f), V(262f, -306f), V(238f, -350f), V(194f, -330f), V(152f, -352f) } } },
+            { "s_tac", new TaskActionDef { hint = L.N("Tacı Prens'in başına koy."), reach = 90f,
+                pieces = new[] { "ballroom_crown" }, spots = new[] { V(64.5f, -334f) }, sizes = new[] { V(38f, 26f) }, from = new[] { V(435f, -405f) } } },
+            { "s_vals", new TaskActionDef { hint = L.N("Aynı ezgi! Kurbağaları dinle, sonra sırayla dokun."), reach = 95f, tune = new[] { 0, 2, 1, 2, 0 },
+                spots = new[] { V(-312f, -335f), V(-225f, -335f), V(-138f, -335f) }, zoom = 1.45f, zoomAt = V(-225f, -335f) } },
         };
 
         /// <summary>A circle lying on the floor, once round, beginning on the left.</summary>
