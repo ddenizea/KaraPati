@@ -81,6 +81,31 @@ namespace KaraPati.Tests
             Assert.IsEmpty(keys.Where(k => !known.Contains("\"" + k + "\"")).ToArray());
         }
 
+        /// <summary>A big picture that Unity could not compress costs four to eight times the memory and makes the game that much
+        /// bigger to download. It happens silently: with mipmaps on a picture whose sides are not powers of two.</summary>
+        [Test]
+        public void BigPicturesAreCompressed()
+        {
+            const long Most = 512 * 1024;
+            var size = typeof(Editor).Assembly.GetType("UnityEditor.TextureUtil").GetMethod("GetStorageMemorySizeLong",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+            var bad = new List<string>();
+            int seen = 0;
+            foreach (var path in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Resources" }).Select(AssetDatabase.GUIDToAssetPath).Distinct())
+            {
+                if (path.StartsWith("Assets/Resources/UI/") || path.StartsWith("Assets/Resources/Fonts/")) continue;
+                seen++;
+                var art = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+                // on a computer nothing packs a picture whose sides are not multiples of 4; the phone is what counts
+                if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android && (art.width % 4 != 0 || art.height % 4 != 0)) continue;
+                long bytes = (long)size.Invoke(null, new object[] { art });
+                if (bytes > Most && !UnityEngine.Experimental.Rendering.GraphicsFormatUtility.IsCompressedFormat(art.graphicsFormat))
+                    bad.Add($"{path}: {art.width} x {art.height}, {art.format}, {bytes / 1048576f:0.0} MB");
+            }
+            Assert.Greater(seen, 500, "pictures found");
+            Assert.IsEmpty(bad, string.Join("\n", bad));
+        }
+
         /// <summary>"Not allowed" sounds the same everywhere: only Feel plays it (the mini games use the sound for a miss).</summary>
         [Test]
         public void OnlyFeelRefuses()
