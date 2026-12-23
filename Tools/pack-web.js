@@ -13,7 +13,10 @@ const packed = {};
 for (const name of ['Web.data', 'Web.wasm']) {
   const bytes = zlib.gzipSync(fs.readFileSync(`${from}/Build/${name}`), { level: 9 });
   packed[name] = bytes.length;
-  fs.writeFileSync(`${to}/${name}.bin`, bytes);
+  // the page host takes files up to 32 MB, so the data lies in two halves
+  const half = name === 'Web.data' ? Math.ceil(bytes.length / 2) : bytes.length;
+  fs.writeFileSync(`${to}/${name}.bin`, bytes.subarray(0, half));
+  if (half < bytes.length) fs.writeFileSync(`${to}/${name}.2.bin`, bytes.subarray(half));
 }
 
 for (const name of ['Web.framework.js', 'Web.loader.js']) fs.copyFileSync(`${from}/Build/${name}`, `${to}/${name}`);
@@ -26,7 +29,16 @@ const unpack = `<script>
     window.fetch = function (request, options) {
       var url = String(request && request.url || request), name = Object.keys(packed).find(function (n) { return url.split("?")[0].endsWith(n); });
       if (!name) return plainFetch(request, options);
-      return plainFetch(name + ".bin").then(async function (reply) {
+      // The data lies in two halves, read one after the other as one stream.
+      var whole = name !== "Web.data" ? plainFetch(name + ".bin") : Promise.all([plainFetch("Web.data.bin"), plainFetch("Web.data.2.bin")]).then(function (halves) {
+        if (!halves[0].ok || !halves[1].ok) throw new Error("Web.data: " + halves[0].status + " " + halves[1].status);
+        var readers = halves.map(function (half) { return half.body.getReader(); });
+        return new Response(new ReadableStream({ pull: async function (out) {
+          while (readers.length) { var step = await readers[0].read(); if (!step.done) { out.enqueue(step.value); return; } readers.shift(); }
+          out.close();
+        } }));
+      });
+      return whole.then(async function (reply) {
         if (!reply.ok) throw new Error(name + ": " + reply.status);
         var parts = [], reader = reply.body.getReader();
         for (;;) {
